@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início · Zela Urbana</title>
+  <meta name="description" content="Zela Urbana · registo e acompanhamento de ocorrências urbanas em Maputo.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/vendor/leaflet-markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="assets/vendor/leaflet-markercluster/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/componentes.css">
+  <link rel="stylesheet" href="assets/css/publico.css">
+</head>
+<body data-app="publico" data-base="./" data-rota-inicial="inicio">
+  <a class="saltar" href="#app">Saltar para o conteúdo</a>
+  <div class="barra-carregamento" id="barra-carregamento" hidden></div>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="#/inicio" aria-label="Zela Urbana, início">
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">
+          Zela Urbana
+          <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
+        </span>
+      </a>
+
+      <nav class="nav-topo" aria-label="Navegação principal">
+        <a href="#/inicio" data-nav="inicio">Início</a>
+        <a href="#/mapa" data-nav="mapa">Mapa</a>
+        <a href="#/transparencia" data-nav="transparencia">Transparência</a>
+      </nav>
+
+      <div class="topo__acoes">
+        <a class="btn btn--pequeno" href="entrar.html?destino=reportar">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-plus"></use></svg>
+          Reportar problema
+        </a>
+        <a class="btn btn--pequeno btn--secundario" href="entrar.html">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+          Entrar
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta" data-menu>
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-bars"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="gaveta" id="gaveta" aria-label="Menu principal">
+    <div class="gaveta__topo">
+      <a class="marca" href="#/inicio" data-fechar-gaveta>
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">Zela Urbana</span>
+      </a>
+      <button class="botao-icone" type="button" aria-label="Fechar menu" data-fechar-gaveta>
+        <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+    <nav class="gaveta__nav" aria-label="Navegação móvel">
+      <a href="#/inicio" data-nav="inicio" data-fechar-gaveta>Início</a>
+      <a href="#/mapa" data-nav="mapa" data-fechar-gaveta>Mapa público</a>
+      <a href="#/transparencia" data-nav="transparencia" data-fechar-gaveta>Transparência</a>
+      <a href="entrar.html?destino=reportar" data-fechar-gaveta>Reportar problema</a>
+      <a href="entrar.html" data-fechar-gaveta>Entrar</a>
+    </nav>
+    <a class="btn btn--bloco" href="entrar.html?destino=reportar" data-fechar-gaveta>
+      <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-plus"></use></svg>
+      Registar ocorrência
+    </a>
+    <p class="gaveta__nota margem-topo">Registo e acompanhamento de ocorrências urbanas em Maputo.</p>
+  </div>
+
+  <noscript>
+    <div class="container">
+      <p class="aviso margem-topo">O Zela Urbana precisa de JavaScript para carregar o mapa e as ocorrências. Active o JavaScript no navegador e volte a abrir esta página.</p>
+    </div>
+  </noscript>
+
+  <main id="app"></main>
+
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape__grade">
+        <div>
+          <a class="marca" href="#/inicio">
+            <span class="marca__simbolo">
+              <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+            </span>
+            <span class="marca__texto">Zela Urbana</span>
+          </a>
+          <p class="margem-topo">Uma forma simples de comunicar problemas urbanos e acompanhar o que acontece depois. Maputo, 2026.</p>
+          <div class="rodape__legenda margem-topo">
+            <span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span>
+            <span class="selo selo--analise"><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-magnifying-glass"></use></svg>Em análise</span>
+            <span class="selo selo--resolucao"><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-wrench"></use></svg>Em resolução</span>
+            <span class="selo selo--resolvida"><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg>Resolvida</span>
+            <span class="selo selo--cancelada"><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-ban"></use></svg>Cancelada</span>
+          </div>
+        </div>
+        <div>
+          <h2>Navegar</h2>
+          <ul class="pilha--pequena">
+            <li><a href="#/inicio">Início</a></li>
+            <li><a href="#/mapa">Mapa público</a></li>
+            <li><a href="#/transparencia">Transparência</a></li>
+            <li><a href="entrar.html?destino=reportar">Reportar problema</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Acesso</h2>
+          <ul class="pilha--pequena">
+            <li><a href="entrar.html">Entrar</a></li>
+            <li><a href="criar-conta.html">Criar conta</a></li>
+            <li><a href="#/recuperar">Recuperar acesso</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape__base">
+        <span>Zela Urbana · Maputo · 2026</span>
+        <span>Dados de referência a 09/12/2026</span>
+        <a href="assets/fa/LICENSE.txt">Ícones Font Awesome Free 6 · CC BY 4.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
+  <script src="assets/vendor/chart.js/chart.umd.min.js" defer></script>
+  <script src="assets/js/dados.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/mapa.js" defer></script>
+  <script src="assets/js/graficos.js" defer></script>
+</body>
+</html>

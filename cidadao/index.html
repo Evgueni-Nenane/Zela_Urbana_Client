@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>As minhas ocorrências · Zela Urbana</title>
+  <meta name="description" content="Área do cidadão do Zela Urbana: acompanhe as ocorrências que registou.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/componentes.css">
+  <link rel="stylesheet" href="../assets/css/cidadao.css">
+</head>
+<body data-app="cidadao" data-base="../" data-rota-inicial="inicio">
+  <a class="saltar" href="#app">Saltar para o conteúdo</a>
+  <div class="barra-carregamento" id="barra-carregamento" hidden></div>
+
+  <div class="gaveta" id="gaveta" aria-label="Menu da área do cidadão">
+    <div class="gaveta__topo">
+      <a class="marca" href="#/inicio" data-fechar-gaveta>
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">Zela Urbana</span>
+      </a>
+      <button class="botao-icone" type="button" aria-label="Fechar menu" data-fechar-gaveta>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+    <nav class="gaveta__nav" aria-label="Navegação móvel">
+      <a href="#/inicio" data-nav="inicio" data-fechar-gaveta>As minhas ocorrências</a>
+      <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar" data-fechar-gaveta>Acompanhar ocorrência</a>
+      <a href="#/inicio" data-abrir="dialogo-reportar" data-fechar-gaveta>Reportar problema</a>
+      <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
+      <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
+    </nav>
+    <p class="gaveta__nota margem-topo">Sessão iniciada · Evgueni Nenane</p>
+  </div>
+
+  <div class="app-shell">
+    <aside class="app-lateral" aria-label="Navegação da área do cidadão">
+      <a class="marca" href="#/inicio">
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">
+          Zela Urbana
+          <span class="marca__descritor">Cidadão</span>
+        </span>
+      </a>
+
+      <div class="app-escopo">
+        <span class="rotulo">Sessão</span>
+        <strong>Evgueni Nenane</strong>
+      </div>
+
+      <nav class="app-nav" aria-label="Área do cidadão">
+        <span class="app-nav__rotulo">A minha área</span>
+        <a href="#/inicio" data-nav="inicio">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-house"></use></svg>
+          As minhas ocorrências
+        </a>
+        <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>
+          Acompanhar ocorrência
+        </a>
+        <span class="app-nav__rotulo">Serviços</span>
+        <a href="#/inicio" data-abrir="dialogo-reportar">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+          Reportar problema
+        </a>
+        <a href="#/mapa">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map"></use></svg>
+          Mapa público
+        </a>
+      </nav>
+
+      <div class="app-lateral__rodape">
+        <div class="app-lateral__utilizador">
+          <span class="avatar" aria-hidden="true">EN</span>
+          <span>
+            <strong>Evgueni Nenane</strong>
+            <span>Cidadão · Maputo</span>
+          </span>
+        </div>
+        <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+          Sair
+        </a>
+      </div>
+    </aside>
+
+    <div class="app-principal">
+      <header class="app-barra">
+        <div class="app-barra__esquerda">
+          <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta" data-menu>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
+          </button>
+          <div class="app-barra__escolta">
+            <span class="avatar" aria-hidden="true">EN</span>
+            <span>
+              <strong>Evgueni Nenane</strong>
+              <span class="rotulo">Cidadão</span>
+            </span>
+          </div>
+          <div class="app-barra__trilho">
+            <span>Área do cidadão</span>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
+            <strong data-titulo-pagina>As minhas ocorrências</strong>
+          </div>
+        </div>
+        <div class="app-barra__acoes">
+          <span class="app-barra__data">09/12/2026</span>
+          <a class="btn btn--pequeno" href="#/inicio" data-abrir="dialogo-reportar">
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+            Reportar
+          </a>
+        </div>
+      </header>
+
+      <main id="app" class="app-conteudo"></main>
+
+      <footer class="app-rodape">
+        Zela Urbana · dados de referência a 09/12/2026 · Maputo
+      </footer>
+    </div>
+  </div>
+
+  <nav class="nav-inferior" aria-label="Navegação inferior">
+    <a href="#/inicio" data-nav="inicio">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-house"></use></svg>
+      <span>Início</span>
+    </a>
+    <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>
+      <span>Acompanhar</span>
+    </a>
+    <a class="nav-inferior__acao" href="#/inicio" data-abrir="dialogo-reportar" aria-label="Reportar problema">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+      <span>Reportar</span>
+    </a>
+    <a href="../index.html#/inicio" data-terminar-sessao>
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+      <span>Sair</span>
+    </a>
+  </nav>
+
+  <dialog class="dialogo dialogo--largo" id="dialogo-reportar" aria-labelledby="titulo-reportar">
+    <div class="dialogo__conteudo">
+      <div class="dialogo__topo">
+        <div>
+          <span class="rotulo">Novo registo</span>
+          <h2 id="titulo-reportar">Reportar um problema urbano</h2>
+          <p class="texto-pequeno texto-suave">A ocorrência fica associada à sua conta. Recebe um protocolo no fim.</p>
+        </div>
+        <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+        </button>
+      </div>
+
+      <form class="formulario" data-form-reportar novalidate>
+        <label class="campo">
+          <span class="campo__rotulo">Título da ocorrência</span>
+          <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Poste apagado há três noites" required>
+          <span class="campo__erro">Indique um título.</span>
+        </label>
+
+        <div class="campo-duplo">
+          <label class="campo">
+            <span class="campo__rotulo">Categoria</span>
+            <select class="select" name="categoria" required>
+              <option value="">Escolher categoria</option>
+              <option value="iluminacao">Iluminação</option>
+              <option value="agua">Água</option>
+              <option value="drenagem">Drenagem</option>
+              <option value="vias">Vias</option>
+              <option value="residuos">Resíduos</option>
+            </select>
+            <span class="campo__erro">Escolha uma categoria.</span>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">Bairro</span>
+            <select class="select" name="bairro" required>
+              <option value="">Escolher bairro</option>
+              <option>Polana Cimento</option>
+              <option>Chamanculo</option>
+              <option>Malhangalene</option>
+              <option>Mafalala</option>
+              <option>Alto-Maé</option>
+              <option>Maxaquene</option>
+              <option>Laulane</option>
+              <option>Baixa</option>
+              <option>Sommerschield</option>
+              <option>Costa do Sol</option>
+              <option>Zimpeto</option>
+            </select>
+            <span class="campo__erro">Escolha o bairro.</span>
+          </label>
+        </div>
+
+        <label class="campo">
+          <span class="campo__rotulo">Rua ou avenida</span>
+          <input class="input" name="rua" type="text" placeholder="Ex.: Av. Eduardo Mondlane, junto ao nº 318" required>
+          <span class="campo__erro">Indique a rua ou avenida.</span>
+        </label>
+
+        <label class="campo">
+          <span class="campo__rotulo">Descrição</span>
+          <textarea class="textarea" name="descricao" rows="4" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
+          <span class="campo__erro">Descreva o problema.</span>
+        </label>
+
+        <div class="campo">
+          <span class="campo__rotulo">Localização no mapa</span>
+          <div class="mapa mapa--form" data-mapa-form role="application" aria-label="Clique no mapa para marcar o local da ocorrência"></div>
+          <span class="campo__ajuda" data-form-coordenadas>Ponto marcado: -25.96620, 32.59810</span>
+          <span class="campo__ajuda">Clique no mapa para escolher o local exacto. Também pode arrastar o marcador.</span>
+        </div>
+
+        <div class="campo">
+          <span class="campo__rotulo">Fotografia <span class="texto-fraco">(opcional)</span></span>
+          <label class="dropzone">
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-camera"></use></svg>
+            <strong>Escolher uma imagem</strong>
+            <span>JPG ou PNG, até 5 MB.</span>
+            <input class="input" name="foto" type="file" accept="image/png,image/jpeg">
+          </label>
+          <div class="foto-preview" data-foto-preview hidden></div>
+        </div>
+
+        <label class="campo">
+          <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
+          <span class="campo__erro">É necessário confirmar antes de enviar.</span>
+        </label>
+
+        <input type="hidden" name="lat" value="-25.966200">
+        <input type="hidden" name="lng" value="32.598100">
+
+        <div class="acoes">
+          <button class="btn" type="submit">
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+            <span>Enviar ocorrência</span>
+          </button>
+          <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+        </div>
+      </form>
+
+      <div class="confirmacao" data-reportar-sucesso hidden>
+        <span class="confirmacao__carimbo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-check"></use></svg>
+        </span>
+        <p class="rotulo">Ocorrência registada</p>
+        <h2>Recebemos o seu pedido.</h2>
+        <p>A ocorrência entrou na fila de triagem e já está na sua área.</p>
+        <div class="protocolo-caixa">
+          <span>Protocolo</span>
+          <strong class="mono" data-reportar-protocolo>MPT-2026-000128</strong>
+        </div>
+        <div class="acoes margem-topo">
+          <button class="btn" type="button" data-fechar>Fechar</button>
+          <a class="btn btn--secundario" href="#/inicio" data-fechar>Ver as minhas ocorrências</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
+  <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/mapa.js" defer></script>
+</body>
+</html>

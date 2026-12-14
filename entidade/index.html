@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel da entidade · Zela Urbana</title>
+  <meta name="description" content="Área operacional da entidade no Zela Urbana.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/componentes.css">
+  <link rel="stylesheet" href="../assets/css/entidade.css">
+</head>
+<body data-app="entidade" data-base="../" data-rota-inicial="painel">
+  <a class="saltar" href="#app">Saltar para o conteúdo</a>
+  <div class="barra-carregamento" id="barra-carregamento" hidden></div>
+
+  <div class="gaveta" id="gaveta" aria-label="Menu da entidade">
+    <div class="gaveta__topo">
+      <a class="marca" href="#/painel" data-fechar-gaveta>
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">Zela Urbana</span>
+      </a>
+      <button class="botao-icone" type="button" aria-label="Fechar menu" data-fechar-gaveta>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+    <nav class="gaveta__nav" aria-label="Navegação móvel">
+      <a href="#/painel" data-nav="painel" data-fechar-gaveta>Painel</a>
+      <a href="#/fila" data-nav="fila" data-fechar-gaveta>Fila de ocorrências</a>
+      <a href="#/triagem" data-nav="triagem" data-fechar-gaveta>Triagem</a>
+      <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
+      <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
+    </nav>
+    <p class="gaveta__nota margem-topo">Sessão EDM · Evgueni Nenane</p>
+  </div>
+
+  <div class="app-shell">
+    <aside class="app-lateral" aria-label="Navegação da entidade">
+      <a class="marca" href="#/painel">
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">
+          Zela Urbana
+          <span class="marca__descritor">Entidade</span>
+        </span>
+      </a>
+
+      <div class="app-escopo">
+        <span class="rotulo">Entidade activa</span>
+        <strong>EDM · Electricidade de Moçambique</strong>
+        <span class="texto-micro texto-fraco">Operação · Infulene</span>
+      </div>
+
+      <nav class="app-nav" aria-label="Área da entidade">
+        <span class="app-nav__rotulo">Operação</span>
+        <a href="#/painel" data-nav="painel">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chart-simple"></use></svg>
+          Painel
+        </a>
+        <a href="#/fila" data-nav="fila">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clipboard-list"></use></svg>
+          Fila de ocorrências
+        </a>
+        <a href="#/triagem" data-nav="triagem">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
+          Triagem
+        </a>
+        <span class="app-nav__rotulo">Consulta</span>
+        <a href="#/mapa">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map"></use></svg>
+          Mapa público
+        </a>
+      </nav>
+
+      <div class="app-lateral__rodape">
+        <div class="app-lateral__utilizador">
+          <span class="avatar" aria-hidden="true">EN</span>
+          <span>
+            <strong>Evgueni Nenane</strong>
+            <span>Gestor de operações · EDM</span>
+          </span>
+        </div>
+        <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+          Sair
+        </a>
+      </div>
+    </aside>
+
+    <div class="app-principal">
+      <header class="app-barra">
+        <div class="app-barra__esquerda">
+          <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta" data-menu>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
+          </button>
+          <div class="app-barra__escolta">
+            <span class="avatar" aria-hidden="true">EN</span>
+            <span>
+              <strong>Evgueni Nenane</strong>
+              <span class="rotulo">EDM</span>
+            </span>
+          </div>
+          <div class="app-barra__trilho">
+            <span>EDM</span>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
+            <strong data-titulo-pagina>Painel da entidade</strong>
+          </div>
+        </div>
+        <div class="app-barra__acoes">
+          <span class="app-barra__data">09/12/2026 · 08:30</span>
+        </div>
+      </header>
+
+      <main id="app" class="app-conteudo"></main>
+
+      <footer class="app-rodape">
+        Zela Urbana · EDM · dados de referência a 09/12/2026
+      </footer>
+    </div>
+  </div>
+
+  <nav class="nav-inferior" aria-label="Navegação inferior">
+    <a href="#/painel" data-nav="painel">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chart-simple"></use></svg>
+      <span>Painel</span>
+    </a>
+    <a href="#/fila" data-nav="fila">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clipboard-list"></use></svg>
+      <span>Fila</span>
+    </a>
+    <a href="#/triagem" data-nav="triagem">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
+      <span>Triagem</span>
+    </a>
+    <a href="../index.html#/inicio" data-terminar-sessao>
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+      <span>Sair</span>
+    </a>
+  </nav>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
+  <script src="../assets/vendor/chart.js/chart.umd.min.js" defer></script>
+  <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/mapa.js" defer></script>
+  <script src="../assets/js/graficos.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<div class="admin-topo">
+  <div>
+    <p class="rotulo">Registos do sistema</p>
+    <h1>Auditoria</h1>
+    <p>Histórico de acções sobre ocorrências, estrutura, permissões e contas. Os registos não podem ser editados nem eliminados.</p>
+  </div>
+  <button class="btn btn--secundario" type="button" data-acao-aviso="Exportação preparada. Vai receber o ficheiro por email.">
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-download"></use></svg>
+    Exportar registos
+  </button>
+</div>
+
+<div class="fita">
+  <span><strong>1 284</strong> registos</span>
+  <span><strong>18</strong> utilizadores com acções</span>
+  <span><strong>6</strong> módulos</span>
+  <span><strong>09/12/2026 · 08:42</strong> último registo</span>
+</div>
+
+<div class="barra-filtros">
+  <label class="filtro">
+    <span>Nível</span>
+    <select data-filtro-auditoria>
+      <option value="todos">Todos os níveis</option>
+      <option value="info">Informação</option>
+      <option value="atencao">Atenção</option>
+      <option value="erro">Erro</option>
+    </select>
+  </label>
+  <label class="filtro">
+    <span>Módulo</span>
+    <select data-filtro-auditoria-modulo>
+      <option value="todos">Todos os módulos</option>
+      <option value="ocorrencias">Ocorrências</option>
+      <option value="estrutura">Estrutura</option>
+      <option value="permissoes">Permissões</option>
+      <option value="categorias">Categorias</option>
+      <option value="cidadaos">Cidadãos</option>
+      <option value="sessoes">Sessões</option>
+    </select>
+  </label>
+  <p class="contagem" data-contagem-auditoria aria-live="polite">15 registos visíveis</p>
+</div>
+
+<article class="auditoria-cartao cartao">
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--compacta">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Utilizador</th>
+          <th>Acção</th>
+          <th>Módulo</th>
+          <th>Entidade afectada</th>
+          <th>Nível</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-nivel="info" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">09/12/2026 · 08:42</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Registou a ocorrência <span class="mono">MPT-2026-000127</span></td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">Cidadão</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="sessoes">
+          <td data-label="Data"><span class="auditoria-hora">09/12/2026 · 08:30</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">MC</span>Marta Cossa</span></td>
+          <td data-label="Acção">Abriu o painel da derivação Infulene</td>
+          <td data-label="Módulo">Sessões</td>
+          <td data-label="Entidade">EDM</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">09/12/2026 · 08:12</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">JC</span>João Chirindza</span></td>
+          <td data-label="Acção">Actualizou <span class="mono">MPT-2026-000126</span> para Em análise</td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">FIPAG · Zona Centro</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="atencao" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">09/12/2026 · 08:05</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Alterou o prazo da ocorrência <span class="mono">MPT-2026-000098</span></td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">EDM · Infulene</td>
+          <td data-label="Nível"><span class="selo selo--atencao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Atenção</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 17:20</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">JC</span>João Chirindza</span></td>
+          <td data-label="Acção">Actualizou <span class="mono">MPT-2026-000125</span> para Em resolução</td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">FIPAG · Zona Centro</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="estrutura">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 16:48</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Criou a derivação KaGuava</td>
+          <td data-label="Módulo">Estrutura</td>
+          <td data-label="Entidade">EDM</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="erro" data-modulo="sessoes">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 15:12</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">AS</span>Ana Sitoe</span></td>
+          <td data-label="Acção">Tentou aceder a uma ocorrência fora do escopo</td>
+          <td data-label="Módulo">Sessões</td>
+          <td data-label="Entidade">Conselho · Unidade Sul</td>
+          <td data-label="Nível"><span class="selo selo--fora"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>Erro</span></td>
+        </tr>
+        <tr data-nivel="atencao" data-modulo="estrutura">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 14:35</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">MP</span>Mário Pereira</span></td>
+          <td data-label="Acção">Desactivou temporariamente a derivação Zona Sul</td>
+          <td data-label="Módulo">Estrutura</td>
+          <td data-label="Entidade">FIPAG</td>
+          <td data-label="Nível"><span class="selo selo--atencao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Atenção</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="permissoes">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 11:02</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Associou 2 utilizadores à derivação Infulene</td>
+          <td data-label="Módulo">Permissões</td>
+          <td data-label="Entidade">EDM</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">08/12/2026 · 09:18</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">MC</span>Marta Cossa</span></td>
+          <td data-label="Acção">Encerrou a ocorrência <span class="mono">MPT-2026-000113</span></td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">EDM · KaMavota</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="atencao" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">07/12/2026 · 18:45</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">JC</span>João Chirindza</span></td>
+          <td data-label="Acção">Reatribuiu <span class="mono">MPT-2026-000104</span> para Zona Norte</td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">FIPAG · Zona Norte</td>
+          <td data-label="Nível"><span class="selo selo--atencao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Atenção</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="categorias">
+          <td data-label="Data"><span class="auditoria-hora">07/12/2026 · 16:10</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Alterou o prazo da categoria Vias para 10 dias</td>
+          <td data-label="Módulo">Categorias</td>
+          <td data-label="Entidade">Plataforma</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="ocorrencias">
+          <td data-label="Data"><span class="auditoria-hora">07/12/2026 · 14:22</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">LM</span>Lúcia Machava</span></td>
+          <td data-label="Acção">Exportou a listagem de ocorrências da Unidade Central</td>
+          <td data-label="Módulo">Ocorrências</td>
+          <td data-label="Entidade">Conselho · Unidade Central</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="info" data-modulo="sessoes">
+          <td data-label="Data"><span class="auditoria-hora">07/12/2026 · 11:05</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">DM</span>Dulce Mabote</span></td>
+          <td data-label="Acção">Consultou a auditoria da entidade</td>
+          <td data-label="Módulo">Sessões</td>
+          <td data-label="Entidade">FIPAG</td>
+          <td data-label="Nível"><span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span></td>
+        </tr>
+        <tr data-nivel="atencao" data-modulo="cidadaos">
+          <td data-label="Data"><span class="auditoria-hora">06/12/2026 · 17:33</span></td>
+          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span>Evgueni Nenane</span></td>
+          <td data-label="Acção">Suspendeu a conta do cidadão Gonçalo Macuácua</td>
+          <td data-label="Módulo">Cidadãos</td>
+          <td data-label="Entidade">Plataforma</td>
+          <td data-label="Nível"><span class="selo selo--atencao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Atenção</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="paginacao">
+    <span class="paginacao__estado">1–15 de 1 284 registos</span>
+    <div class="paginacao__botoes" aria-label="Paginação da auditoria">
+      <button class="paginacao__botao" type="button" aria-label="Página anterior" disabled>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
+      </button>
+      <button class="paginacao__botao paginacao__botao--atual" type="button" aria-current="page">1</button>
+      <button class="paginacao__botao" type="button">2</button>
+      <button class="paginacao__botao" type="button">3</button>
+      <span class="paginacao__reticencias">…</span>
+      <button class="paginacao__botao" type="button">86</button>
+      <button class="paginacao__botao" type="button" aria-label="Página seguinte">
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
+      </button>
+    </div>
+  </div>
+</article>
+
+<article class="cartao cartao--papel">
+  <div class="cartao__topo">
+    <div>
+      <h2 class="cartao__titulo">Como ler os níveis</h2>
+      <p class="cartao__nota">O nível indica a gravidade do registo, não a importância do utilizador.</p>
+    </div>
+  </div>
+  <div class="grelha-3">
+    <div>
+      <span class="selo selo--info"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>Info</span>
+      <p class="texto-pequeno texto-suave margem-topo">Acção concluída dentro do escopo e das permissões do utilizador.</p>
+    </div>
+    <div>
+      <span class="selo selo--atencao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Atenção</span>
+      <p class="texto-pequeno texto-suave margem-topo">Alteração sensível: prazo, estado, escopo, desactivação ou conta de cidadão.</p>
+    </div>
+    <div>
+      <span class="selo selo--fora"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>Erro</span>
+      <p class="texto-pequeno texto-suave margem-topo">Tentativa recusada pelo sistema, por exemplo aceder a dados fora do escopo.</p>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,234 @@
+<div class="cidadao-ola">
+  <div>
+    <p class="rotulo">Área do cidadão</p>
+    <h1>Bom dia, Evgueni.</h1>
+    <p>Este é o ponto de situação das ocorrências que registou. Última actualização a 09/12/2026, 08:30.</p>
+  </div>
+  <a class="btn" href="#/inicio" data-abrir="dialogo-reportar">
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+    Reportar problema
+  </a>
+</div>
+
+<div class="cidadao-resumo" aria-label="Resumo das minhas ocorrências">
+  <div>
+    <strong>4</strong>
+    <span>ocorrências registadas</span>
+  </div>
+  <div>
+    <strong>2</strong>
+    <span>em acompanhamento</span>
+  </div>
+  <div>
+    <strong>1</strong>
+    <span>resolvida</span>
+  </div>
+  <div>
+    <strong>1</strong>
+    <span>a aguardar triagem</span>
+  </div>
+</div>
+
+<section class="cidadao-mapa cartao" aria-labelledby="cidadao-mapa-titulo">
+  <div class="cartao__topo">
+    <div>
+      <p class="rotulo">Mapa pessoal</p>
+      <h2 class="cartao__titulo" id="cidadao-mapa-titulo">As suas ocorrências no mapa</h2>
+      <p class="cartao__nota">Seleccione um marcador para consultar os detalhes e decidir se quer manter o acompanhamento.</p>
+    </div>
+    <span class="cidadao-mapa__contagem" data-cidadao-contagem-mapa aria-live="polite">4 ocorrências activas</span>
+  </div>
+
+  <div class="cidadao-mapa__grade">
+    <div class="mapa mapa--cidadao" data-mapa-cidadao role="application" aria-label="Mapa das ocorrências do cidadão"></div>
+
+    <aside class="cidadao-painel" data-painel-cidadao aria-label="Detalhe da ocorrência seleccionada" aria-live="polite">
+      <div data-painel-conteudo>
+        <div class="cidadao-painel__topo">
+          <span class="mono" data-painel-protocolo>MPT-2026-000127</span>
+          <span data-painel-estado></span>
+        </div>
+        <h3 data-painel-titulo>Poste apagado há três noites</h3>
+        <p class="texto-suave texto-pequeno" data-painel-descricao>O poste em frente ao número 318 está apagado desde a noite de domingo.</p>
+
+        <dl class="cidadao-painel__dados">
+          <div>
+            <dt>Categoria</dt>
+            <dd data-painel-categoria>Iluminação</dd>
+          </div>
+          <div>
+            <dt>Local</dt>
+            <dd data-painel-local>Av. Eduardo Mondlane · Polana Cimento</dd>
+          </div>
+          <div>
+            <dt>Registada</dt>
+            <dd data-painel-data>09/12/2026</dd>
+          </div>
+          <div>
+            <dt>Prazo previsto</dt>
+            <dd data-painel-prazo>14/12/2026</dd>
+          </div>
+          <div>
+            <dt>Entidade</dt>
+            <dd data-painel-entidade>EDM · Infulene</dd>
+          </div>
+        </dl>
+
+        <div class="cidadao-painel__acoes">
+          <a class="btn btn--pequeno" data-painel-link href="#/acompanhar?id=MPT-2026-000127">Acompanhar ocorrência</a>
+          <button class="btn btn--pequeno btn--secundario" type="button" data-painel-manter>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
+            Manter acompanhamento
+          </button>
+          <button class="btn btn--pequeno btn--texto" type="button" data-painel-arquivar>Arquivar</button>
+        </div>
+      </div>
+
+      <div class="cidadao-painel__vazio" data-painel-vazio hidden>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        <h3>Sem ocorrências activas no mapa</h3>
+        <p>As ocorrências arquivadas continuam disponíveis no histórico da sua conta.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="flex flex--entre margem-topo--grande">
+  <div>
+    <h2>As minhas ocorrências</h2>
+    <p class="texto-suave texto-pequeno">Ordenadas pela actualização mais recente. Seleccione um cartão para centrar o mapa.</p>
+  </div>
+  <a class="btn btn--texto" href="#/mapa">Ver mapa público</a>
+</div>
+
+<div class="ocorrencias-cidadao">
+  <article class="ocorrencia-cidadao ocorrencia-cidadao--reportada" data-cidadao-item data-protocolo="MPT-2026-000127" data-titulo="Poste apagado há três noites" data-categoria="iluminacao" data-categoria-nome="Iluminação" data-estado="reportada" data-estado-nome="Reportada" data-lat="-25.9662" data-lng="32.5981" data-rua="Av. Eduardo Mondlane" data-bairro="Polana Cimento" data-data="09/12/2026" data-prazo="14/12/2026" data-entidade="EDM" data-derivacao="Infulene" data-descricao="O poste em frente ao número 318 está apagado desde a noite de domingo. A rua fica sem iluminação num troço de cerca de 80 metros.">
+    <div class="ocorrencia-cidadao__topo">
+      <div>
+        <a class="ocorrencia-cidadao__titulo" href="#/acompanhar?id=MPT-2026-000127">Poste apagado há três noites</a>
+        <span class="ocorrencia-cidadao__protocolo">MPT-2026-000127</span>
+      </div>
+      <span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__meta">
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>Iluminação</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Polana Cimento</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>09/12/2026</span>
+    </div>
+
+    <div class="trilho-estados" aria-label="Progresso da ocorrência">
+      <span class="trilho-estados__passo feito">Registada</span>
+      <span class="trilho-estados__passo atual">Triagem</span>
+      <span class="trilho-estados__passo">Resolução</span>
+      <span class="trilho-estados__passo">Encerrada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__rodape">
+      <span class="texto-fraco texto-pequeno">Registada há 0 dias</span>
+      <a href="#/acompanhar?id=MPT-2026-000127">Acompanhar ocorrência
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+      </a>
+    </div>
+  </article>
+
+  <article class="ocorrencia-cidadao ocorrencia-cidadao--resolucao" data-cidadao-item data-protocolo="MPT-2026-000124" data-titulo="Fuga de água na via, junto ao nº 214" data-categoria="agua" data-categoria-nome="Água" data-estado="resolucao" data-estado-nome="Em resolução" data-lat="-25.9584" data-lng="32.5726" data-rua="Av. 24 de Julho" data-bairro="Malhangalene" data-data="07/12/2026" data-prazo="10/12/2026" data-entidade="FIPAG" data-derivacao="Zona Centro" data-descricao="Fuga de água na berma da estrada. A equipa já isolou a conduta e está a reparar a ligação.">
+    <div class="ocorrencia-cidadao__topo">
+      <div>
+        <a class="ocorrencia-cidadao__titulo" href="#/acompanhar?id=MPT-2026-000124">Fuga de água na via, junto ao nº 214</a>
+        <span class="ocorrencia-cidadao__protocolo">MPT-2026-000124</span>
+      </div>
+      <span class="selo selo--resolucao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-wrench"></use></svg>Em resolução</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__meta">
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-droplet"></use></svg>Água</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Malhangalene</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>07/12/2026</span>
+    </div>
+
+    <div class="trilho-estados" aria-label="Progresso da ocorrência">
+      <span class="trilho-estados__passo feito">Registada</span>
+      <span class="trilho-estados__passo feito">Triagem</span>
+      <span class="trilho-estados__passo atual">Resolução</span>
+      <span class="trilho-estados__passo">Encerrada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__rodape">
+      <span class="texto-fraco texto-pequeno">Actualizada há 0 dias</span>
+      <a href="#/acompanhar?id=MPT-2026-000124">Acompanhar ocorrência
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+      </a>
+    </div>
+  </article>
+
+  <article class="ocorrencia-cidadao ocorrencia-cidadao--resolvida" data-cidadao-item data-protocolo="MPT-2026-000113" data-titulo="Candeeiro intermitente no cruzamento" data-categoria="iluminacao" data-categoria-nome="Iluminação" data-estado="resolvida" data-estado-nome="Resolvida" data-lat="-25.9487" data-lng="32.5905" data-rua="Av. Samora Machel" data-bairro="Maxaquene" data-data="02/12/2026" data-prazo="07/12/2026" data-entidade="EDM" data-derivacao="KaMavota" data-descricao="O candeeiro piscava durante toda a noite. A lâmpada foi substituída e o circuito testado.">
+    <div class="ocorrencia-cidadao__topo">
+      <div>
+        <a class="ocorrencia-cidadao__titulo" href="#/acompanhar?id=MPT-2026-000113">Candeeiro intermitente no cruzamento</a>
+        <span class="ocorrencia-cidadao__protocolo">MPT-2026-000113</span>
+      </div>
+      <span class="selo selo--resolvida"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>Resolvida</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__meta">
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>Iluminação</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Maxaquene</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>02/12/2026</span>
+    </div>
+
+    <div class="trilho-estados" aria-label="Progresso da ocorrência">
+      <span class="trilho-estados__passo feito">Registada</span>
+      <span class="trilho-estados__passo feito">Triagem</span>
+      <span class="trilho-estados__passo feito">Resolução</span>
+      <span class="trilho-estados__passo feito atual">Encerrada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__rodape">
+      <span class="texto-fraco texto-pequeno">Encerrada a 06/12/2026</span>
+      <a href="#/acompanhar?id=MPT-2026-000113">Ver histórico
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+      </a>
+    </div>
+  </article>
+
+  <article class="ocorrencia-cidadao ocorrencia-cidadao--reportada" data-cidadao-item data-protocolo="MPT-2026-000121" data-titulo="Contentores por recolher desde segunda-feira" data-categoria="residuos" data-categoria-nome="Resíduos" data-estado="reportada" data-estado-nome="Reportada" data-lat="-25.9551" data-lng="32.5624" data-rua="Rua da Mafalala" data-bairro="Mafalala" data-data="05/12/2026" data-prazo="08/12/2026" data-entidade="Conselho Municipal" data-derivacao="Unidade Norte" data-descricao="Três contentores estão cheios e o lixo acumula-se na berma. A última recolha foi na segunda-feira.">
+    <div class="ocorrencia-cidadao__topo">
+      <div>
+        <a class="ocorrencia-cidadao__titulo" href="#/acompanhar?id=MPT-2026-000121">Contentores por recolher desde segunda-feira</a>
+        <span class="ocorrencia-cidadao__protocolo">MPT-2026-000121</span>
+      </div>
+      <span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__meta">
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-trash"></use></svg>Resíduos</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Mafalala</span>
+      <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>05/12/2026</span>
+    </div>
+
+    <div class="trilho-estados" aria-label="Progresso da ocorrência">
+      <span class="trilho-estados__passo feito">Registada</span>
+      <span class="trilho-estados__passo atual">Triagem</span>
+      <span class="trilho-estados__passo">Resolução</span>
+      <span class="trilho-estados__passo">Encerrada</span>
+    </div>
+
+    <div class="ocorrencia-cidadao__rodape">
+      <span class="texto-fraco texto-pequeno">Registada há 4 dias · fora do prazo</span>
+      <a href="#/acompanhar?id=MPT-2026-000121">Acompanhar ocorrência
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+      </a>
+    </div>
+  </article>
+</div>
+
+<div class="cartao cartao--papel margem-topo--grande">
+  <div class="flex flex--entre">
+    <div>
+      <h2 class="cartao__titulo">Precisa de juntar mais informação?</h2>
+      <p class="cartao__nota">Pode abrir a ocorrência e consultar o histórico completo. Para acrescentar dados, contacte o apoio com o protocolo em mãos.</p>
+    </div>
+    <a class="btn btn--secundario" href="../entrar.html">Gerir conta</a>
+  </div>
+</div>

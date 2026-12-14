@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustração de uma fuga de água numa via pavimentada">
+  <defs>
+    <linearGradient id="ceuA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b7cfd8"/>
+      <stop offset="1" stop-color="#edf1e8"/>
+    </linearGradient>
+    <linearGradient id="pavA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f948f"/>
+      <stop offset="1" stop-color="#6c716d"/>
+    </linearGradient>
+    <linearGradient id="aguaA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fc3d8"/>
+      <stop offset="1" stop-color="#5f98b3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ceuA)"/>
+  <g fill="#b6bcb1">
+    <rect x="0" y="240" width="210" height="160"/>
+    <rect x="590" y="210" width="210" height="190"/>
+  </g>
+  <g fill="#98a096">
+    <rect x="30" y="190" width="54" height="210"/>
+    <rect x="660" y="180" width="60" height="220"/>
+  </g>
+  <rect x="0" y="400" width="800" height="200" fill="url(#pavA)"/>
+  <path d="M0 430h800M0 490h800M0 550h800" stroke="#7c817c" stroke-width="4" opacity="0.7"/>
+  <!-- tubo roto -->
+  <g>
+    <rect x="120" y="418" width="210" height="26" rx="8" fill="#5d6a70"/>
+    <rect x="120" y="414" width="210" height="12" rx="6" fill="#8a989d"/>
+    <path d="M330 418l30 8-18 22-22-12z" fill="#3f4a4f"/>
+  </g>
+  <!-- água -->
+  <path d="M330 444c60 6 120 34 150 84 20 34-10 62-56 62-70 0-150-26-196-58-26-18-20-44 12-54 26-8 62-38 90-34z" fill="url(#aguaA)" opacity="0.92"/>
+  <path d="M342 452c24 26 26 60 8 86" fill="none" stroke="#d6eef7" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  <g fill="#eaf7fb" opacity="0.8">
+    <ellipse cx="300" cy="520" rx="46" ry="10"/>
+    <ellipse cx="430" cy="548" rx="34" ry="8"/>
+  </g>
+  <g fill="#7fb4c9" opacity="0.9">
+    <path d="M356 430c-12 20-8 34 6 42 16-10 20-26 8-42z"/>
+    <path d="M382 440c-8 14-4 24 6 30 12-8 14-20 6-30z"/>
+  </g>
+  <g stroke="#3f4a4f" stroke-width="6" opacity="0.5">
+    <path d="M150 470h60M470 470h80"/>
+  </g>
+  <text x="44" y="566" fill="#2f3a3a" font-family="system-ui, sans-serif" font-size="18" opacity="0.75">Fuga de água · junto ao nº 214</text>
+</svg>

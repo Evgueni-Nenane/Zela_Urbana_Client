@@ -1,0 +1,214 @@
+<div class="entidade-topo">
+  <div>
+    <p class="rotulo">Fila operacional</p>
+    <h1>Ocorrências de Infulene</h1>
+    <p>Filtre por categoria ou estado. A ordenação base é pelo maior número de dias em aberto.</p>
+  </div>
+  <div class="escopo">
+    <span class="escopo__etiqueta">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
+      Derivação activa
+    </span>
+    <select data-escopo-select aria-label="Escolher derivação">
+      <option value="painel" selected>EDM · Infulene</option>
+      <option value="painel-todas">EDM · Todas as derivações</option>
+    </select>
+    <span class="escopo__nota">168 ocorrências</span>
+  </div>
+</div>
+
+<div class="barra-filtros">
+  <label class="filtro filtro--cresce">
+    <span>Categoria</span>
+    <select data-filtro-fila="categoria">
+      <option value="todas">Todas as categorias</option>
+      <option value="iluminacao">Iluminação</option>
+      <option value="agua">Água</option>
+      <option value="drenagem">Drenagem</option>
+      <option value="vias">Vias</option>
+      <option value="residuos">Resíduos</option>
+    </select>
+  </label>
+  <label class="filtro filtro--cresce">
+    <span>Estado</span>
+    <select data-filtro-fila="estado">
+      <option value="todos">Todos os estados</option>
+      <option value="reportada">Reportada</option>
+      <option value="analise">Em análise</option>
+      <option value="resolucao">Em resolução</option>
+      <option value="resolvida">Resolvida</option>
+      <option value="cancelada">Cancelada</option>
+    </select>
+  </label>
+  <p class="contagem" data-contagem-fila aria-live="polite">10 ocorrências</p>
+</div>
+
+<article class="cartao fila-cartao">
+  <div class="fila-cartao__topo">
+    <div>
+      <h2>Fila prioritária</h2>
+      <p>Inclui ocorrências fora do prazo e em risco de atraso.</p>
+    </div>
+    <a class="btn btn--pequeno btn--secundario" href="#/triagem">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
+      Ir para triagem
+    </a>
+  </div>
+
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--linhas-fortes">
+      <thead>
+        <tr>
+          <th>Protocolo / ocorrência</th>
+          <th>Bairro</th>
+          <th>Estado</th>
+          <th class="num">Dias</th>
+          <th>Prazo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="reportada">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000098</span>
+            <span class="sub">Poste caído na Av. Julius Nyerere</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Alto-Maé</td>
+          <td data-label="Estado"><span class="selo selo--fora"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>Fora do prazo</span></td>
+          <td class="num" data-label="Dias"><strong>4</strong></td>
+          <td data-label="Prazo">05/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000098">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="residuos" data-estado="reportada">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-residuos-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000121</span>
+            <span class="sub">Contentores por recolher desde segunda-feira</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Mafalala</td>
+          <td data-label="Estado"><span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span></td>
+          <td class="num" data-label="Dias"><strong>4</strong></td>
+          <td data-label="Prazo">08/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000121">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="vias" data-estado="analise">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-via-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000118</span>
+            <span class="sub">Buraco na faixa de rodagem</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Alto-Maé</td>
+          <td data-label="Estado"><span class="selo selo--analise"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>Em análise</span></td>
+          <td class="num" data-label="Dias"><strong>5</strong></td>
+          <td data-label="Prazo">11/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000118">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="resolucao">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000115</span>
+            <span class="sub">Poste inclinado junto à escola</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Polana Cimento</td>
+          <td data-label="Estado"><span class="selo selo--resolucao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-wrench"></use></svg>Em resolução</span></td>
+          <td class="num" data-label="Dias"><strong>0</strong></td>
+          <td data-label="Prazo">09/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000115">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="analise">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000106</span>
+            <span class="sub">Cabo eléctrico solto no quarteirão</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Chamanculo</td>
+          <td data-label="Estado"><span class="selo selo--analise"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>Em análise</span></td>
+          <td class="num" data-label="Dias"><strong>2</strong></td>
+          <td data-label="Prazo">07/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000106">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="reportada">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000109</span>
+            <span class="sub">Candeeiro apagado na Rua da Beira</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Malhangalene</td>
+          <td data-label="Estado"><span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span></td>
+          <td class="num" data-label="Dias"><strong>1</strong></td>
+          <td data-label="Prazo">08/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000109">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="analise">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000122</span>
+            <span class="sub">Iluminação intermitente no cruzamento</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Maxaquene</td>
+          <td data-label="Estado"><span class="selo selo--analise"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>Em análise</span></td>
+          <td class="num" data-label="Dias"><strong>0</strong></td>
+          <td data-label="Prazo">09/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000122">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="reportada">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000125</span>
+            <span class="sub">Lâmpada fundida na Av. 24 de Julho</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Baixa</td>
+          <td data-label="Estado"><span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span></td>
+          <td class="num" data-label="Dias"><strong>0</strong></td>
+          <td data-label="Prazo">09/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000125">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="agua" data-estado="resolucao">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-agua-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000124</span>
+            <span class="sub">Fuga de água na via, junto ao nº 214</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Malhangalene</td>
+          <td data-label="Estado"><span class="selo selo--resolucao"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-wrench"></use></svg>Em resolução</span></td>
+          <td class="num" data-label="Dias"><strong>2</strong></td>
+          <td data-label="Prazo">10/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000124">Abrir</a></td>
+        </tr>
+        <tr data-linha-fila data-categoria="iluminacao" data-estado="resolvida">
+          <td data-label="Ocorrência">
+            <span class="fila-identidade">
+              <img class="fila-miniatura" src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+              <span class="fila-identidade__texto"><span class="mono">MPT-2026-000113</span>
+            <span class="sub">Candeeiro intermitente no cruzamento</span></span>
+            </span>
+          </td>
+          <td data-label="Bairro">Maxaquene</td>
+          <td data-label="Estado"><span class="selo selo--resolvida"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>Resolvida</span></td>
+          <td class="num" data-label="Dias"><strong>0</strong></td>
+          <td data-label="Prazo">07/12/2026</td>
+          <td><a class="btn btn--pequeno btn--secundario" href="#/detalhe?id=MPT-2026-000113">Abrir</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>

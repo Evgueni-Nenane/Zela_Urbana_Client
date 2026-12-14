@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Zela Urbana</title>
+  <meta name="description" content="Entrar na conta do Zela Urbana para acompanhar as suas ocorrências urbanas em Maputo.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/componentes.css">
+  <link rel="stylesheet" href="assets/css/publico.css">
+</head>
+<body class="pagina-autenticacao">
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+
+  <main class="auth" id="conteudo">
+    <div class="container">
+      <div class="auth__grade">
+        <aside class="auth__lado">
+          <a class="marca" href="index.html">
+            <span class="marca__simbolo">
+              <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+            </span>
+            <span class="marca__texto">
+              Zela Urbana
+              <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
+            </span>
+          </a>
+          <div>
+            <h1>Volte ao ponto onde deixou a sua ocorrência.</h1>
+            <p class="margem-topo">A área do cidadão reúne as ocorrências que registou, o estado actual e o histórico de cada uma.</p>
+          </div>
+          <p class="texto-fraco texto-pequeno">A sua conta reúne as ocorrências que registou, o estado actual e o histórico de cada uma.</p>
+        </aside>
+
+        <form class="auth__formulario" data-form-login novalidate>
+          <a class="auth__voltar" href="index.html">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
+            Voltar ao site
+          </a>
+
+          <a class="marca auth__marca-movel" href="index.html">
+            <span class="marca__simbolo">
+              <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+            </span>
+            <span class="marca__texto">Zela Urbana</span>
+          </a>
+
+          <p class="rotulo">Acesso</p>
+          <h2>Entrar na sua conta</h2>
+          <p>Use o email ou o número de telefone associado ao registo.</p>
+
+          <div class="aviso aviso--ok" data-aviso-destino hidden>
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
+            <span>Entre para registar a ocorrência. Depois de entrar, volta automaticamente ao formulário.</span>
+          </div>
+
+          <p class="auth__erro" data-auth-erro hidden></p>
+
+          <label class="campo">
+            <span class="campo__rotulo">Email ou telefone</span>
+            <input class="input" name="identificador" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
+            <span class="campo__erro">Indique o email ou telefone.</span>
+          </label>
+
+          <label class="campo">
+            <span class="campo__rotulo">Palavra-passe</span>
+            <input class="input" name="palavra-passe" type="password" autocomplete="current-password" placeholder="A sua palavra-passe" required>
+            <span class="campo__erro">Indique a palavra-passe.</span>
+          </label>
+
+          <div class="auth__links">
+            <a href="index.html#/recuperar">Esqueci a palavra-passe</a>
+            <a href="criar-conta.html">Criar conta</a>
+          </div>
+
+          <button class="btn btn--bloco" type="submit">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+            <span>Entrar</span>
+          </button>
+
+          <p class="texto-fraco texto-micro">Ao entrar, aceita as condições de utilização e o tratamento de dados descrito na política de privacidade.</p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+</body>
+</html>

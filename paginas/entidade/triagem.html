@@ -1,0 +1,153 @@
+<div class="entidade-topo">
+  <div>
+    <p class="rotulo">Triagem e encaminhamento</p>
+    <h1>Encaminhar ocorrência</h1>
+    <p>Confirme a categoria, escolha a entidade e a derivação responsáveis e defina o prazo.</p>
+  </div>
+  <a class="btn btn--secundario" href="#/fila">
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
+    Voltar à fila
+  </a>
+</div>
+
+<div class="triagem-grade">
+  <div class="triagem-ficha">
+    <div class="cartao">
+      <div class="triagem-ficha__topo">
+        <span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span>
+        <span class="mono">MPT-2026-000127</span>
+      </div>
+      <h2 class="margem-topo">Poste apagado há três noites</h2>
+      <div class="detalhe-meta margem-topo">
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>Iluminação</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg>Av. Eduardo Mondlane</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Polana Cimento</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>09/12/2026</span>
+      </div>
+      <p class="detalhe-descricao margem-topo">O poste em frente ao número 318 está apagado desde a noite de domingo. A rua fica sem iluminação num troço de cerca de 80 metros.</p>
+
+      <section class="margem-topo" aria-labelledby="fotos-triagem">
+        <div class="cartao__topo">
+          <div>
+            <h2 class="cartao__titulo" id="fotos-triagem">Fotografias do cidadão</h2>
+            <p class="cartao__nota" data-galeria-contagem>2 fotografias</p>
+          </div>
+        </div>
+        <div class="galeria" data-galeria-detalhe>
+          <figure class="galeria__item">
+            <img data-galeria-img src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
+            <figcaption>Vista geral do local · 09/12/2026</figcaption>
+          </figure>
+          <figure class="galeria__item">
+            <img data-galeria-img src="../assets/img/ocorrencias/ocorrencia-poste-2.svg" alt="Fotografia da ocorrência" loading="lazy">
+            <figcaption>Detalhe do poste apagado · 09/12/2026</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+
+    <div class="triagem-sugestao">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
+      <span><strong>Sugestão do sistema:</strong> EDM · Infulene. A categoria e a localização correspondem à área de actuação desta derivação. Confirme antes de encaminhar.</span>
+    </div>
+
+    <div class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Localização</h2>
+          <p class="cartao__nota">Polana Cimento · Av. Eduardo Mondlane, junto ao nº 318.</p>
+        </div>
+      </div>
+      <div class="mapa mapa--detalhe" data-mapa-detalhe data-lat="-25.9662" data-lng="32.5981" data-titulo="Poste apagado há três noites" role="application" aria-label="Mapa da ocorrência em triagem"></div>
+    </div>
+
+    <div class="fita">
+      <span><strong>Registada</strong> · 09/12/2026, 08:42</span>
+      <span><strong>Canal</strong> · Registo público</span>
+      <span><strong>Cidadão</strong> · Evgueni Nenane</span>
+    </div>
+  </div>
+
+  <form class="triagem-formulario" data-form-triagem>
+    <h2>Dados do encaminhamento</h2>
+
+    <div class="cartao cartao--papel">
+      <h3 class="cartao__titulo">Antes de encaminhar, confirme</h3>
+      <ul class="pilha--pequena margem-topo texto-pequeno">
+        <li class="flex flex--topo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
+          <span>A categoria corresponde ao problema descrito e às fotografias.</span>
+        </li>
+        <li class="flex flex--topo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
+          <span>A localização está dentro da área de actuação da derivação escolhida.</span>
+        </li>
+        <li class="flex flex--topo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
+          <span>A prioridade reflecte o risco: urgente apenas para risco imediato para pessoas.</span>
+        </li>
+        <li class="flex flex--topo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
+          <span>A nota de triagem explica o que a equipa precisa de saber no terreno.</span>
+        </li>
+      </ul>
+    </div>
+
+    <label class="campo">
+      <span class="campo__rotulo">Entidade responsável</span>
+      <select class="select" required>
+        <option value="edm" selected>EDM · Electricidade de Moçambique</option>
+        <option value="fipag">FIPAG · Fundo de Investimento e Património do Abastecimento de Água</option>
+        <option value="conselho">Conselho Municipal de Maputo</option>
+      </select>
+    </label>
+
+    <label class="campo">
+      <span class="campo__rotulo">Derivação</span>
+      <select class="select" required>
+        <option value="infulene" selected>Infulene</option>
+        <option value="kamavota">KaMavota</option>
+        <option value="kaguava">KaGuava</option>
+        <option value="baixa">Baixa</option>
+      </select>
+    </label>
+
+    <div class="campo-duplo">
+      <label class="campo">
+        <span class="campo__rotulo">Prioridade</span>
+        <select class="select">
+          <option>Normal</option>
+          <option selected>Alta</option>
+          <option>Urgente</option>
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__rotulo">Prazo</span>
+        <select class="select">
+          <option>3 dias úteis</option>
+          <option selected>5 dias úteis</option>
+          <option>10 dias úteis</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="campo">
+      <span class="campo__rotulo">Nota de triagem <span class="texto-fraco">(opcional)</span></span>
+      <textarea class="textarea" rows="4" placeholder="Informação útil para a equipa que vai receber a ocorrência."></textarea>
+      <span class="campo__ajuda">A nota fica visível apenas para as entidades envolvidas.</span>
+    </label>
+
+    <div class="aviso">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
+      <span>Ao encaminhar, a ocorrência passa a estar acessível apenas à entidade e à derivação escolhidas.</span>
+    </div>
+
+    <div class="acoes">
+      <button class="btn btn--bloco" type="submit">
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+        Encaminhar ocorrência
+      </button>
+      <a class="btn btn--texto" href="#/fila">Guardar para mais tarde</a>
+    </div>
+  </form>
+</div>

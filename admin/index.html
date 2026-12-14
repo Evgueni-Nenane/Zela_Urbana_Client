@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do administrador · Zela Urbana</title>
+  <meta name="description" content="Administração do Zela Urbana: entidades, derivações, permissões e auditoria.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/componentes.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body data-app="admin" data-base="../" data-rota-inicial="painel">
+  <a class="saltar" href="#app">Saltar para o conteúdo</a>
+  <div class="barra-carregamento" id="barra-carregamento" hidden></div>
+
+  <div class="gaveta" id="gaveta" aria-label="Menu de administração">
+    <div class="gaveta__topo">
+      <a class="marca" href="#/painel" data-fechar-gaveta>
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">Zela Urbana</span>
+      </a>
+      <button class="botao-icone" type="button" aria-label="Fechar menu" data-fechar-gaveta>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+    <nav class="gaveta__nav" aria-label="Navegação móvel">
+      <a href="#/painel" data-nav="painel" data-fechar-gaveta>Painel</a>
+      <a href="#/entidades" data-nav="entidades" data-fechar-gaveta>Entidades</a>
+      <a href="#/derivacoes" data-nav="derivacoes" data-fechar-gaveta>Derivações e escopo</a>
+      <a href="#/utilizadores" data-nav="utilizadores" data-fechar-gaveta>Utilizadores</a>
+      <a href="#/permissoes" data-nav="permissoes" data-fechar-gaveta>Perfis e permissões</a>
+      <a href="#/categorias" data-nav="categorias" data-fechar-gaveta>Categorias</a>
+      <a href="#/cidadaos" data-nav="cidadaos" data-fechar-gaveta>Cidadãos</a>
+      <a href="#/auditoria" data-nav="auditoria" data-fechar-gaveta>Auditoria</a>
+      <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
+    </nav>
+    <p class="gaveta__nota margem-topo">Sessão de administração · Evgueni Nenane</p>
+  </div>
+
+  <div class="app-shell">
+    <aside class="app-lateral" aria-label="Navegação de administração">
+      <a class="marca" href="#/painel">
+        <span class="marca__simbolo">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+        </span>
+        <span class="marca__texto">
+          Zela Urbana
+          <span class="marca__descritor">Administração</span>
+        </span>
+      </a>
+
+      <div class="app-escopo">
+        <span class="rotulo">Sessão</span>
+        <strong>Evgueni Nenane</strong>
+        <span class="texto-micro texto-fraco">Administrador · acesso global</span>
+      </div>
+
+      <nav class="app-nav" aria-label="Administração">
+        <span class="app-nav__rotulo">Visão geral</span>
+        <a href="#/painel" data-nav="painel">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chart-simple"></use></svg>
+          Painel
+        </a>
+        <span class="app-nav__rotulo">Estrutura</span>
+        <a href="#/entidades" data-nav="entidades">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
+          Entidades
+        </a>
+        <a href="#/derivacoes" data-nav="derivacoes">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
+          Derivações e escopo
+        </a>
+        <a href="#/utilizadores" data-nav="utilizadores">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-users"></use></svg>
+          Utilizadores
+        </a>
+        <a href="#/permissoes" data-nav="permissoes">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
+          Perfis e permissões
+        </a>
+        <span class="app-nav__rotulo">Catálogo e registos</span>
+        <a href="#/categorias" data-nav="categorias">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-thumbtack"></use></svg>
+          Categorias
+        </a>
+        <a href="#/cidadaos" data-nav="cidadaos">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-user"></use></svg>
+          Cidadãos
+        </a>
+        <a href="#/auditoria" data-nav="auditoria">
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-file-lines"></use></svg>
+          Auditoria
+        </a>
+      </nav>
+
+      <div class="app-lateral__rodape">
+        <div class="app-lateral__utilizador">
+          <span class="avatar" aria-hidden="true">EN</span>
+          <span>
+            <strong>Evgueni Nenane</strong>
+            <span>Administrador</span>
+          </span>
+        </div>
+        <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+          Sair
+        </a>
+      </div>
+    </aside>
+
+    <div class="app-principal">
+      <header class="app-barra">
+        <div class="app-barra__esquerda">
+          <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta" data-menu>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
+          </button>
+          <div class="app-barra__escolta">
+            <span class="avatar" aria-hidden="true">EN</span>
+            <span>
+              <strong>Evgueni Nenane</strong>
+              <span class="rotulo">Administrador</span>
+            </span>
+          </div>
+          <div class="app-barra__trilho">
+            <span>Administração</span>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
+            <strong data-titulo-pagina>Painel do administrador</strong>
+          </div>
+        </div>
+        <div class="app-barra__acoes">
+          <span class="app-barra__data">Referência · 09/12/2026</span>
+        </div>
+      </header>
+
+      <main id="app" class="app-conteudo"></main>
+
+      <footer class="app-rodape">
+        Zela Urbana · administração · dados de referência a 09/12/2026
+      </footer>
+    </div>
+  </div>
+
+  <nav class="nav-inferior" aria-label="Navegação inferior">
+    <a href="#/painel" data-nav="painel">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chart-simple"></use></svg>
+      <span>Painel</span>
+    </a>
+    <a href="#/entidades" data-nav="entidades">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
+      <span>Entidades</span>
+    </a>
+    <button class="nav-inferior__acao" type="button" data-menu aria-label="Abrir todos os módulos" aria-expanded="false" aria-controls="gaveta">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
+      <span>Módulos</span>
+    </button>
+    <a href="../index.html#/inicio">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
+      <span>Sair</span>
+    </a>
+  </nav>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
+  <script src="../assets/vendor/chart.js/chart.umd.min.js" defer></script>
+  <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/mapa.js" defer></script>
+  <script src="../assets/js/graficos.js" defer></script>
+</body>
+</html>

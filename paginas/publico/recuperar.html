@@ -1,0 +1,46 @@
+<div class="auth">
+  <div class="container">
+    <div class="auth__grade">
+      <aside class="auth__lado">
+        <a class="marca" href="#/inicio">
+          <span class="marca__simbolo">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+          </span>
+          <span class="marca__texto">
+            Zela Urbana
+            <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
+          </span>
+        </a>
+        <div>
+          <h1>Recupere o acesso sem perder o histórico.</h1>
+          <p class="margem-topo">Enviaremos uma ligação de recuperação para o contacto associado à conta.</p>
+        </div>
+        <p class="texto-fraco texto-pequeno">A ligação expira ao fim de 30 minutos.</p>
+      </aside>
+
+      <form class="auth__formulario" data-form-recuperar novalidate>
+        <p class="rotulo">Recuperar acesso</p>
+        <h2>Esqueceu a palavra-passe?</h2>
+        <p>Indique o email ou telefone que usou no registo.</p>
+
+        <label class="campo">
+          <span class="campo__rotulo">Email ou telefone</span>
+          <input class="input" name="contacto" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
+          <span class="campo__erro">Indique o contacto associado à conta.</span>
+        </label>
+
+        <div class="aviso aviso--ok" data-recuperar-ok hidden>
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg>
+          <span>Se o contacto existir, a ligação de recuperação foi enviada. Verifique a caixa de entrada ou as mensagens.</span>
+        </div>
+
+        <button class="btn btn--bloco" type="submit">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-envelope"></use></svg>
+          Enviar ligação de recuperação
+        </button>
+
+        <a class="btn btn--texto" href="entrar.html">Voltar ao início de sessão</a>
+      </form>
+    </div>
+  </div>
+</div>

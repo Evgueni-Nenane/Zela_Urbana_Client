@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustração de um buraco na faixa de rodagem">
+  <defs>
+    <linearGradient id="ceuV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9c4d8"/>
+      <stop offset="1" stop-color="#eef0e8"/>
+    </linearGradient>
+    <linearGradient id="viaV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b5b60"/>
+      <stop offset="1" stop-color="#3b3b40"/>
+    </linearGradient>
+    <radialGradient id="buraco" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#1b1b1e"/>
+      <stop offset="0.7" stop-color="#2c2c30"/>
+      <stop offset="1" stop-color="#55555b"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ceuV)"/>
+  <g fill="#c4cbbf">
+    <rect x="0" y="210" width="230" height="180"/>
+    <rect x="560" y="190" width="240" height="200"/>
+  </g>
+  <g fill="#9aa79a">
+    <rect x="40" y="170" width="60" height="220"/>
+    <rect x="620" y="150" width="70" height="240"/>
+  </g>
+  <rect x="0" y="380" width="800" height="220" fill="url(#viaV)"/>
+  <path d="M0 404h800" stroke="#77777d" stroke-width="4"/>
+  <path d="M400 420v70M400 520v70" stroke="#e8e2cf" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+  <!-- buraco -->
+  <ellipse cx="470" cy="500" rx="120" ry="56" fill="url(#buraco)"/>
+  <path d="M356 494c26-26 78-34 128-22 44 10 70 30 62 44-30 16-92 26-142 14-32-8-54-22-48-36z" fill="#28282c"/>
+  <g fill="#6a6a70" opacity="0.8">
+    <path d="M360 486l24 10-14 14-20-10z"/>
+    <path d="M560 470l26 12-12 12-24-10z"/>
+    <path d="M430 540l20 6-10 10-18-6z"/>
+  </g>
+  <g fill="#8a8a90" opacity="0.6">
+    <circle cx="330" cy="470" r="5"/>
+    <circle cx="610" cy="520" r="6"/>
+    <circle cx="520" cy="554" r="4"/>
+  </g>
+  <g transform="translate(560 300)">
+    <rect x="0" y="60" width="120" height="34" rx="12" fill="#326a8b"/>
+    <path d="M18 60c0-18 18-30 40-30s38 12 38 30" fill="#4a86aa"/>
+    <circle cx="30" cy="98" r="14" fill="#22242a"/>
+    <circle cx="92" cy="98" r="14" fill="#22242a"/>
+    <rect x="30" y="26" width="58" height="26" rx="8" fill="#cfe3ee" opacity="0.85"/>
+  </g>
+  <text x="44" y="566" fill="#ece6d8" font-family="system-ui, sans-serif" font-size="18" opacity="0.75">Buraco na faixa de rodagem</text>
+</svg>

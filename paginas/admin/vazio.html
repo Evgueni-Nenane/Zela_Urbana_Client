@@ -1,0 +1,85 @@
+<div class="admin-topo">
+  <div>
+    <p class="rotulo">Entidades · estado vazio</p>
+    <h1>Entidade sem derivações</h1>
+    <p>Uma entidade pode existir na plataforma antes de ter a estrutura operacional configurada. Até lá, não recebe ocorrências.</p>
+  </div>
+  <a class="btn btn--secundario" href="#/entidades">
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
+    Voltar às entidades
+  </a>
+</div>
+
+<div class="cartao">
+  <div class="flex flex--entre">
+    <div class="flex">
+      <span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg></span>
+      <div class="entidade-nome">
+        <strong>EMSA · Empresa Municipal de Saneamento</strong>
+        <span>Entidade criada em 01/12/2026 · sem estrutura operacional</span>
+      </div>
+    </div>
+    <span class="selo selo--atencao">Por configurar</span>
+  </div>
+  <div class="fita margem-topo">
+    <span><strong>0</strong> derivações</span>
+    <span><strong>0</strong> utilizadores associados</span>
+    <span><strong>0</strong> ocorrências no escopo</span>
+    <span class="texto-fraco">Nenhum encaminhamento activo</span>
+  </div>
+</div>
+
+<div class="vazio">
+  <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
+  <h2>Ainda não há derivações nesta entidade</h2>
+  <p>Crie a primeira derivação para definir a área de actuação, o responsável e os utilizadores que vão receber ocorrências.</p>
+  <div class="acoes">
+    <a class="btn" href="#/derivacoes?nova=1">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+      Criar primeira derivação
+    </a>
+    <a class="btn btn--texto" href="#/entidades">Voltar às entidades</a>
+  </div>
+</div>
+
+<div class="grelha-2">
+  <article class="cartao">
+    <h2 class="cartao__titulo">Próximos passos</h2>
+    <ol class="passos">
+      <li>
+        <span class="passos__numero">1</span>
+        <span><strong>Criar a primeira derivação</strong><span>Defina nome, código, área de actuação e responsável.</span></span>
+      </li>
+      <li>
+        <span class="passos__numero">2</span>
+        <span><strong>Associar utilizadores</strong><span>Atribua pelo menos um coordenador e um operador de campo.</span></span>
+      </li>
+      <li>
+        <span class="passos__numero">3</span>
+        <span><strong>Activar a recepção</strong><span>Com a derivação activa e equipa associada, a triagem já pode encaminhar ocorrências.</span></span>
+      </li>
+    </ol>
+    <div class="acoes margem-topo--grande">
+      <a class="btn" href="#/derivacoes?nova=1">
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+        Criar primeira derivação
+      </a>
+    </div>
+  </article>
+
+  <aside class="pilha">
+    <div class="cartao cartao--papel">
+      <h2 class="cartao__titulo">O que fica bloqueado</h2>
+      <ul class="lista-verificacao lista-verificacao--neutra">
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>A triagem não mostra esta entidade como destino.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>Não é possível associar ocorrências a esta entidade.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>Os utilizadores da entidade não têm fila operacional.</span></li>
+      </ul>
+    </div>
+
+    <div class="aviso">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
+      <span>As ocorrências já registadas continuam disponíveis para consulta pública. A configuração afecta apenas o encaminhamento interno.</span>
+    </div>
+  </aside>
+</div>

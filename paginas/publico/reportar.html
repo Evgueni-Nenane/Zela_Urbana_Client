@@ -1,0 +1,142 @@
+<div class="container seccao">
+  <div class="titulo-pagina">
+    <div>
+      <p class="rotulo">Novo registo</p>
+      <h1>Reportar um problema urbano</h1>
+      <p>Descreva o que encontrou e marque o local no mapa. Não precisa de indicar entidade nem derivação: o encaminhamento é feito internamente.</p>
+    </div>
+    <a class="btn btn--texto" href="#/mapa">
+      <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
+      Voltar ao mapa
+    </a>
+  </div>
+
+  <div class="reportar-grade">
+    <form class="reportar-formulario" data-form-reportar novalidate>
+      <div class="reportar-passos" aria-hidden="true">
+        <span class="atual">1. Dados</span>
+        <span>2. Localização</span>
+        <span>3. Confirmação</span>
+      </div>
+
+      <h2>O que aconteceu?</h2>
+
+      <label class="campo">
+        <span class="campo__rotulo">Título da ocorrência</span>
+        <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Poste apagado há três noites" required>
+        <span class="campo__ajuda">Um resumo curto e concreto. Máximo de 90 caracteres.</span>
+        <span class="campo__erro">Indique um título.</span>
+      </label>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Categoria</span>
+          <select class="select" name="categoria" required>
+            <option value="">Escolher categoria</option>
+            <option value="iluminacao">Iluminação</option>
+            <option value="agua">Água</option>
+            <option value="drenagem">Drenagem</option>
+            <option value="vias">Vias</option>
+            <option value="residuos">Resíduos</option>
+          </select>
+          <span class="campo__erro">Escolha uma categoria.</span>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Bairro</span>
+          <select class="select" name="bairro" required>
+            <option value="">Escolher bairro</option>
+            <option>Polana Cimento</option>
+            <option>Chamanculo</option>
+            <option>Malhangalene</option>
+            <option>Mafalala</option>
+            <option>Alto-Maé</option>
+            <option>Maxaquene</option>
+            <option>Laulane</option>
+            <option>Baixa</option>
+            <option>Sommerschield</option>
+            <option>Costa do Sol</option>
+            <option>Zimpeto</option>
+          </select>
+          <span class="campo__erro">Escolha o bairro.</span>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="campo__rotulo">Rua ou avenida</span>
+        <input class="input" name="rua" type="text" placeholder="Ex.: Av. Eduardo Mondlane, junto ao nº 318" required>
+        <span class="campo__erro">Indique a rua ou avenida.</span>
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo">Ponto de referência <span class="texto-fraco">(opcional)</span></span>
+        <input class="input" name="referencia" type="text" placeholder="Ex.: em frente à farmácia, ao lado da paragem">
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo">Descrição</span>
+        <textarea class="textarea" name="descricao" rows="5" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
+        <span class="campo__ajuda">Inclua detalhes que ajudem a equipa a encontrar e compreender o problema.</span>
+        <span class="campo__erro">Descreva o problema.</span>
+      </label>
+
+      <div class="campo">
+        <span class="campo__rotulo">Fotografia <span class="texto-fraco">(opcional)</span></span>
+        <label class="dropzone">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-camera"></use></svg>
+          <strong>Escolher uma imagem</strong>
+          <span>JPG ou PNG, até 5 MB. Uma fotografia ajuda bastante.</span>
+          <input class="input" name="foto" type="file" accept="image/png,image/jpeg">
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
+        <span class="campo__ajuda">Não serão publicados o seu nome, telefone ou outros dados pessoais.</span>
+        <span class="campo__erro">É necessário confirmar antes de enviar.</span>
+      </label>
+
+      <input type="hidden" name="lat" value="-25.966200">
+      <input type="hidden" name="lng" value="32.598100">
+
+      <div class="aviso">
+        <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
+        <span>Depois de enviar, recebe um protocolo. Guarde-o para acompanhar a ocorrência.</span>
+      </div>
+
+      <button class="btn btn--bloco" type="submit">
+        <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-arrow-right"></use></svg>
+        Enviar ocorrência
+      </button>
+    </form>
+
+    <aside class="pilha">
+      <div class="reportar-mapa">
+        <div class="reportar-mapa__topo">
+          <h2>Marcar no mapa</h2>
+          <p>Clique no ponto exacto</p>
+        </div>
+        <div class="mapa mapa--form" data-mapa-form role="application" aria-label="Mapa para marcar a localização da ocorrência"></div>
+        <p class="texto-pequeno texto-fraco" data-form-coordenadas>Ponto marcado: -25.96620, 32.59810</p>
+        <div class="aviso">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-location-dot"></use></svg>
+          <span>Clique no mapa para ajustar o local. Também pode arrastar o marcador.</span>
+        </div>
+      </div>
+
+      <div class="cartao cartao--papel">
+        <h2 class="cartao__titulo">O que acontece a seguir</h2>
+        <ol class="pilha--pequena margem-topo">
+          <li class="flex flex--topo"><span class="selo selo--reportada">1</span><span class="texto-pequeno">A ocorrência é registada e recebe um protocolo.</span></li>
+          <li class="flex flex--topo"><span class="selo selo--analise">2</span><span class="texto-pequeno">A equipa faz a triagem e encaminha para a entidade responsável.</span></li>
+          <li class="flex flex--topo"><span class="selo selo--resolvida">3</span><span class="texto-pequeno">Pode acompanhar o estado e o histórico com o seu protocolo.</span></li>
+        </ol>
+      </div>
+
+      <div class="cartao">
+        <h2 class="cartao__titulo">Privacidade</h2>
+        <p class="cartao__nota margem-topo">A localização e a descrição ficam visíveis publicamente. O seu nome, contacto e fotografia original não são mostrados a outros cidadãos.</p>
+        <a class="btn btn--texto margem-topo" href="#/transparencia">Como os dados são usados</a>
+      </div>
+    </aside>
+  </div>
+</div>

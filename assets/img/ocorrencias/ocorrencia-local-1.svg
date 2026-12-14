@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustração do contexto de rua onde foi registada a ocorrência">
+  <defs>
+    <linearGradient id="ceuL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3dde0"/>
+      <stop offset="1" stop-color="#f3f1e6"/>
+    </linearGradient>
+    <linearGradient id="ruaL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8d918c"/>
+      <stop offset="1" stop-color="#6f746f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ceuL)"/>
+  <g fill="#c1c4b5">
+    <rect x="40" y="170" width="170" height="230"/>
+    <rect x="240" y="210" width="130" height="190"/>
+    <rect x="430" y="150" width="180" height="250"/>
+    <rect x="640" y="200" width="140" height="200"/>
+  </g>
+  <g fill="#aab0a0">
+    <rect x="60" y="140" width="46" height="260"/>
+    <rect x="470" y="120" width="52" height="280"/>
+    <rect x="700" y="150" width="48" height="250"/>
+  </g>
+  <g fill="#8f978a" opacity="0.85">
+    <rect x="66" y="200" width="28" height="28"/>
+    <rect x="66" y="248" width="28" height="28"/>
+    <rect x="66" y="296" width="28" height="28"/>
+    <rect x="476" y="180" width="30" height="30"/>
+    <rect x="476" y="232" width="30" height="30"/>
+    <rect x="476" y="284" width="30" height="30"/>
+  </g>
+  <path d="M0 430L800 372v228H0z" fill="url(#ruaL)"/>
+  <path d="M0 470L800 420" stroke="#e6e1cf" stroke-width="8" opacity="0.35"/>
+  <g stroke="#5f635e" stroke-width="3" opacity="0.6">
+    <path d="M120 520l110-12M360 490l150-16M560 466l120-12"/>
+  </g>
+  <g>
+    <rect x="330" y="330" width="8" height="120" fill="#3b3d40"/>
+    <circle cx="334" cy="326" r="14" fill="#c9a15f"/>
+    <circle cx="334" cy="326" r="24" fill="none" stroke="#c9a15f" stroke-width="3" opacity="0.4"/>
+  </g>
+  <g transform="translate(520 372)">
+    <rect x="0" y="30" width="110" height="30" rx="10" fill="#4a7a86"/>
+    <path d="M16 30c0-16 16-26 38-26s36 10 36 26" fill="#6a9ba6"/>
+    <circle cx="28" cy="64" r="12" fill="#25262a"/>
+    <circle cx="84" cy="64" r="12" fill="#25262a"/>
+  </g>
+  <g fill="#f4ead6" opacity="0.85">
+    <path d="M240 392l10-24 10 24z"/>
+    <path d="M268 392l8-20 8 20z"/>
+  </g>
+  <text x="44" y="566" fill="#2f332f" font-family="system-ui, sans-serif" font-size="18" opacity="0.75">Contexto do local · Maputo</text>
+</svg>

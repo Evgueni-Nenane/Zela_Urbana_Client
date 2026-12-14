@@ -1,0 +1,412 @@
+/* Zela Urbana · área da entidade
+   Painel, fila operacional, detalhe de ocorrência e triagem. */
+
+.entidade-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+
+.entidade-topo h1 {
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+}
+
+.entidade-topo p {
+  margin-top: 3px;
+  color: var(--tinta-2);
+  font-size: 0.82rem;
+}
+
+.escopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3);
+  padding: 10px var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+
+.escopo__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tinta-3);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.escopo__etiqueta .icone {
+  color: var(--verde);
+}
+
+.escopo select {
+  min-height: 34px;
+  padding: 0 28px 0 9px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.escopo__nota {
+  color: var(--tinta-3);
+  font-size: 0.7rem;
+}
+
+.entidade-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-4);
+}
+
+.entidade-grade--assimetrica {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+}
+
+.entidade-grade--mapa {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.estado-cartao {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.estado-cartao__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.estado-cartao__total strong {
+  font-family: var(--titulo);
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.estado-cartao__total span {
+  color: var(--tinta-2);
+  font-size: 0.75rem;
+}
+
+.estado-cartao .stack {
+  margin-top: 2px;
+}
+
+.tempo-cartao .barra {
+  grid-template-columns: minmax(78px, 100px) minmax(0, 1fr) 46px;
+}
+
+.tempo-cartao .legenda {
+  margin-top: var(--e-4);
+}
+
+.mini-mapa-cartao {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-mapa-cartao .mapa {
+  flex: 1;
+  height: 220px;
+  min-height: 210px;
+  margin-top: var(--e-3);
+  cursor: pointer;
+}
+
+.mini-mapa-cartao__nota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+  color: var(--tinta-3);
+  font-size: 0.7rem;
+}
+
+.fila-cartao {
+  padding: 0;
+  overflow: hidden;
+}
+
+.fila-cartao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-bottom: 1px solid var(--linha);
+}
+
+.fila-cartao__topo h2 {
+  font-family: var(--texto);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.fila-cartao__topo p {
+  color: var(--tinta-3);
+  font-size: 0.72rem;
+}
+
+.fila-cartao .tabela-rolavel {
+  padding: 0 var(--e-2) var(--e-2);
+}
+
+.fila-cartao .tabela th:first-child,
+.fila-cartao .tabela td:first-child {
+  padding-left: var(--e-3);
+}
+
+.fila-cartao .tabela th:last-child,
+.fila-cartao .tabela td:last-child {
+  padding-right: var(--e-3);
+}
+
+.fila-identidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fila-identidade__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fila-miniatura {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border: 1px solid var(--linha);
+  border-radius: 7px;
+  background: var(--superficie-2);
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .fila-miniatura {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.fila-atraso {
+  display: grid;
+  gap: 1px;
+  font-size: 0.75rem;
+}
+
+.fila-atraso strong {
+  font-size: 0.82rem;
+}
+
+.fila-atraso span {
+  color: var(--tinta-3);
+}
+
+/* Detalhe interno */
+.detalhe-entidade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.72fr);
+  align-items: start;
+  gap: var(--e-5);
+}
+
+.detalhe-entidade__principal {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.detalhe-entidade__principal h1 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.detalhe-entidade__lateral {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.detalhe-entidade__lateral .cartao {
+  padding: var(--e-4);
+}
+
+.detalhe-entidade__lateral .mapa {
+  height: 230px;
+  min-height: 230px;
+  margin-top: var(--e-3);
+}
+
+.detalhe-relato {
+  border-left: 3px solid var(--verde);
+}
+
+.detalhe-fotos {
+  padding: var(--e-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.detalhe-fotos .cartao__topo {
+  margin-bottom: 0;
+}
+
+.detalhe-fotos .galeria {
+  margin-top: var(--e-3);
+}
+
+.actualizacao {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.actualizacao h2 {
+  font-family: var(--texto);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+.actualizacao .campo {
+  gap: 5px;
+}
+
+.actualizacao .select,
+.actualizacao .textarea {
+  background: var(--superficie);
+}
+
+/* Triagem */
+.triagem-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.8fr);
+  align-items: start;
+  gap: var(--e-5);
+}
+
+.triagem-ficha {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.triagem-ficha__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+}
+
+.triagem-sugestao {
+  display: flex;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--ocre);
+  border-radius: 7px;
+  background: var(--ocre-claro);
+  color: var(--tinta-2);
+  font-size: 0.78rem;
+}
+
+.triagem-sugestao .icone {
+  margin-top: 2px;
+  color: var(--ocre-escuro);
+}
+
+.triagem-formulario {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.triagem-formulario h2 {
+  font-family: var(--texto);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+.triagem-formulario .btn {
+  margin-top: 2px;
+}
+
+/* Resposta */
+@media (max-width: 1100px) {
+  .entidade-grade--assimetrica,
+  .entidade-grade--mapa {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .entidade-grade,
+  .detalhe-entidade,
+  .triagem-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .entidade-topo {
+    align-items: flex-start;
+  }
+
+  .detalhe-fotos {
+    padding: var(--e-4);
+  }
+
+  .escopo {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .escopo__nota {
+    display: none;
+  }
+
+  .escopo select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .fila-cartao__topo {
+    padding: var(--e-4);
+  }
+
+  .fila-cartao .tabela-rolavel {
+    padding: 8px;
+  }
+
+  .mini-mapa-cartao .mapa {
+    height: 200px;
+    min-height: 190px;
+  }
+
+  .detalhe-entidade__lateral .mapa {
+    height: 210px;
+    min-height: 210px;
+  }
+}

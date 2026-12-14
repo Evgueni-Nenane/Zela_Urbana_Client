@@ -1,0 +1,172 @@
+<div class="container seccao">
+  <div class="transp-destaque">
+    <div>
+      <p class="rotulo">Transparência</p>
+      <h1>Números abertos sobre o que foi reportado e resolvido.</h1>
+      <p>Dados públicos consolidados até 09/12/2026. Os mesmos critérios são usados nos painéis das entidades e na administração.</p>
+    </div>
+    <div class="transp-numeros">
+      <div>
+        <strong>1 284</strong>
+        <span>ocorrências em 2026</span>
+      </div>
+      <div>
+        <strong>812</strong>
+        <span>resolvidas</span>
+      </div>
+      <div>
+        <strong>63%</strong>
+        <span>taxa de resolução</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="transp-grade">
+    <article class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Ocorrências registadas e resolvidas por mês</h2>
+          <p class="cartao__nota">Valores mensais de 2026. Dezembro está contabilizado até ao dia 9.</p>
+        </div>
+      </div>
+      <div class="grafico grafico--alto">
+        <canvas data-grafico="mensal" role="img" aria-label="Gráfico de linhas com ocorrências registadas e resolvidas em cada mês de 2026"></canvas>
+      </div>
+      <details class="dados-extra">
+        <summary>Ver dados por mês</summary>
+        <div class="tabela-rolavel">
+          <table class="tabela tabela--cartoes">
+            <thead>
+              <tr><th>Mês</th><th class="num">Registadas</th><th class="num">Resolvidas</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Mês">Janeiro</td><td class="num" data-label="Registadas">80</td><td class="num" data-label="Resolvidas">52</td></tr>
+              <tr><td data-label="Mês">Fevereiro</td><td class="num" data-label="Registadas">78</td><td class="num" data-label="Resolvidas">50</td></tr>
+              <tr><td data-label="Mês">Março</td><td class="num" data-label="Registadas">90</td><td class="num" data-label="Resolvidas">56</td></tr>
+              <tr><td data-label="Mês">Abril</td><td class="num" data-label="Registadas">96</td><td class="num" data-label="Resolvidas">60</td></tr>
+              <tr><td data-label="Mês">Maio</td><td class="num" data-label="Registadas">103</td><td class="num" data-label="Resolvidas">64</td></tr>
+              <tr><td data-label="Mês">Junho</td><td class="num" data-label="Registadas">107</td><td class="num" data-label="Resolvidas">66</td></tr>
+              <tr><td data-label="Mês">Julho</td><td class="num" data-label="Registadas">113</td><td class="num" data-label="Resolvidas">70</td></tr>
+              <tr><td data-label="Mês">Agosto</td><td class="num" data-label="Registadas">119</td><td class="num" data-label="Resolvidas">74</td></tr>
+              <tr><td data-label="Mês">Setembro</td><td class="num" data-label="Registadas">127</td><td class="num" data-label="Resolvidas">78</td></tr>
+              <tr><td data-label="Mês">Outubro</td><td class="num" data-label="Registadas">140</td><td class="num" data-label="Resolvidas">82</td></tr>
+              <tr><td data-label="Mês">Novembro</td><td class="num" data-label="Registadas">171</td><td class="num" data-label="Resolvidas">110</td></tr>
+              <tr><td data-label="Mês">Dezembro</td><td class="num" data-label="Registadas">60</td><td class="num" data-label="Resolvidas">50</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th>Total</th><th class="num">1 284</th><th class="num">812</th></tr>
+            </tfoot>
+          </table>
+        </div>
+      </details>
+    </article>
+
+    <aside class="pilha">
+      <div class="transp-estado">
+        <div class="transp-estado__valor">
+          <div>
+            <span class="rotulo">Estado actual</span>
+            <strong>436</strong>
+          </div>
+          <span>ocorrências em aberto</span>
+        </div>
+        <div class="stack" aria-hidden="true">
+          <span style="width:9.8%;background:var(--ocre)"></span>
+          <span style="width:11.7%;background:var(--azul)"></span>
+          <span style="width:12.5%;background:var(--laranja)"></span>
+          <span style="width:63.2%;background:var(--verde)"></span>
+          <span style="width:2.8%;background:var(--cinza)"></span>
+        </div>
+        <div class="legenda">
+          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--ocre)"></span>Reportada · 126</span>
+          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--azul)"></span>Em análise · 150</span>
+          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Em resolução · 160</span>
+          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--verde)"></span>Resolvida · 812</span>
+          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--cinza)"></span>Cancelada · 36</span>
+        </div>
+      </div>
+
+      <div class="cartao cartao--papel">
+        <h2 class="cartao__titulo">Ocorrências por entidade</h2>
+        <div class="transp-lista margem-topo">
+          <div class="transp-lista__item">
+            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-building"></use></svg>EDM</span>
+            <strong>412</strong>
+          </div>
+          <div class="transp-lista__item">
+            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-droplet"></use></svg>FIPAG</span>
+            <strong>450</strong>
+          </div>
+          <div class="transp-lista__item">
+            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-building"></use></svg>Conselho Municipal</span>
+            <strong>422</strong>
+          </div>
+        </div>
+        <p class="cartao__nota margem-topo">A soma das três entidades corresponde às 1 284 ocorrências do ano.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="grelha-2 margem-topo--grande">
+    <article class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Ocorrências por bairro</h2>
+          <p class="cartao__nota">Onze bairros com registos. Passe o cursor para ver o valor exacto.</p>
+        </div>
+      </div>
+      <div class="grafico grafico--alto">
+        <canvas data-grafico="bairros" role="img" aria-label="Gráfico de barras horizontais com ocorrências por bairro"></canvas>
+      </div>
+    </article>
+
+    <article class="cartao tempo-cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Tempo médio de resposta</h2>
+          <p class="cartao__nota">Dias até à resolução, por bairro. A linha tracejada representa a meta de 5 dias.</p>
+        </div>
+      </div>
+      <div class="barras">
+        <div class="barra">
+          <span class="barra__nome">Mafalala</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:93%;background:var(--laranja)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">5,6</span>
+        </div>
+        <div class="barra">
+          <span class="barra__nome">Alto-Maé</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:86.7%;background:var(--laranja)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">5,2</span>
+        </div>
+        <div class="barra">
+          <span class="barra__nome">Chamanculo</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:81.7%;background:var(--azul)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">4,9</span>
+        </div>
+        <div class="barra">
+          <span class="barra__nome">Malhangalene</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:75%;background:var(--azul)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">4,5</span>
+        </div>
+        <div class="barra">
+          <span class="barra__nome">Polana Cimento</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:68.3%;background:var(--azul)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">4,1</span>
+        </div>
+        <div class="barra">
+          <span class="barra__nome">Maxaquene</span>
+          <span class="barra__trilho"><span class="barra__valor" style="width:60%;background:var(--azul)"></span><span class="barra__meta" style="left:83.3%"></span></span>
+          <span class="barra__num">3,6</span>
+        </div>
+      </div>
+      <div class="legenda">
+        <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--azul)"></span>Dentro da meta</span>
+        <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Acima da meta</span>
+        <span class="legenda__item"><span class="legenda__linha" style="--cor:var(--vermelho)"></span>Meta de 5 dias</span>
+      </div>
+      <p class="cartao__nota margem-topo">A média global é de 4,2 dias. Mafalala e Alto-Maé concentram os atrasos mais longos.</p>
+    </article>
+  </div>
+
+  <p class="texto-fraco texto-pequeno margem-topo--grande">Última actualização dos dados: 09/12/2026, 08:30. Os valores podem variar ligeiramente durante o dia.</p>
+</div>

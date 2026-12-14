@@ -1,0 +1,801 @@
+/* Zela Urbana · mapas
+   Leaflet é carregado localmente. Os mapas vivem dentro de fragmentos que
+   entram por AJAX, por isso cada página nova destrói os anteriores e volta a
+   criar apenas os que existem no documento. */
+(function ($) {
+  "use strict";
+
+  var registos = [];
+  var promessaCarto = null;
+
+  var MOSAICOS = {
+    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    atribuicao: "© OpenStreetMap contributors © CARTO",
+    recurso: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    atribuicaoRecurso: "© OpenStreetMap contributors"
+  };
+
+  var ICONE_CATEGORIA = {
+    iluminacao: "lightbulb",
+    agua: "droplet",
+    drenagem: "water",
+    vias: "road",
+    residuos: "trash"
+  };
+
+  var ICONE_ESTADO = {
+    reportada: "flag",
+    analise: "magnifying-glass",
+    resolucao: "wrench",
+    resolvida: "circle-check",
+    cancelada: "ban",
+    fora: "triangle-exclamation"
+  };
+
+  function sprites() {
+    var base = $("body").data("base") || "./";
+    return base + "assets/fa/icones.svg#";
+  }
+
+  function escapar(texto) {
+    return $("<div>").text(texto == null ? "" : String(texto)).html();
+  }
+
+  function disponivel() {
+    return typeof window.L !== "undefined";
+  }
+
+  function criarMapa(elemento, opcoes) {
+    var mapa = L.map(elemento, $.extend({
+      center: [-25.9692, 32.5732],
+      zoom: 13,
+      minZoom: 11,
+      maxZoom: 19,
+      zoomSnap: 1,
+      scrollWheelZoom: false
+    }, opcoes || {}));
+    registos.push({ mapa: mapa, elemento: elemento, marcadores: [], grupo: null });
+    return mapa;
+  }
+
+  function cartoDisponivel() {
+    if (promessaCarto) return promessaCarto;
+    promessaCarto = new Promise(function (resolver) {
+      var imagem = new Image();
+      imagem.crossOrigin = "anonymous";
+      imagem.onload = function () {
+        try {
+          var tela = document.createElement("canvas");
+          tela.width = imagem.naturalWidth;
+          tela.height = imagem.naturalHeight;
+          var contexto = tela.getContext("2d");
+          contexto.drawImage(imagem, 0, 0);
+          var dados = contexto.getImageData(0, 0, tela.width, tela.height).data;
+          var cores = {};
+          var total = 0;
+          for (var i = 0; i < dados.length; i += 4) {
+            var chave = (dados[i] << 16) | (dados[i + 1] << 8) | dados[i + 2];
+            if (!cores[chave]) {
+              cores[chave] = true;
+              total += 1;
+            }
+          }
+          resolver(total > 100);
+        } catch (erro) {
+          resolver(true);
+        }
+      };
+      imagem.onerror = function () { resolver(false); };
+      imagem.src = MOSAICOS.url
+        .replace("{s}", "a")
+        .replace("{z}", "13")
+        .replace("{x}", "4837")
+        .replace("{y}", "4708")
+        .replace("{r}", "");
+    });
+    return promessaCarto;
+  }
+
+  function mosaicos(mapa) {
+    var erros = 0;
+    var trocado = false;
+
+    function alternativa() {
+      if (trocado || !mapa._container) return;
+      trocado = true;
+      mapa.removeLayer(carto);
+      L.tileLayer(MOSAICOS.recurso, {
+        maxZoom: 19,
+        attribution: MOSAICOS.atribuicaoRecurso
+      }).addTo(mapa);
+    }
+
+    var carto = L.tileLayer(MOSAICOS.url, {
+      subdomains: "abcd",
+      maxZoom: 19,
+      detectRetina: true,
+      attribution: MOSAICOS.atribuicao
+    }).addTo(mapa);
+
+    carto.on("tileerror", function () {
+      erros += 1;
+      if (erros >= 3) alternativa();
+    });
+
+    cartoDisponivel().then(function (ok) {
+      if (!ok) alternativa();
+    });
+  }
+
+  function htmlMarcador(categoria, estado, atraso) {
+    var icone = ICONE_CATEGORIA[categoria] || ICONE_ESTADO[estado] || "location-dot";
+    var classes = "marcador marcador--" + (estado || "reportada");
+    if (atraso) classes += " marcador--fora";
+    return '<span class="' + classes + '"><svg class="icone" aria-hidden="true"><use href="' +
+      sprites() + "fa-" + icone + '"></use></svg></span>';
+  }
+
+  function iconeMarcador(categoria, estado, atraso) {
+    return L.divIcon({
+      className: "",
+      html: htmlMarcador(categoria, estado, atraso),
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -14]
+    });
+  }
+
+  function ligacaoMapa() {
+    return '<a class="btn btn--texto" href="#/mapa">Ver no mapa público</a>';
+  }
+
+  function popup(item, opcoes) {
+    opcoes = opcoes || {};
+    var estado = item.estado || "reportada";
+    var icone = ICONE_ESTADO[estado] || "flag";
+    var entidade = "";
+    if (opcoes.mostrarEntidade && item.entidade) {
+      entidade = "<p><strong>" + escapar(item.entidade) +
+        (item.derivacao ? " · " + escapar(item.derivacao) : "") + "</strong></p>";
+    }
+    var ligacao = "";
+    var rota = opcoes.rota || "ocorrencia";
+    if (!opcoes.semLink) {
+      ligacao = item.id
+        ? '<p style="margin-top:8px"><a class="btn btn--texto" href="#/' + rota + '?id=' +
+          encodeURIComponent(item.id) + '">Abrir ocorrência</a></p>'
+        : '<p style="margin-top:8px">' + ligacaoMapa() + "</p>";
+    }
+    return '<div>' +
+      "<h3>" + escapar(item.titulo) + "</h3>" +
+      "<p>" + escapar(item.categoriaNome || "") + " · " + escapar(item.rua || "") + " · " + escapar(item.bairro || "") + "</p>" +
+      entidade +
+      '<p><span class="selo selo--' + estado + '"><svg class="icone" aria-hidden="true"><use href="' +
+      sprites() + "fa-" + icone + '"></use></svg>' + escapar(item.estadoNome || "") + "</span></p>" +
+      ligacao +
+      "</div>";
+  }
+
+  function lerItem(elemento) {
+    var $item = $(elemento);
+    return {
+      id: $item.data("protocolo") || $item.data("id") || "",
+      titulo: $item.data("titulo") || $.trim($item.find("[data-ocorrencia]").first().text()),
+      categoria: $item.data("categoria") || "iluminacao",
+      categoriaNome: $item.data("categoriaNome") || "",
+      estado: $item.data("estado") || "reportada",
+      estadoNome: $item.data("estadoNome") || "",
+      rua: $item.data("rua") || "",
+      bairro: $item.data("bairro") || "",
+      lat: Number($item.data("lat")),
+      lng: Number($item.data("lng"))
+    };
+  }
+
+  function itemDeDados(o) {
+    var categorias = (window.ZELA && window.ZELA.categorias) || {};
+    var estados = (window.ZELA && window.ZELA.estados) || {};
+    return {
+      id: o.id,
+      titulo: o.titulo,
+      categoria: o.categoria,
+      categoriaNome: (categorias[o.categoria] || {}).nome || "",
+      estado: o.estado,
+      estadoNome: (estados[o.estado] || {}).nome || "",
+      rua: o.rua,
+      bairro: o.bairro,
+      entidade: o.entidade || "",
+      derivacao: o.derivacao || "",
+      lat: Number(o.lat),
+      lng: Number(o.lng)
+    };
+  }
+
+  function lerItemCidadao($item) {
+    return {
+      id: $item.data("protocolo") || "",
+      titulo: $item.data("titulo") || "",
+      categoria: $item.data("categoria") || "iluminacao",
+      categoriaNome: $item.data("categoriaNome") || "",
+      estado: $item.data("estado") || "reportada",
+      estadoNome: $item.data("estadoNome") || "",
+      rua: $item.data("rua") || "",
+      bairro: $item.data("bairro") || "",
+      data: $item.data("data") || "",
+      prazo: $item.data("prazo") || "",
+      entidade: $item.data("entidade") || "",
+      derivacao: $item.data("derivacao") || "",
+      descricao: $item.data("descricao") || "",
+      lat: Number($item.data("lat")),
+      lng: Number($item.data("lng"))
+    };
+  }
+
+  function adicionarMarcador(mapa, item, grupo, opcoes) {
+    opcoes = opcoes || {};
+    if (!isFinite(item.lat) || !isFinite(item.lng)) return null;
+    var marcador = L.marker([item.lat, item.lng], {
+      icon: iconeMarcador(item.categoria, item.estado, opcoes.atraso),
+      title: item.titulo,
+      keyboard: true
+    }).bindPopup(popup(item, opcoes));
+    grupo.addLayer(marcador);
+    return marcador;
+  }
+
+  function grupoDeMarcadores(mapa) {
+    if (typeof L.markerClusterGroup === "function") {
+      return L.markerClusterGroup({
+        disableClusteringAtZoom: 16,
+        animate: false,
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true
+      }).addTo(mapa);
+    }
+    return L.layerGroup().addTo(mapa);
+  }
+
+  function invalidar(mapas) {
+    $.each(mapas || registos, function (_, registo) {
+      window.setTimeout(function () {
+        if (registo.mapa && registo.elemento && $.contains(document.documentElement, registo.elemento)) {
+          registo.mapa.invalidateSize();
+        }
+      }, 60);
+    });
+  }
+
+  function iniciarHero($elemento) {
+    var mapa = criarMapa($elemento[0], { zoom: 13, dragging: true });
+    mosaicos(mapa);
+    mapa.zoomControl.remove();
+
+    var grupo = grupoDeMarcadores(mapa);
+    var dados = (window.ZELA && window.ZELA.ocorrencias) || {};
+    var pontos = [];
+
+    $.each(dados, function (_, o) {
+      if (!o.publico) return;
+      var item = itemDeDados(o);
+      adicionarMarcador(mapa, item, grupo);
+      pontos.push([item.lat, item.lng]);
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [34, 34], maxZoom: 14 });
+    }
+
+    mapa.on("click", function (evento) {
+      if ($(evento.originalEvent.target).closest(".leaflet-marker-icon, .leaflet-popup").length) return;
+      window.location.hash = "#/mapa";
+    });
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarPublico($elemento) {
+    var mapa = criarMapa($elemento[0], { zoom: 13 });
+    mosaicos(mapa);
+    var registo = registos[registos.length - 1];
+    var grupo = grupoDeMarcadores(mapa);
+    var rota = $elemento.data("rota") || "ocorrencia";
+    registo.grupo = grupo;
+
+    var pontos = [];
+    $("[data-ocorrencia-item]").each(function () {
+      var item = lerItem(this);
+      var marcador = adicionarMarcador(mapa, item, grupo, { rota: rota });
+      if (marcador) {
+        registo.marcadores.push({ elemento: this, marcador: marcador, categoria: item.categoria, estado: item.estado });
+        pontos.push([item.lat, item.lng]);
+      }
+
+      $(this).find("[data-ocorrencia]").on("click", function () {
+        window.setTimeout(function () {
+          mapa.invalidateSize();
+          mapa.flyTo([item.lat, item.lng], 16);
+          if (marcador) marcador.openPopup();
+        }, 120);
+      });
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 14 });
+    }
+
+    invalidar([registo]);
+  }
+
+  function iniciarCidade($elemento) {
+    if (!window.ZELA || !window.ZELA.ocorrencias) return;
+    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var grupo = grupoDeMarcadores(mapa);
+    var pontos = [];
+
+    $.each(window.ZELA.ocorrencias, function (_, o) {
+      if (!o.publico) return;
+      var item = itemDeDados(o);
+      var marcador = adicionarMarcador(mapa, item, grupo);
+      if (marcador) pontos.push([item.lat, item.lng]);
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 13 });
+    }
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarAdmin($elemento) {
+    if (!window.ZELA || !window.ZELA.ocorrencias) return;
+    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var grupo = grupoDeMarcadores(mapa);
+    var pontos = [];
+
+    $.each(window.ZELA.ocorrencias, function (_, o) {
+      var item = itemDeDados(o);
+      var marcador = adicionarMarcador(mapa, item, grupo, {
+        semLink: true,
+        mostrarEntidade: true
+      });
+      if (marcador) pontos.push([item.lat, item.lng]);
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 13 });
+    }
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarCidadao($elemento) {
+    var $painel = $("[data-painel-cidadao]").first();
+    if (!$painel.length) return;
+
+    var mapa = criarMapa($elemento[0], { center: [-25.958, 32.58], zoom: 13, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var grupo = L.layerGroup().addTo(mapa);
+    var entradas = [];
+    var pontos = [];
+    var ativo = null;
+
+    function selo(estado) {
+      var e = (window.ZELA && window.ZELA.estados && window.ZELA.estados[estado]) || {
+        nome: "Reportada", classe: "reportada", icone: "flag"
+      };
+      return '<span class="selo selo--' + e.classe + '">' +
+        '<svg class="icone" aria-hidden="true"><use href="' + sprites() + "fa-" + e.icone + '"></use></svg>' +
+        e.nome + "</span>";
+    }
+
+    function mostrarVazio() {
+      $painel.find("[data-painel-conteudo]").prop("hidden", true);
+      $painel.find("[data-painel-vazio]").prop("hidden", false);
+    }
+
+    function actualizarPainel(item) {
+      $painel.find("[data-painel-conteudo]").prop("hidden", false);
+      $painel.find("[data-painel-vazio]").prop("hidden", true);
+      $painel.find("[data-painel-protocolo]").text(item.id);
+      $painel.find("[data-painel-estado]").html(selo(item.estado));
+      $painel.find("[data-painel-titulo]").text(item.titulo);
+      $painel.find("[data-painel-descricao]").text(item.descricao);
+      $painel.find("[data-painel-categoria]").text(item.categoriaNome || "—");
+      $painel.find("[data-painel-local]").text([item.rua, item.bairro].filter(Boolean).join(" · ") || "—");
+      $painel.find("[data-painel-data]").text(item.data || "—");
+      $painel.find("[data-painel-prazo]").text(item.prazo || "—");
+      $painel.find("[data-painel-entidade]").text(
+        [item.entidade, item.derivacao].filter(Boolean).join(" · ") || "—"
+      );
+
+      var $link = $painel.find("[data-painel-link]");
+      $link.attr("href", "#/acompanhar?id=" + encodeURIComponent(item.id));
+      $link.text(item.estado === "resolvida" ? "Ver histórico" : "Acompanhar ocorrência");
+
+      var encerrada = item.estado === "resolvida" || item.estado === "cancelada";
+      $painel.find("[data-painel-manter]").prop("hidden", encerrada);
+    }
+
+    function marcarAtivo(entrada) {
+      $.each(entradas, function (_, e) {
+        var $cartao = $(e.elemento);
+        var selecionado = e === entrada;
+        $cartao.toggleClass("ocorrencia-cidadao--selecionada", selecionado);
+        if (selecionado) {
+          $cartao.attr("aria-current", "true");
+        } else {
+          $cartao.removeAttr("aria-current");
+        }
+        var elemento = e.marcador.getElement();
+        if (elemento) {
+          $(elemento).find(".marcador").toggleClass("marcador--ativo", selecionado);
+        }
+      });
+      if (entrada) {
+        var elementoAtivo = entrada.marcador.getElement();
+        if (elementoAtivo) {
+          $(elementoAtivo).find(".marcador").addClass("marcador--ativo");
+        }
+      }
+    }
+
+    function selecionar(id, mover) {
+      var entrada = null;
+      $.each(entradas, function (_, e) {
+        if (e.id === id && !e.arquivada) entrada = e;
+      });
+      if (!entrada) return;
+      ativo = entrada;
+      actualizarPainel(entrada.item);
+      marcarAtivo(entrada);
+      if (mover) {
+        mapa.flyTo([entrada.item.lat, entrada.item.lng], Math.max(mapa.getZoom(), 15), { duration: 0.35 });
+      }
+    }
+
+    function actualizarContagem() {
+      var restantes = $.grep(entradas, function (e) { return !e.arquivada; }).length;
+      $("[data-cidadao-contagem-mapa]").text(
+        restantes + (restantes === 1 ? " ocorrência activa" : " ocorrências activas")
+      );
+    }
+
+    function arquivar(entrada) {
+      if (!entrada || entrada.arquivada) return;
+      entrada.arquivada = true;
+      grupo.removeLayer(entrada.marcador);
+      $(entrada.elemento)
+        .prop("hidden", true)
+        .removeClass("ocorrencia-cidadao--selecionada")
+        .removeAttr("aria-current");
+      actualizarContagem();
+      $(document).trigger("zela:aviso", [
+        "Ocorrência " + entrada.id + " arquivada. O histórico continua disponível na sua conta.",
+        "ok"
+      ]);
+
+      var proxima = null;
+      $.each(entradas, function (_, e) {
+        if (!proxima && !e.arquivada) proxima = e;
+      });
+
+      if (proxima) {
+        selecionar(proxima.id, true);
+      } else {
+        ativo = null;
+        mostrarVazio();
+      }
+    }
+
+    $("[data-cidadao-item]").each(function () {
+      var $item = $(this);
+      var item = lerItemCidadao($item);
+      if (!isFinite(item.lat) || !isFinite(item.lng)) return;
+
+      var marcador = L.marker([item.lat, item.lng], {
+        icon: iconeMarcador(item.categoria, item.estado),
+        title: item.titulo,
+        keyboard: true
+      }).addTo(grupo);
+
+      $item.on("click", function (evento) {
+        if ($(evento.target).closest("a, button").length) return;
+        selecionar(item.id, true);
+      });
+
+      marcador.on("click", function () {
+        selecionar(item.id, true);
+      });
+
+      entradas.push({
+        id: item.id,
+        item: item,
+        elemento: this,
+        marcador: marcador,
+        arquivada: false
+      });
+      pontos.push([item.lat, item.lng]);
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [36, 36], maxZoom: 14 });
+    }
+
+    $painel.on("click", "[data-painel-manter]", function () {
+      if (!ativo) return;
+      $(document).trigger("zela:aviso", [
+        "A manter o acompanhamento de " + ativo.item.id + ". Vai ser avisado quando o estado mudar.",
+        "ok"
+      ]);
+    });
+
+    $painel.on("click", "[data-painel-arquivar]", function () {
+      arquivar(ativo);
+    });
+
+    actualizarContagem();
+    if (entradas.length) {
+      selecionar(entradas[0].id, false);
+    } else {
+      mostrarVazio();
+    }
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarDetalhe($elemento) {
+    var lat = Number($elemento.data("lat"));
+    var lng = Number($elemento.data("lng"));
+    var titulo = $elemento.data("titulo") || "Ocorrência";
+    if (!isFinite(lat) || !isFinite(lng)) {
+      lat = -25.9692;
+      lng = 32.5732;
+    }
+
+    var mapa = criarMapa($elemento[0], { center: [lat, lng], zoom: 16, scrollWheelZoom: false });
+    mosaicos(mapa);
+    mapa.zoomControl.remove();
+    var item = {
+      titulo: titulo,
+      categoria: $elemento.data("categoria") || "iluminacao",
+      categoriaNome: $elemento.data("categoria-nome") || "",
+      estado: $elemento.data("estado") || "reportada",
+      estadoNome: $elemento.data("estado-nome") || "",
+      rua: $elemento.data("rua") || "",
+      bairro: $elemento.data("bairro") || ""
+    };
+    var marcador = L.marker([lat, lng], { icon: iconeMarcador(item.categoria, item.estado) })
+      .addTo(mapa)
+      .bindPopup(popup(item, { semLink: true }));
+
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      marcador.openPopup();
+    }
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarFormulario($elemento) {
+    var mapa = criarMapa($elemento[0], { zoom: 14, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var marcador = null;
+    var $form = $("[data-form-reportar]").first();
+    var $lat = $form.find("[name='lat']");
+    var $lng = $form.find("[name='lng']");
+    var $nota = $("[data-form-coordenadas]");
+
+    function colocar(latlng) {
+      if (marcador) {
+        marcador.setLatLng(latlng);
+      } else {
+        marcador = L.marker(latlng, { icon: iconeMarcador("iluminacao", "reportada"), draggable: true }).addTo(mapa);
+        marcador.on("dragend", function () { colocar(marcador.getLatLng()); });
+      }
+      $lat.val(latlng.lat.toFixed(6));
+      $lng.val(latlng.lng.toFixed(6));
+      $nota.text("Ponto marcado: " + latlng.lat.toFixed(5) + ", " + latlng.lng.toFixed(5));
+      $nota.addClass("texto-suave");
+    }
+
+    mapa.on("click", function (evento) { colocar(evento.latlng); });
+    colocar(L.latLng(-25.9662, 32.5981));
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarMini($elemento) {
+    var mapa = criarMapa($elemento[0], { zoom: 13 });
+    mosaicos(mapa);
+    mapa.dragging.disable();
+    mapa.scrollWheelZoom.disable();
+    mapa.doubleClickZoom.disable();
+    mapa.boxZoom.disable();
+    mapa.keyboard.disable();
+    mapa.zoomControl.remove();
+
+    var grupo = L.layerGroup().addTo(mapa);
+    var pontos = [];
+    $elemento.find("[data-ponto-atraso]").each(function () {
+      var $ponto = $(this);
+      var item = {
+        id: $ponto.data("id") || "",
+        titulo: $ponto.data("titulo") || "Ocorrência em atraso",
+        categoria: $ponto.data("categoria") || "iluminacao",
+        categoriaNome: $ponto.data("categoriaNome") || "",
+        estado: $ponto.data("estado") || "reportada",
+        estadoNome: $ponto.data("estadoNome") || "",
+        rua: $ponto.data("rua") || "",
+        bairro: $ponto.data("bairro") || "",
+        lat: Number($ponto.data("lat")),
+        lng: Number($ponto.data("lng"))
+      };
+      var marcador = adicionarMarcador(mapa, item, grupo, { atraso: true, semLink: true });
+      if (marcador) {
+        pontos.push([item.lat, item.lng]);
+        marcador.on("click", function () {
+          if (item.id) window.location.hash = "#/detalhe?id=" + encodeURIComponent(item.id);
+        });
+      }
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [28, 28], maxZoom: 14 });
+    }
+
+    mapa.on("click", function () { window.location.hash = "#/fila"; });
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarEntidade($elemento) {
+    if (!window.ZELA || !window.ZELA.ocorrencias) return;
+    var entidade = ($elemento.data("entidade") || "edm").toString().toLowerCase();
+    var derivacao = ($elemento.data("derivacao") || "").toString();
+    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var grupo = grupoDeMarcadores(mapa);
+    var pontos = [];
+
+    $.each(window.ZELA.ocorrencias, function (_, o) {
+      if ((o.entidade || "").toLowerCase() !== entidade) return;
+      if (derivacao && o.derivacao !== derivacao) return;
+      var item = itemDeDados(o);
+      var marcador = adicionarMarcador(mapa, item, grupo, { mostrarEntidade: true, rota: "detalhe" });
+      if (marcador) {
+        pontos.push([item.lat, item.lng]);
+        marcador.on("click", function () {
+          if (item.id) window.location.hash = "#/detalhe?id=" + encodeURIComponent(item.id);
+        });
+      }
+    });
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 14 });
+    }
+
+    var $contagem = $("[data-mapa-entidade-contagem]");
+    if ($contagem.length) {
+      $contagem.text(pontos.length + (pontos.length === 1 ?
+        " ocorrência visível no mapa" : " ocorrências visíveis no mapa"));
+    }
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function iniciarFichaCidadao($elemento, opcoes) {
+    if (!window.ZELA || !window.ZELA.ocorrencias) return;
+    opcoes = opcoes || {};
+    var nome = opcoes.nome || "";
+    var bairro = opcoes.bairro || "";
+    var mapaAnterior = registos.length;
+    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    mosaicos(mapa);
+    var grupo = grupoDeMarcadores(mapa);
+    var pontos = [];
+
+    $.each(window.ZELA.ocorrencias, function (_, o) {
+      if (!o.publico) return;
+      if (nome && o.reportadoPor && o.reportadoPor !== nome) return;
+      if (!o.reportadoPor && bairro && o.bairro !== bairro) return;
+      var item = itemDeDados(o);
+      var marcador = adicionarMarcador(mapa, item, grupo, { semLink: true });
+      if (marcador) pontos.push([item.lat, item.lng]);
+    });
+
+    if (!pontos.length) {
+      $.each(window.ZELA.ocorrencias, function (_, o) {
+        if (!o.publico) return;
+        var item = itemDeDados(o);
+        var marcador = adicionarMarcador(mapa, item, grupo, { semLink: true });
+        if (marcador) pontos.push([item.lat, item.lng]);
+      });
+    }
+
+    if (pontos.length) {
+      mapa.fitBounds(pontos, { padding: [28, 28], maxZoom: 14 });
+    }
+
+    // Remove qualquer mapa antigo que já não pertença ao diálogo.
+    $.each(registos.slice(0, mapaAnterior), function (_, registo) {
+      if (registo.mapa) {
+        registo.mapa.off();
+        registo.mapa.remove();
+      }
+    });
+    registos = registos.slice(mapaAnterior);
+
+    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function limpar() {
+    $.each(registos, function (_, registo) {
+      if (registo.mapa) {
+        registo.mapa.off();
+        registo.mapa.remove();
+      }
+    });
+    registos = [];
+  }
+
+  function iniciarTudo() {
+    if (!disponivel()) return;
+    $("[data-mapa-hero]").each(function () { iniciarHero($(this)); });
+    $("[data-mapa-cidade]").each(function () { iniciarCidade($(this)); });
+    $("[data-mapa-admin]").each(function () { iniciarAdmin($(this)); });
+    $("[data-mapa-cidadao]").each(function () { iniciarCidadao($(this)); });
+    $("[data-mapa-publico]").each(function () { iniciarPublico($(this)); });
+    $("[data-mapa-entidade]").each(function () { iniciarEntidade($(this)); });
+    $("[data-mapa-detalhe]").each(function () { iniciarDetalhe($(this)); });
+    $("[data-mapa-form]").each(function () { iniciarFormulario($(this)); });
+    $("[data-mini-mapa]").each(function () { iniciarMini($(this)); });
+
+    $("[data-ocorrencia-item]").on("mouseenter focusin", function () {
+      var $item = $(this);
+      var id = $item.data("protocolo");
+      $.each(registos, function (_, registo) {
+        $.each(registo.marcadores, function (_, entrada) {
+          if (entrada.elemento === $item[0]) {
+            entrada.marcador.setZIndexOffset(1000);
+          } else if (registo.mapa && entrada.marcador) {
+            entrada.marcador.setZIndexOffset(0);
+          }
+        });
+      });
+      $item.attr("data-em-foco", id || "sim");
+    });
+  }
+
+  $(document).on("app:pagina", function () {
+    limpar();
+    window.setTimeout(function () {
+      iniciarTudo();
+      invalidar();
+    }, 40);
+  });
+
+  $(document).on("zela:filtro-mapa", function (_, categoria, estado) {
+    $.each(registos, function (_, registo) {
+      if (!registo.grupo || !registo.marcadores.length) return;
+      $.each(registo.marcadores, function (_, entrada) {
+        var mostra = (categoria === "todas" || entrada.categoria === categoria) &&
+          (estado === "todos" || entrada.estado === estado);
+        if (mostra) {
+          registo.grupo.addLayer(entrada.marcador);
+        } else {
+          registo.grupo.removeLayer(entrada.marcador);
+        }
+      });
+    });
+  });
+
+  $(document).on("zela:ficha-cidadao", function (_, opcoes) {
+    var $mapa = $("#dialogo-cidadao [data-mapa-ficha]");
+    if (!$mapa.length) return;
+    iniciarFichaCidadao($mapa, opcoes || {});
+  });
+
+  $(document).on("zela:redimensionar", function () { invalidar(); });
+  $(window).on("resize orientationchange", function () { invalidar(); });
+
+  $(window).on("load", function () { invalidar(); });
+})(jQuery);
