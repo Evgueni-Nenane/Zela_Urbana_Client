@@ -2,6 +2,11 @@
 
 Material de apoio ao projecto. **Nada nesta pasta é carregado pelo site.**
 
+## Documentação técnica
+
+- `backend-e-integracao-frontend.pdf` — documento técnico do backend, modelo
+  de dados, API, integração do frontend, dados semeados e passos subsequentes.
+
 ## Plano
 
 - `plano-de-acao.pdf` — plano de acção do projecto integrado, com contexto,

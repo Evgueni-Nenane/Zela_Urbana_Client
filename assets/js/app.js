@@ -97,18 +97,12 @@
   };
 
   function sessaoActiva() {
-    try {
-      return window.sessionStorage.getItem("zela-sessao") === "cidadao";
-    } catch (erro) {
-      return false;
-    }
+    return Boolean(window.ZelaAPI && window.ZelaAPI.sessaoActiva());
   }
 
   function limparSessao() {
-    try {
-      window.sessionStorage.removeItem("zela-sessao");
-    } catch (erro) {
-      /* nada a limpar */
+    if (window.ZelaAPI) {
+      window.ZelaAPI.limparSessao();
     }
   }
 
@@ -511,26 +505,6 @@
   });
 
   /* Diálogos e recarregar */
-  function preencherCategoria($gatilho) {
-    var $dialogo = $("#dialogo-categoria");
-    var nome = $gatilho.data("categoria-nome") || "";
-    var editar = Boolean(nome);
-    $dialogo.find("#titulo-categoria").text(editar ? "Editar categoria" : "Nova categoria");
-    $dialogo.find("[data-categoria-nota]").text(editar ?
-      "Actualize os dados da categoria. As ocorrências associadas mantêm o identificador interno." :
-      "A categoria fica disponível no registo público depois de guardada.");
-    $dialogo.find("[name='nome']").val(nome);
-    $dialogo.find("[name='identificador']").val($gatilho.data("categoria-id") || "");
-    $dialogo.find("[name='descricao']").val($gatilho.data("categoria-descricao") || "");
-    $dialogo.find("[name='entidade']").val($gatilho.data("categoria-entidade") || "EDM");
-    $dialogo.find("[name='prazo']").val($gatilho.data("categoria-prazo") || "5 dias úteis");
-    $dialogo.find("[name='icone']").val($gatilho.data("categoria-icone") || "Iluminação · lâmpada");
-    $dialogo.find("[name='activa']").prop("checked", $gatilho.data("categoria-activa") !== false);
-    $dialogo.data("categoria-nome", nome);
-    $dialogo.find("[data-acoes-categoria]").prop("hidden", !editar);
-    $dialogo.find("[data-form-categoria] button[type='submit']").text(editar ? "Guardar alterações" : "Guardar categoria");
-  }
-
   function preencherPerfil($gatilho) {
     var $dialogo = $("#dialogo-perfil");
     var nome = $gatilho.data("perfil-nome") || "";
@@ -588,9 +562,6 @@
     if ($gatilho.data("utilizador-nome")) {
       $("[data-nome-escopo]").text($gatilho.data("utilizador-nome"));
       $("[data-entidade-escopo]").text($gatilho.data("entidade-nome"));
-    }
-    if (dialogo && dialogo.id === "dialogo-categoria") {
-      preencherCategoria($gatilho);
     }
     if (dialogo && dialogo.id === "dialogo-perfil") {
       preencherPerfil($gatilho);
@@ -719,25 +690,6 @@
     $("[data-contagem-cidadaos]").text(visiveis + " de " + total + " cidadãos");
   });
 
-  /* Utilizadores e escopo */
-  function aplicarFiltroUtilizadores() {
-    var termo = $.trim($("[data-pesquisa-utilizadores]").val() || "").toLowerCase();
-    var entidade = $("[data-filtro-entidade]").val() || "todas";
-    var total = $("[data-pesquisa-utilizadores]").data("total") || 47;
-    var visiveis = 0;
-    $("[data-utilizador]").each(function () {
-      var $linha = $(this);
-      var mostra = (entidade === "todas" || $linha.data("entidade") === entidade) &&
-        (!termo || $linha.text().toLowerCase().indexOf(termo) !== -1);
-      $linha.prop("hidden", !mostra);
-      if (mostra) visiveis += 1;
-    });
-    $("[data-contagem-utilizadores]").text(visiveis + " de " + total + " utilizadores");
-  }
-
-  $(document).on("input", "[data-pesquisa-utilizadores]", aplicarFiltroUtilizadores);
-  $(document).on("change", "[data-filtro-entidade]", aplicarFiltroUtilizadores);
-
   /* Acções de interface */
   $(document).on("click", "[data-acao-aviso]", function () {
     toast(String($(this).data("acaoAviso")));
@@ -774,30 +726,6 @@
     confirmarFormulario($(this), "Convite enviado para o novo utilizador.");
   });
 
-  $(document).on("submit", "[data-form-categoria]", function (evento) {
-    evento.preventDefault();
-    var $form = $(this);
-    var $dialogo = $("#dialogo-categoria");
-    var original = $dialogo.data("categoria-nome");
-    var nome = $.trim($form.find("[name='nome']").val());
-    var descricao = $.trim($form.find("[name='descricao']").val());
-    if (original && nome) {
-      $("#app tr").filter(function () {
-        return $.trim($(this).find("strong").first().text()) === original;
-      }).each(function () {
-        var $linha = $(this);
-        $linha.find(".categoria-admin__texto strong").first().text(nome);
-        $linha.find(".categoria-admin__texto span").last().text(descricao);
-        $linha.find("[data-label='Entidade']").text($form.find("[name='entidade']").val());
-        $linha.find("[data-label='Prazo']").text($form.find("[name='prazo']").val().replace(" úteis", ""));
-        $linha.find(".selo").toggleClass("selo--resolvida", $form.find("[name='activa']").prop("checked"))
-          .toggleClass("selo--neutro", !$form.find("[name='activa']").prop("checked"))
-          .text($form.find("[name='activa']").prop("checked") ? "Activa" : "Inactiva");
-      });
-    }
-    confirmarFormulario($form, original ? "Categoria actualizada." : "Categoria guardada.");
-  });
-
   $(document).on("submit", "[data-form-perfil]", function (evento) {
     evento.preventDefault();
     var $form = $(this);
@@ -814,34 +742,6 @@
       });
     }
     confirmarFormulario($form, original ? "Perfil actualizado." : "Perfil criado.");
-  });
-
-  $(document).on("click", "[data-desactivar-categoria]", function () {
-    var $dialogo = $(this).closest("dialog");
-    $dialogo.find("[name='activa']").prop("checked", false);
-    toast("Categoria marcada como inactiva. Guarde para confirmar a alteração.");
-  });
-
-  $(document).on("click", "[data-remover-categoria]", function () {
-    var $origem = $(this).closest("dialog");
-    var nome = $origem.data("categoria-nome") || "esta categoria";
-    var $confirmacao = $("#dialogo-remover-categoria");
-    $confirmacao.data("categoria-nome", nome);
-    $confirmacao.find("[data-nome-remover]").text(nome);
-    $confirmacao[0].showModal();
-  });
-
-  $(document).on("click", "[data-confirmar-remocao]", function () {
-    var $confirmacao = $("#dialogo-remover-categoria");
-    var nome = $confirmacao.data("categoria-nome") || "";
-    $("#dialogo-categoria")[0].close();
-    $confirmacao[0].close();
-    if (nome) {
-      $("#app tr").filter(function () {
-        return $.trim($(this).find("strong").first().text()) === nome;
-      }).remove();
-    }
-    toast("Categoria removida do catálogo. O histórico das ocorrências mantém-se.");
   });
 
   $(document).on("click", "[data-remover-perfil]", function () {
@@ -961,7 +861,11 @@
   });
 
   $(document).on("click", "[data-terminar-sessao]", function () {
-    limparSessao();
+    if (window.ZelaAPI && window.ZelaAPI.sessaoActiva()) {
+      window.ZelaAPI.logout();
+    } else {
+      limparSessao();
+    }
   });
 
   $(document).on("submit", "[data-form-recuperar]", function (evento) {

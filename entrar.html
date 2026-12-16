@@ -51,7 +51,7 @@
 
           <p class="rotulo">Acesso</p>
           <h2>Entrar na sua conta</h2>
-          <p>Use o email ou o número de telefone associado ao registo.</p>
+          <p>Use o email associado à sua conta.</p>
 
           <div class="aviso aviso--ok" data-aviso-destino hidden>
             <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
@@ -61,9 +61,9 @@
           <p class="auth__erro" data-auth-erro hidden></p>
 
           <label class="campo">
-            <span class="campo__rotulo">Email ou telefone</span>
-            <input class="input" name="identificador" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
-            <span class="campo__erro">Indique o email ou telefone.</span>
+            <span class="campo__rotulo">Email</span>
+            <input class="input" name="identificador" type="email" autocomplete="username" placeholder="nome@exemplo.mz" required>
+            <span class="campo__erro">Indique o email.</span>
           </label>
 
           <label class="campo">
@@ -89,6 +89,7 @@
   </main>
 
   <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="assets/js/api.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
 </body>
 </html>

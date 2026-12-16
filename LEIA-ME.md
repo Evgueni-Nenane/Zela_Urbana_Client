@@ -7,14 +7,26 @@ encaminhar e acompanhar ocorrências urbanas. Liga cidadãos, entidades
 operacionais e administração municipal num circuito com protocolo único,
 estado, prazo e histórico.
 
-Esta entrega inclui o front-end completo, com dados de referência fechados a
-**09/12/2026**. Não inclui servidor de aplicação nem base de dados: o
-carregamento de páginas, os mapas e os gráficos funcionam no navegador.
+Esta entrega inclui o front-end completo e a integração das áreas funcionais
+com a API do Zela Urbana: autenticação, utilizadores e categorias. As
+restantes áreas continuam com dados de referência fechados a **09/12/2026**
+para demonstração visual.
+
+> **Conta de administração de desenvolvimento**
+> `admin@zelaurbana.mz` · palavra-passe `Admin@2026!`
+> Altere a palavra-passe antes de qualquer utilização real.
 
 ## Como abrir
 
-Não há compilação. Sirva a pasta por HTTP para que os fragmentos AJAX, os
-ícones SVG e os mosaicos do mapa funcionem:
+A API deve estar em execução em `http://localhost:8080/api`. No backend:
+
+```bash
+cd Zela_Urbana
+mvn spring-boot:run
+```
+
+Sirva a pasta do cliente por HTTP para que os fragmentos AJAX, os ícones SVG
+e os mosaicos do mapa funcionem:
 
 ```bash
 cd Zela_Urbana_Client
@@ -80,8 +92,10 @@ assets/css/
   admin.css                painel e módulos de administração
 
 assets/js/
+  api.js                   cliente HTTP, token Bearer e sessão em sessionStorage
+  admin.js                 CRUD de utilizadores e categorias contra a API
   app.js                   router por hash, AJAX, filtros, formulários e avisos
-  auth.js                  validação das páginas autónomas de entrada e conta
+  auth.js                  entrada real contra a API e redirección por perfil
   mapa.js                  ciclo de vida dos mapas Leaflet
   graficos.js              ciclo de vida dos gráficos Chart.js
   dados.js                 ocorrências, categorias e estados de referência

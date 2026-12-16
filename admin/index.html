@@ -43,7 +43,7 @@
       <a href="#/auditoria" data-nav="auditoria" data-fechar-gaveta>Auditoria</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão de administração · Evgueni Nenane</p>
+    <p class="gaveta__nota margem-topo">Sessão de administração · <span data-admin-nome>Administrador</span></p>
   </div>
 
   <div class="app-shell">
@@ -60,8 +60,8 @@
 
       <div class="app-escopo">
         <span class="rotulo">Sessão</span>
-        <strong>Evgueni Nenane</strong>
-        <span class="texto-micro texto-fraco">Administrador · acesso global</span>
+        <strong data-admin-nome>Administrador</strong>
+        <span class="texto-micro texto-fraco" data-admin-perfil>Administrador global</span>
       </div>
 
       <nav class="app-nav" aria-label="Administração">
@@ -104,10 +104,10 @@
 
       <div class="app-lateral__rodape">
         <div class="app-lateral__utilizador">
-          <span class="avatar" aria-hidden="true">EN</span>
+          <span class="avatar" aria-hidden="true" data-admin-iniciais>AD</span>
           <span>
-            <strong>Evgueni Nenane</strong>
-            <span>Administrador</span>
+            <strong data-admin-nome>Administrador</strong>
+            <span data-admin-email>—</span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -124,10 +124,10 @@
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
           </button>
           <div class="app-barra__escolta">
-            <span class="avatar" aria-hidden="true">EN</span>
+            <span class="avatar" aria-hidden="true" data-admin-iniciais>AD</span>
             <span>
-              <strong>Evgueni Nenane</strong>
-              <span class="rotulo">Administrador</span>
+              <strong data-admin-nome>Administrador</strong>
+              <span class="rotulo" data-admin-perfil>Administrador global</span>
             </span>
           </div>
           <div class="app-barra__trilho">
@@ -175,7 +175,9 @@
   <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
   <script src="../assets/vendor/chart.js/chart.umd.min.js" defer></script>
   <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/api.js" defer></script>
   <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
   <script src="../assets/js/mapa.js" defer></script>
   <script src="../assets/js/graficos.js" defer></script>
 </body>

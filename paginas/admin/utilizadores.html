@@ -1,38 +1,28 @@
 <div class="admin-topo">
   <div>
     <p class="rotulo">Entidades · acesso</p>
-    <h1>Utilizadores e derivações</h1>
-    <p>Associe cada utilizador da entidade a uma ou mais derivações. O perfil define as acções; o escopo define os dados que pode consultar.</p>
+    <h1>Utilizadores</h1>
+    <p>Contas reais da API. O perfil define as acções permitidas e a entidade responsável associa o utilizador à estrutura municipal.</p>
   </div>
-  <button class="btn" type="button" data-abrir="dialogo-convidar">
+  <button class="btn" type="button" data-novo-utilizador>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
-    Convidar utilizador
+    Novo utilizador
   </button>
 </div>
 
 <div class="fita">
-  <span><strong>47</strong> utilizadores nas entidades</span>
-  <span><strong>31</strong> com uma derivação</span>
-  <span><strong>16</strong> com várias derivações</span>
-  <span><strong>3</strong> entidades</span>
+  <span><strong data-total-utilizadores>0</strong> utilizadores registados</span>
+  <span><strong data-ativos-utilizadores>0</strong> activos</span>
+  <span><strong data-inativos-utilizadores>0</strong> inactivos</span>
+  <span class="texto-fraco">Dados obtidos da API em tempo real.</span>
 </div>
 
 <div class="barra-filtros">
   <label class="filtro filtro--cresce">
     <span>Pesquisar</span>
-    <input class="input" type="search" placeholder="Nome ou email" data-pesquisa-utilizadores data-total="47">
+    <input class="input" type="search" placeholder="Nome, email, perfil ou contacto" data-pesquisa-utilizadores>
   </label>
-  <label class="filtro">
-    <span>Entidade</span>
-    <select data-filtro-entidade>
-      <option value="todas">Todas as entidades</option>
-      <option value="edm">EDM</option>
-      <option value="fipag">FIPAG</option>
-      <option value="conselho">Conselho Municipal</option>
-      <option value="admin">Administração</option>
-    </select>
-  </label>
-  <p class="contagem" data-contagem-utilizadores aria-live="polite">12 de 47 utilizadores</p>
+  <p class="contagem" data-contagem-utilizadores aria-live="polite">0 de 0 utilizadores</p>
 </div>
 
 <article class="cartao cartao--plano">
@@ -42,257 +32,154 @@
         <tr>
           <th>Utilizador</th>
           <th>Perfil</th>
-          <th>Entidade</th>
-          <th>Derivações atribuídas</th>
-          <th>Último acesso</th>
+          <th>Contacto</th>
           <th>Estado</th>
-          <th></th>
+          <th>Ações</th>
         </tr>
       </thead>
-      <tbody>
-        <tr data-utilizador data-entidade="edm">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">MC</span><span class="entidade-nome"><strong>Marta Cossa</strong><span>marta.cossa@edm.co.mz</span></span></span></td>
-          <td data-label="Perfil">Coordenadora de derivação</td>
-          <td data-label="Entidade">EDM</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Infulene</span><span class="chip chip--pequeno">KaMavota</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">09/12/2026 · 08:30</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Marta Cossa" data-entidade-nome="EDM · 2 derivações atribuídas">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="fipag">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">JC</span><span class="entidade-nome"><strong>João Chirindza</strong><span>joao.chirindza@fipag.co.mz</span></span></span></td>
-          <td data-label="Perfil">Técnico de triagem</td>
-          <td data-label="Entidade">FIPAG</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Zona Centro</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">09/12/2026 · 08:12</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="João Chirindza" data-entidade-nome="FIPAG · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="conselho">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">AS</span><span class="entidade-nome"><strong>Ana Sitoe</strong><span>ana.sitoe@cmm.gov.mz</span></span></span></td>
-          <td data-label="Perfil">Operadora de campo</td>
-          <td data-label="Entidade">Conselho Municipal</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Unidade Sul</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">08/12/2026 · 16:55</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Ana Sitoe" data-entidade-nome="Conselho Municipal · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="fipag">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">MP</span><span class="entidade-nome"><strong>Mário Pereira</strong><span>mario.pereira@fipag.co.mz</span></span></span></td>
-          <td data-label="Perfil">Gestor de entidade</td>
-          <td data-label="Entidade">FIPAG</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Todas as derivações</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">09/12/2026 · 07:58</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Mário Pereira" data-entidade-nome="FIPAG · visão global da entidade">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="admin">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">EN</span><span class="entidade-nome"><strong>Evgueni Nenane</strong><span>evgueni.nenane@zela.co.mz</span></span></span></td>
-          <td data-label="Perfil">Administrador global</td>
-          <td data-label="Entidade">Administração</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Acesso global</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">09/12/2026 · 08:42</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Evgueni Nenane" data-entidade-nome="Administração · acesso global">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="edm">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">FN</span><span class="entidade-nome"><strong>Fátima Nhaca</strong><span>fatima.nhaca@edm.co.mz</span></span></span></td>
-          <td data-label="Perfil">Operadora de campo</td>
-          <td data-label="Entidade">EDM</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">KaGuava</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">08/12/2026 · 15:40</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Fátima Nhaca" data-entidade-nome="EDM · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="conselho">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">CT</span><span class="entidade-nome"><strong>Carlos Tembe</strong><span>carlos.tembe@cmm.gov.mz</span></span></span></td>
-          <td data-label="Perfil">Coordenador de derivação</td>
-          <td data-label="Entidade">Conselho Municipal</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Unidade Norte</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">08/12/2026 · 14:10</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Carlos Tembe" data-entidade-nome="Conselho Municipal · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="edm">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">HC</span><span class="entidade-nome"><strong>Helena Cossa</strong><span>helena.cossa@edm.co.mz</span></span></span></td>
-          <td data-label="Perfil">Técnica de triagem</td>
-          <td data-label="Entidade">EDM</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Infulene</span><span class="chip chip--pequeno">Baixa</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">07/12/2026 · 11:20</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Helena Cossa" data-entidade-nome="EDM · 2 derivações atribuídas">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="fipag">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">IL</span><span class="entidade-nome"><strong>Ivo Langa</strong><span>ivo.langa@fipag.co.mz</span></span></span></td>
-          <td data-label="Perfil">Operador de campo</td>
-          <td data-label="Entidade">FIPAG</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Zona Norte</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">07/12/2026 · 09:05</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Ivo Langa" data-entidade-nome="FIPAG · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="conselho">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">LM</span><span class="entidade-nome"><strong>Lúcia Machava</strong><span>lucia.machava@cmm.gov.mz</span></span></span></td>
-          <td data-label="Perfil">Técnica de triagem</td>
-          <td data-label="Entidade">Conselho Municipal</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Unidade Central</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">06/12/2026 · 17:33</span></td>
-          <td data-label="Estado"><span class="selo selo--neutro">Inactivo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Lúcia Machava" data-entidade-nome="Conselho Municipal · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="edm">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">GM</span><span class="entidade-nome"><strong>Gonçalo Macuácua</strong><span>goncalo.macuacua@edm.co.mz</span></span></span></td>
-          <td data-label="Perfil">Operador de campo</td>
-          <td data-label="Entidade">EDM</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">KaMavota</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">05/12/2026 · 10:15</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Gonçalo Macuácua" data-entidade-nome="EDM · 1 derivação atribuída">Gerir escopo</button></td>
-        </tr>
-        <tr data-utilizador data-entidade="fipag">
-          <td data-label="Utilizador"><span class="auditoria-utilizador"><span class="avatar">DM</span><span class="entidade-nome"><strong>Dulce Mabote</strong><span>dulce.mabote@fipag.co.mz</span></span></span></td>
-          <td data-label="Perfil">Auditor</td>
-          <td data-label="Entidade">FIPAG</td>
-          <td data-label="Derivações"><span class="chips"><span class="chip chip--pequeno">Todas · leitura</span></span></td>
-          <td data-label="Último acesso"><span class="auditoria-hora">04/12/2026 · 12:00</span></td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activo</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-escopo" data-utilizador-nome="Dulce Mabote" data-entidade-nome="FIPAG · leitura de todas as derivações">Gerir escopo</button></td>
+      <tbody data-lista-utilizadores>
+        <tr>
+          <td colspan="5" class="texto-suave">A carregar utilizadores…</td>
         </tr>
       </tbody>
     </table>
-  </div>
-  <div class="paginacao">
-    <span class="paginacao__estado">1–12 de 47 utilizadores</span>
-    <div class="paginacao__botoes" aria-label="Paginação de utilizadores">
-      <button class="paginacao__botao" type="button" aria-label="Página anterior" disabled>
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
-      </button>
-      <button class="paginacao__botao paginacao__botao--atual" type="button" aria-current="page">1</button>
-      <button class="paginacao__botao" type="button">2</button>
-      <button class="paginacao__botao" type="button">3</button>
-      <button class="paginacao__botao" type="button">4</button>
-      <button class="paginacao__botao" type="button" aria-label="Página seguinte">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
-      </button>
-    </div>
   </div>
 </article>
 
 <div class="cartao cartao--papel">
   <div class="flex flex--entre">
-    <p class="texto-pequeno texto-suave"><strong>Nota:</strong> os utilizadores das entidades não acedem à área de administração. A gestão de perfis e permissões é feita apenas por administradores.</p>
-    <a class="btn btn--texto" href="#/permissoes">Consultar permissões</a>
+    <p class="texto-pequeno texto-suave"><strong>Nota:</strong> a remoção de uma conta é definitiva. O sistema impede remover o utilizador com que está autenticado.</p>
+    <a class="btn btn--texto" href="#/categorias">Gerir categorias</a>
   </div>
 </div>
 
-<dialog class="dialogo" id="dialogo-escopo" aria-labelledby="titulo-escopo">
+<dialog class="dialogo" id="dialogo-utilizador" aria-labelledby="titulo-utilizador">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
-        <span class="rotulo">Escopo do utilizador</span>
-        <h2 id="titulo-escopo" data-nome-escopo>Marta Cossa</h2>
-        <p class="texto-pequeno texto-suave" data-entidade-escopo>EDM · 2 derivações atribuídas</p>
+        <span class="rotulo">Conta de acesso</span>
+        <h2 id="titulo-utilizador">Novo utilizador</h2>
+        <p class="texto-pequeno texto-suave">Os campos assinalados com * são obrigatórios.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
       </button>
     </div>
 
-    <form class="formulario" data-form-escopo>
-      <fieldset class="campo">
-        <legend class="campo__rotulo">Derivações autorizadas</legend>
-        <div class="caixas">
-          <label class="caixa-verificacao"><input type="checkbox" checked> Infulene</label>
-          <label class="caixa-verificacao"><input type="checkbox" checked> KaMavota</label>
-          <label class="caixa-verificacao"><input type="checkbox"> KaGuava</label>
-          <label class="caixa-verificacao"><input type="checkbox"> Baixa</label>
-          <label class="caixa-verificacao"><input type="checkbox"> Zona Centro</label>
-          <label class="caixa-verificacao"><input type="checkbox"> Zona Norte</label>
-        </div>
-      </fieldset>
+    <form class="formulario" data-form-utilizador>
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Nome *</span>
+          <input class="input" name="name" type="text" placeholder="Nome próprio" required>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Apelido *</span>
+          <input class="input" name="lastname" type="text" placeholder="Apelido" required>
+        </label>
+      </div>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Email *</span>
+          <input class="input" name="email" type="email" placeholder="nome@entidade.co.mz" required>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Contacto *</span>
+          <input class="input" name="contact" type="text" placeholder="+258 84 000 0000" required>
+        </label>
+      </div>
+
+      <label class="campo" data-campo-password>
+        <span class="campo__rotulo">Palavra-passe *</span>
+        <input class="input" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <span class="campo__ajuda">Guardada com BCrypt na API. Só é pedida ao criar a conta.</span>
+      </label>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Perfil *</span>
+          <select class="select" name="roleId" required>
+            <option value="">Selecione um perfil</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Entidade responsável *</span>
+          <select class="select" name="responsibleId" required>
+            <option value="">Selecione uma entidade</option>
+          </select>
+        </label>
+      </div>
 
       <label class="interruptor">
         <span>
-          <strong>Visão global da entidade</strong>
-          <small>Permite consultar todas as derivações autorizadas da entidade.</small>
+          <strong>Conta activa</strong>
+          <small>Contas inactivas não conseguem autenticar-se na API.</small>
         </span>
-        <input type="checkbox">
+        <input type="checkbox" name="active" checked>
       </label>
 
-      <div class="aviso">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
-        <span>O utilizador deixa de ver ocorrências das derivações que retirar. As ocorrências já abertas mantêm o histórico.</span>
-      </div>
+      <p class="aviso aviso--erro" data-erro-utilizador hidden></p>
 
       <div class="acoes">
-        <button class="btn" type="submit">Guardar escopo</button>
+        <button class="btn" type="submit">Guardar utilizador</button>
         <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
       </div>
     </form>
   </div>
 </dialog>
 
-<dialog class="dialogo" id="dialogo-convidar" aria-labelledby="titulo-convidar">
+<dialog class="dialogo" id="dialogo-password" aria-labelledby="titulo-password">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
-        <span class="rotulo">Novo acesso</span>
-        <h2 id="titulo-convidar">Convidar utilizador</h2>
-        <p class="texto-pequeno texto-suave">O convite é enviado por email e expira em 48 horas.</p>
+        <span class="rotulo">Segurança</span>
+        <h2 id="titulo-password">Redefinir palavra-passe</h2>
+        <p class="texto-pequeno texto-suave">Nova palavra-passe para <strong data-password-nome>utilizador</strong>.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
       </button>
     </div>
 
-    <form class="formulario" data-form-convite>
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Nome *</span>
-          <input class="input" type="text" placeholder="Nome completo" required>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Email institucional *</span>
-          <input class="input" type="email" placeholder="nome@entidade.co.mz" required>
-        </label>
-      </div>
-
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Entidade *</span>
-          <select class="select" required>
-            <option selected>EDM</option>
-            <option>FIPAG</option>
-            <option>Conselho Municipal de Maputo</option>
-          </select>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Perfil *</span>
-          <select class="select" required>
-            <option>Operador de campo</option>
-            <option>Técnico de triagem</option>
-            <option>Coordenador de derivação</option>
-            <option>Gestor de entidade</option>
-            <option>Auditor</option>
-          </select>
-        </label>
-      </div>
-
+    <form class="formulario" data-form-password>
       <label class="campo">
-        <span class="campo__rotulo">Derivações iniciais</span>
-        <select class="select">
-          <option selected>Infulene</option>
-          <option>KaMavota</option>
-          <option>KaGuava</option>
-          <option>Baixa</option>
-        </select>
-        <span class="campo__ajuda">Pode ajustar o escopo depois de o utilizador aceitar o convite.</span>
+        <span class="campo__rotulo">Nova palavra-passe *</span>
+        <input class="input" name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
       </label>
 
+      <p class="aviso aviso--erro" data-erro-password hidden></p>
+
       <div class="acoes">
-        <button class="btn" type="submit">Enviar convite</button>
+        <button class="btn" type="submit">Redefinir</button>
         <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
       </div>
     </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-remover-utilizador" aria-labelledby="titulo-remover-utilizador">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Conta de acesso</span>
+        <h2 id="titulo-remover-utilizador">Remover utilizador</h2>
+        <p class="texto-pequeno texto-suave">Esta acção é definitiva.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <div class="aviso aviso--erro">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
+      <span>A conta de <strong data-nome-remover-utilizador>este utilizador</strong> será eliminada e deixará de conseguir autenticar-se.</span>
+    </div>
+
+    <p class="aviso aviso--erro" data-erro-remocao-utilizador hidden></p>
+
+    <div class="acoes">
+      <button class="btn" type="button" data-confirmar-remocao-utilizador>Remover utilizador</button>
+      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+    </div>
   </div>
 </dialog>

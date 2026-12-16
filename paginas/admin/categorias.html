@@ -2,19 +2,25 @@
   <div>
     <p class="rotulo">Catálogo</p>
     <h1>Categorias</h1>
-    <p>As categorias organizam o registo público, a triagem e os prazos. Cada ocorrência pertence a uma única categoria.</p>
+    <p>As categorias organizam o registo público e a triagem. Cada ocorrência pertence a uma única categoria.</p>
   </div>
-  <button class="btn" type="button" data-abrir="dialogo-categoria">
+  <button class="btn" type="button" data-nova-categoria>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
     Nova categoria
   </button>
 </div>
 
 <div class="fita">
-  <span><strong>5</strong> categorias activas</span>
-  <span><strong>1 284</strong> ocorrências classificadas</span>
-  <span><strong>3–10</strong> dias úteis de prazo</span>
-  <span class="texto-fraco">Catálogo fechado a 09/12/2026.</span>
+  <span><strong data-total-categorias>0</strong> categorias no catálogo</span>
+  <span class="texto-fraco">Dados obtidos da API em tempo real.</span>
+</div>
+
+<div class="barra-filtros">
+  <label class="filtro filtro--cresce">
+    <span>Pesquisar</span>
+    <input class="input" type="search" placeholder="Nome ou descrição" data-pesquisa-categorias>
+  </label>
+  <p class="contagem" data-contagem-categorias aria-live="polite">0 de 0 categorias</p>
 </div>
 
 <div class="grade">
@@ -24,122 +30,36 @@
         <thead>
           <tr>
             <th>Categoria</th>
-            <th>Entidade padrão</th>
-            <th class="num">Prazo</th>
-            <th class="num">Ocorrências</th>
-            <th>Estado</th>
-            <th></th>
+            <th>Descrição</th>
+            <th>Ações</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-lista-categorias>
           <tr>
-            <td data-label="Categoria">
-              <span class="categoria-admin">
-                <span class="categoria-admin__icone"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg></span>
-                <span class="categoria-admin__texto"><strong>Iluminação</strong><span>Postes, candeeiros e falhas de rede</span></span>
-              </span>
-            </td>
-            <td data-label="Entidade">EDM</td>
-            <td class="num" data-label="Prazo">5 dias</td>
-            <td class="num" data-label="Ocorrências">412</td>
-            <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-            <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-categoria" data-categoria-nome="Iluminação" data-categoria-id="iluminacao" data-categoria-descricao="Postes, candeeiros e falhas de rede" data-categoria-entidade="EDM" data-categoria-prazo="5 dias úteis" data-categoria-icone="Iluminação · lâmpada">Editar</button></td>
-          </tr>
-          <tr>
-            <td data-label="Categoria">
-              <span class="categoria-admin">
-                <span class="categoria-admin__icone"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-droplet"></use></svg></span>
-                <span class="categoria-admin__texto"><strong>Água</strong><span>Fugas, cortes e abastecimento</span></span>
-              </span>
-            </td>
-            <td data-label="Entidade">FIPAG</td>
-            <td class="num" data-label="Prazo">3 dias</td>
-            <td class="num" data-label="Ocorrências">450</td>
-            <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-            <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-categoria" data-categoria-nome="Água" data-categoria-id="agua" data-categoria-descricao="Fugas, cortes e abastecimento" data-categoria-entidade="FIPAG" data-categoria-prazo="3 dias úteis" data-categoria-icone="Água · gota">Editar</button></td>
-          </tr>
-          <tr>
-            <td data-label="Categoria">
-              <span class="categoria-admin">
-                <span class="categoria-admin__icone"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-water"></use></svg></span>
-                <span class="categoria-admin__texto"><strong>Drenagem</strong><span>Valas, sarjetas e águas paradas</span></span>
-              </span>
-            </td>
-            <td data-label="Entidade">Conselho Municipal</td>
-            <td class="num" data-label="Prazo">7 dias</td>
-            <td class="num" data-label="Ocorrências">160</td>
-            <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-            <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-categoria" data-categoria-nome="Drenagem" data-categoria-id="drenagem" data-categoria-descricao="Valas, sarjetas e águas paradas" data-categoria-entidade="Conselho Municipal de Maputo" data-categoria-prazo="7 dias úteis" data-categoria-icone="Drenagem · água">Editar</button></td>
-          </tr>
-          <tr>
-            <td data-label="Categoria">
-              <span class="categoria-admin">
-                <span class="categoria-admin__icone"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg></span>
-                <span class="categoria-admin__texto"><strong>Vias</strong><span>Buracos, passeios e sinalização</span></span>
-              </span>
-            </td>
-            <td data-label="Entidade">Conselho Municipal</td>
-            <td class="num" data-label="Prazo">10 dias</td>
-            <td class="num" data-label="Ocorrências">138</td>
-            <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-            <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-categoria" data-categoria-nome="Vias" data-categoria-id="vias" data-categoria-descricao="Buracos, passeios e sinalização" data-categoria-entidade="Conselho Municipal de Maputo" data-categoria-prazo="10 dias úteis" data-categoria-icone="Vias · estrada">Editar</button></td>
-          </tr>
-          <tr>
-            <td data-label="Categoria">
-              <span class="categoria-admin">
-                <span class="categoria-admin__icone"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-trash"></use></svg></span>
-                <span class="categoria-admin__texto"><strong>Resíduos</strong><span>Recolha, contentores e limpeza</span></span>
-              </span>
-            </td>
-            <td data-label="Entidade">Conselho Municipal</td>
-            <td class="num" data-label="Prazo">3 dias</td>
-            <td class="num" data-label="Ocorrências">124</td>
-            <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-            <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-categoria" data-categoria-nome="Resíduos" data-categoria-id="residuos" data-categoria-descricao="Recolha, contentores e limpeza" data-categoria-entidade="Conselho Municipal de Maputo" data-categoria-prazo="3 dias úteis" data-categoria-icone="Resíduos · contentor">Editar</button></td>
+            <td colspan="3" class="texto-suave">A carregar categorias…</td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Total</th>
-            <td></td>
-            <td></td>
-            <td class="num">1 284</td>
-            <td></td>
-            <td></td>
-          </tr>
-        </tfoot>
       </table>
     </div>
     <div class="cartao__rodape">
-      <span>As contagens incluem ocorrências resolvidas, em aberto e canceladas.</span>
-      <a class="btn btn--texto" href="#/auditoria">Ver alterações</a>
+      <span>Uma categoria em uso por ocorrências não pode ser removida.</span>
+      <a class="btn btn--texto" href="#/utilizadores">Gerir utilizadores</a>
     </div>
   </article>
 
   <aside class="pilha col-4">
     <div class="cartao cartao--papel">
-      <h2 class="cartao__titulo">Como os prazos funcionam</h2>
+      <h2 class="cartao__titulo">Como as categorias funcionam</h2>
       <ul class="lista-verificacao">
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg><span>O prazo conta em dias úteis a partir da triagem, não do registo público.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg><span>Ocorrências urgentes podem ter um prazo mais curto definido na triagem.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg><span>Mudar o prazo de uma categoria não altera ocorrências já encaminhadas.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-tag"></use></svg><span>O nome identifica a categoria no registo público e nos filtros.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg><span>A descrição ajuda o cidadão a escolher o tipo de problema correcto.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg><span>Remover uma categoria associada a ocorrências devolve um erro de conflito.</span></li>
       </ul>
-    </div>
-
-    <div class="cartao">
-      <h2 class="cartao__titulo">Catálogo público</h2>
-      <p class="texto-pequeno texto-suave margem-topo">As cinco categorias aparecem no formulário de registo, nos filtros do mapa e nas fichas de ocorrência. Uma categoria inactiva deixa de aceitar novos registos, mas mantém o histórico.</p>
-      <div class="escopo-tags">
-        <span class="chip chip--pequeno">Registo</span>
-        <span class="chip chip--pequeno">Mapa</span>
-        <span class="chip chip--pequeno">Filtros</span>
-        <span class="chip chip--pequeno">Triagem</span>
-      </div>
     </div>
 
     <div class="aviso">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span>Renomear uma categoria actualiza a apresentação pública. O identificador interno e as ocorrências associadas não mudam.</span>
+      <span>As categorias são guardadas na tabela <span class="mono">category</span> e servidas por <span class="mono">/api/categories</span>.</span>
     </div>
   </aside>
 </div>
@@ -158,69 +78,21 @@
     </div>
 
     <form class="formulario" data-form-categoria>
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Nome *</span>
-          <input class="input" name="nome" type="text" placeholder="Ex.: Iluminação" required>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Identificador *</span>
-          <input class="input mono" name="identificador" type="text" placeholder="iluminacao" required>
-        </label>
-      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Nome *</span>
+        <input class="input" name="name" type="text" maxlength="45" placeholder="Ex.: Iluminação" required>
+      </label>
 
       <label class="campo">
-        <span class="campo__rotulo">Descrição pública *</span>
-        <textarea class="textarea" name="descricao" rows="2" placeholder="Descreva o tipo de problema em linguagem simples." required></textarea>
+        <span class="campo__rotulo">Descrição *</span>
+        <textarea class="textarea" name="description" rows="3" maxlength="255" placeholder="Descreva o tipo de problema em linguagem simples." required></textarea>
       </label>
 
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Entidade padrão *</span>
-          <select class="select" name="entidade" required>
-            <option>EDM</option>
-            <option>FIPAG</option>
-            <option>Conselho Municipal de Maputo</option>
-          </select>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Prazo *</span>
-          <select class="select" name="prazo" required>
-            <option>3 dias úteis</option>
-            <option selected>5 dias úteis</option>
-            <option>7 dias úteis</option>
-            <option>10 dias úteis</option>
-          </select>
-        </label>
-      </div>
-
-      <label class="campo">
-        <span class="campo__rotulo">Ícone</span>
-        <select class="select" name="icone">
-          <option>Iluminação · lâmpada</option>
-          <option>Água · gota</option>
-          <option>Drenagem · água</option>
-          <option>Vias · estrada</option>
-          <option>Resíduos · contentor</option>
-        </select>
-      </label>
-
-      <label class="interruptor">
-        <span>
-          <strong>Categoria activa</strong>
-          <small>Se estiver inactiva, deixa de aparecer no formulário público.</small>
-        </span>
-        <input type="checkbox" name="activa" checked>
-      </label>
+      <p class="aviso aviso--erro" data-erro-categoria hidden></p>
 
       <div class="acoes">
         <button class="btn" type="submit">Guardar categoria</button>
         <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
-      </div>
-
-      <div class="flex flex--entre" data-acoes-categoria hidden>
-        <button class="btn btn--texto" type="button" data-desactivar-categoria>Desactivar categoria</button>
-        <button class="btn btn--texto" type="button" data-remover-categoria>Remover categoria</button>
       </div>
     </form>
   </div>
@@ -241,11 +113,13 @@
 
     <div class="aviso aviso--erro">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
-      <span>A categoria <strong data-nome-remover>esta categoria</strong> deixa de aceitar novos registos. As ocorrências existentes mantêm o histórico e o identificador interno.</span>
+      <span>A categoria <strong data-nome-remover-categoria>esta categoria</strong> deixa de estar disponível. Se estiver em uso por ocorrências, a API recusa a remoção.</span>
     </div>
 
+    <p class="aviso aviso--erro" data-erro-remocao-categoria hidden></p>
+
     <div class="acoes">
-      <button class="btn" type="button" data-confirmar-remocao>Remover categoria</button>
+      <button class="btn" type="button" data-confirmar-remocao-categoria>Remover categoria</button>
       <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
     </div>
   </div>
