@@ -9,7 +9,6 @@
 
   var api;
   if (anfitriao === "localhost" || anfitriao === "127.0.0.1" || anfitriao === "::1") {
-    console.log("Executa esta linha!")
     api = "http://localhost:8080/api";
   }
 

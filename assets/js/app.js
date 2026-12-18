@@ -17,8 +17,7 @@
       transparencia: { arquivo: "publico/transparencia", titulo: "Transparência" },
       reportar: { arquivo: "publico/reportar", titulo: "Reportar problema" },
       confirmacao: { arquivo: "publico/confirmacao", titulo: "Ocorrência registada" },
-      ocorrencia: { arquivo: "publico/detalhe", titulo: "Detalhe da ocorrência" },
-      recuperar: { arquivo: "publico/recuperar", titulo: "Recuperar acesso" }
+      ocorrencia: { arquivo: "publico/detalhe", titulo: "Detalhe da ocorrência" }
     },
     cidadao: {
       inicio: { arquivo: "cidadao/minhas", titulo: "As minhas ocorrências" },
@@ -584,12 +583,34 @@
     $("#barra-carregamento").prop("hidden", false);
     $app.attr("aria-busy", "true");
 
+    function mostrarErroPagina() {
+      $app.html('<div class="vazio"><svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-triangle-exclamation"></use></svg><h2>Não foi possível abrir a página</h2><p>Verifique se está a servir a pasta por HTTP e tente outra vez.</p><button class="btn btn--secundario" type="button" data-recarregar>Recarregar</button></div>');
+    }
+
     $.ajax({
       url: base + "paginas/" + def.arquivo + ".html",
       dataType: "html",
       cache: false
     }).done(function (html) {
-      $app.html(html).data("carregado", true);
+      var conteudo = String(html || "");
+      if (!$.trim(conteudo) || /^\s*(?:<!doctype|<html[\s>])/i.test(conteudo)) {
+        mostrarErroPagina();
+        return;
+      }
+
+      var nos;
+      try {
+        /* Os fragmentos não têm scripts; não deixar o jQuery avaliar HTML inesperado. */
+        nos = $.parseHTML(conteudo, document, false);
+      } catch (erro) {
+        nos = null;
+      }
+      if (!nos || !nos.length) {
+        mostrarErroPagina();
+        return;
+      }
+
+      $app.empty().append(nos).data("carregado", true);
       document.title = def.titulo + " · Zela Urbana";
       $("[data-titulo-pagina]").text(def.titulo);
       definirPagina(rota);
@@ -616,7 +637,7 @@
         window.scrollTo(0, 0);
       }
     }).fail(function () {
-      $app.html('<div class="vazio"><svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-triangle-exclamation"></use></svg><h2>Não foi possível abrir a página</h2><p>Verifique se está a servir a pasta por HTTP e tente outra vez.</p><button class="btn btn--secundario" type="button" data-recarregar>Recarregar</button></div>');
+      mostrarErroPagina();
     }).always(function () {
       $("#barra-carregamento").prop("hidden", true);
       $app.attr("aria-busy", "false");
