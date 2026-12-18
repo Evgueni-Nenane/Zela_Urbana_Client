@@ -1208,6 +1208,7 @@ button.chip {
 .grafico {
   position: relative;
   width: 100%;
+  min-width: 0;
   height: 220px;
   max-height: 260px;
 }

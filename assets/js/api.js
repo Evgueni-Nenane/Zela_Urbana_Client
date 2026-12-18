@@ -114,6 +114,19 @@
     });
   }
 
+  function registar(dados) {
+    return $.ajax({
+      url: API_BASE + "/auth/register",
+      method: "POST",
+      contentType: "application/json; charset=UTF-8",
+      dataType: "json",
+      data: JSON.stringify(dados)
+    }).then(function (resposta) {
+      guardarSessao(resposta);
+      return resposta;
+    });
+  }
+
   function logout() {
     if (!sessaoActiva()) {
       limparSessao();
@@ -141,6 +154,10 @@
     });
   }
 
+  function categorias() {
+    return pedido("GET", "/categories");
+  }
+
   window.ZelaAPI = {
     base: API_BASE,
     token: token,
@@ -150,8 +167,10 @@
     limparSessao: limparSessao,
     pedido: pedido,
     login: login,
+    registar: registar,
     logout: logout,
     utilizadorActual: utilizadorActual,
+    categorias: categorias,
     mensagemErro: mensagemErro
   };
 })(window, jQuery);

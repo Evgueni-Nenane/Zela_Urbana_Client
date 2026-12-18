@@ -100,6 +100,147 @@
     return Boolean(window.ZelaAPI && window.ZelaAPI.sessaoActiva());
   }
 
+  var utilizadorSessao = null;
+  var categoriasApi = null;
+  var ICONES_CATEGORIA = {
+    iluminacao: "lightbulb",
+    agua: "droplet",
+    drenagem: "water",
+    vias: "road",
+    residuos: "trash",
+    administracao: "building"
+  };
+  var CHAVES_CATEGORIA = {
+    iluminacao: "iluminacao",
+    agua: "agua",
+    drenagem: "drenagem",
+    vias: "vias",
+    residuos: "residuos",
+    administracao: "administracao",
+    "administracao municipal": "administracao"
+  };
+
+  function normalizarTexto(valor) {
+    return String(valor || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  function iniciaisNome(nome) {
+    var partes = $.trim(nome || "").split(/\s+/);
+    if (!partes.length || !partes[0]) return "ZU";
+    var primeira = partes[0].charAt(0);
+    var ultima = partes.length > 1 ? partes[partes.length - 1].charAt(0) : "";
+    return (primeira + ultima).toUpperCase();
+  }
+
+  function chaveCategoria(categoria) {
+    var nome = normalizarTexto(categoria && categoria.name);
+    return CHAVES_CATEGORIA[nome] || ("cat-" + (categoria && categoria.id));
+  }
+
+  function preencherSessao(user) {
+    if (!user) return;
+    var nome = $.trim((user.name || "") + " " + (user.lastname || "")) || user.email || "Utilizador";
+    var perfil = String(user.role || "").toUpperCase();
+    var perfilNome = perfil === "ADMIN" ? "Administrador" :
+      (perfil === "OFFICER" ? "Utilizador de entidade" : "Cidadão");
+    var entidade = user.responsibleName || "—";
+    var hora = new Date().getHours();
+    var saudacao = hora < 12 ? "Bom dia" : (hora < 19 ? "Boa tarde" : "Boa noite");
+
+    $("[data-sessao-nome]").text(nome);
+    $("[data-sessao-iniciais]").text(iniciaisNome(nome));
+    $("[data-sessao-email]").text(user.email || "");
+    $("[data-sessao-perfil]").text(perfilNome);
+    $("[data-sessao-entidade]").text(entidade);
+    $("[data-sessao-primeiro-nome]").text(user.name || nome);
+    $("[data-sessao-saudacao]").text(saudacao);
+  }
+
+  function preencherSelectsCategoria() {
+    if (!categoriasApi) return;
+    $("[data-select-categoria]").each(function () {
+      var $select = $(this);
+      var actual = $select.val();
+      $select.empty().append($("<option>").val("").text("Escolher categoria"));
+      $.each(categoriasApi, function (_, categoria) {
+        $("<option>")
+          .val(chaveCategoria(categoria))
+          .text(categoria.name || ("Categoria " + categoria.id))
+          .appendTo($select);
+      });
+      if (actual) $select.val(actual);
+    });
+  }
+
+  function aplicarCategoriasApi(dados) {
+    categoriasApi = dados || [];
+    if (!window.ZELA) window.ZELA = { ocorrencias: {}, estados: {}, categorias: {} };
+    if (!window.ZELA.categorias) window.ZELA.categorias = {};
+    $.each(categoriasApi, function (_, categoria) {
+      var chave = chaveCategoria(categoria);
+      var icone = ICONES_CATEGORIA[normalizarTexto(categoria.name)] || "location-dot";
+      window.ZELA.categorias[chave] = { nome: categoria.name || chave, icone: icone };
+    });
+    preencherSelectsCategoria();
+  }
+
+  function carregarCategoriasApi() {
+    if (categoriasApi || !sessaoActiva() || !window.ZelaAPI.categorias) return;
+    window.ZelaAPI.categorias()
+      .done(aplicarCategoriasApi)
+      .fail(function () {
+        /* mantém as opções estáticas como fallback */
+      });
+  }
+
+  var tentativasSessao = 0;
+
+  function mostrarUtilizadorEmCache() {
+    if (app !== "cidadao" && app !== "entidade") return false;
+    if (!window.ZelaAPI || typeof window.ZelaAPI.utilizador !== "function") return false;
+    var cache = window.ZelaAPI.utilizador();
+    if (!cache) return false;
+    utilizadorSessao = cache;
+    preencherSessao(cache);
+    return true;
+  }
+
+  function carregarSessaoDinamica() {
+    if (app !== "cidadao" && app !== "entidade") {
+      carregarCategoriasApi();
+      return;
+    }
+    if (!sessaoActiva()) {
+      window.location.replace(base + "entrar.html");
+      return;
+    }
+    mostrarUtilizadorEmCache();
+    tentativasSessao += 1;
+    window.ZelaAPI.utilizadorActual()
+      .done(function (user) {
+        tentativasSessao = 0;
+        utilizadorSessao = user;
+        preencherSessao(user);
+        carregarCategoriasApi();
+      })
+      .fail(function (xhr) {
+        var status = xhr && xhr.status;
+        if (status === 401 || status === 403) {
+          if (window.ZelaAPI) window.ZelaAPI.limparSessao();
+          window.location.replace(base + "entrar.html");
+          return;
+        }
+        /* Falha transitória (rede/5xx): mantém a sessão em cache e tenta novamente. */
+        if (tentativasSessao < 3) {
+          window.setTimeout(carregarSessaoDinamica, tentativasSessao * 2000);
+        }
+      });
+  }
+
   function limparSessao() {
     if (window.ZelaAPI) {
       window.ZelaAPI.limparSessao();
@@ -455,6 +596,8 @@
       preencherDetalhe(rota, params);
       preencherProtocolo();
       criarBotoesDetalhe();
+      preencherSelectsCategoria();
+      if (utilizadorSessao) preencherSessao(utilizadorSessao);
       if (app === "admin" && rota === "derivacoes" && params && params.nova === "1") {
         window.setTimeout(function () {
           $("[data-abrir='dialogo-derivacao']").first().trigger("click");
@@ -556,8 +699,9 @@
       $("#dialogo-cidadao [data-nome-cidadao]").text($gatilho.data("nome-cidadao"));
       $("#dialogo-cidadao [data-contacto-cidadao]").text($gatilho.data("contacto-cidadao"));
       $("#dialogo-cidadao [data-email-cidadao]").text($gatilho.data("email-cidadao") || "");
-      $("#dialogo-cidadao [data-bairro-cidadao]").text($gatilho.data("bairro-cidadao"));
-      $("#dialogo-cidadao [data-registo-cidadao]").text($gatilho.data("registo-cidadao"));
+      $("#dialogo-cidadao [data-bairro-cidadao]").text($gatilho.data("bairro-cidadao") || "");
+      $("#dialogo-cidadao [data-registo-cidadao]").text($gatilho.data("registo-cidadao") || "");
+      $("#dialogo-cidadao [data-estado-cidadao]").text($gatilho.data("estado-cidadao") || "—");
     }
     if ($gatilho.data("utilizador-nome")) {
       $("[data-nome-escopo]").text($gatilho.data("utilizador-nome"));
@@ -1037,8 +1181,11 @@
     $temporario.remove();
   });
 
-  /* Arranque */
-  $(function () {
+  /* Arranque: com scripts defer o documento já tem o shell parseado quando
+     este ficheiro executa. Arrancar de imediato evita esperar por mapa.js,
+     graficos.js e pelo evento DOMContentLoaded. */
+  function arrancarAplicacao() {
+    carregarSessaoDinamica();
     var alvo = parametros();
     var temRota = (window.location.hash || "").indexOf("#/") === 0;
     carregar(temRota ? alvo.rota : inicial, temRota ? alvo.params : {});
@@ -1048,5 +1195,11 @@
       var novo = parametros();
       carregar(novo.rota, novo.params);
     });
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", arrancarAplicacao);
+  } else {
+    arrancarAplicacao();
+  }
 })(jQuery);

@@ -2,7 +2,6 @@
   <div>
     <p class="rotulo">Entidades · acesso</p>
     <h1>Utilizadores</h1>
-    <p>Contas reais da API. O perfil define as acções permitidas e a entidade responsável associa o utilizador à estrutura municipal.</p>
   </div>
   <button class="btn" type="button" data-novo-utilizador>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
@@ -14,7 +13,6 @@
   <span><strong data-total-utilizadores>0</strong> utilizadores registados</span>
   <span><strong data-ativos-utilizadores>0</strong> activos</span>
   <span><strong data-inativos-utilizadores>0</strong> inactivos</span>
-  <span class="texto-fraco">Dados obtidos da API em tempo real.</span>
 </div>
 
 <div class="barra-filtros">
@@ -85,7 +83,7 @@
         </label>
         <label class="campo">
           <span class="campo__rotulo">Contacto *</span>
-          <input class="input" name="contact" type="text" placeholder="+258 84 000 0000" required>
+          <input class="input" name="contact" type="tel" inputmode="numeric" maxlength="10" placeholder="840000000" required>
         </label>
       </div>
 
@@ -103,10 +101,11 @@
           </select>
         </label>
         <label class="campo">
-          <span class="campo__rotulo">Entidade responsável *</span>
-          <select class="select" name="responsibleId" required>
+          <span class="campo__rotulo" data-rotulo-responsavel>Entidade responsável</span>
+          <select class="select" name="responsibleId" disabled>
             <option value="">Selecione uma entidade</option>
           </select>
+          <span class="campo__ajuda" data-ajuda-responsavel>Seleccione primeiro o perfil.</span>
         </label>
       </div>
 

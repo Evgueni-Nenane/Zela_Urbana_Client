@@ -39,7 +39,7 @@
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão iniciada · Evgueni Nenane</p>
+    <p class="gaveta__nota margem-topo">Sessão iniciada · <span data-sessao-nome>—</span></p>
   </div>
 
   <div class="app-shell">
@@ -56,7 +56,7 @@
 
       <div class="app-escopo">
         <span class="rotulo">Sessão</span>
-        <strong>Evgueni Nenane</strong>
+        <strong data-sessao-nome>—</strong>
       </div>
 
       <nav class="app-nav" aria-label="Área do cidadão">
@@ -82,10 +82,10 @@
 
       <div class="app-lateral__rodape">
         <div class="app-lateral__utilizador">
-          <span class="avatar" aria-hidden="true">EN</span>
+          <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
           <span>
-            <strong>Evgueni Nenane</strong>
-            <span>Cidadão · Maputo</span>
+            <strong data-sessao-nome>—</strong>
+            <span><span data-sessao-perfil>Cidadão</span> · Maputo</span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -102,10 +102,10 @@
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
           </button>
           <div class="app-barra__escolta">
-            <span class="avatar" aria-hidden="true">EN</span>
+            <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
             <span>
-              <strong>Evgueni Nenane</strong>
-              <span class="rotulo">Cidadão</span>
+              <strong data-sessao-nome>—</strong>
+              <span class="rotulo" data-sessao-perfil>Cidadão</span>
             </span>
           </div>
           <div class="app-barra__trilho">
@@ -126,7 +126,7 @@
       <main id="app" class="app-conteudo"></main>
 
       <footer class="app-rodape">
-        Zela Urbana · dados de referência a 09/12/2026 · Maputo
+        Zela Urbana · ocorrências de demonstração · Maputo
       </footer>
     </div>
   </div>
@@ -173,7 +173,7 @@
         <div class="campo-duplo">
           <label class="campo">
             <span class="campo__rotulo">Categoria</span>
-            <select class="select" name="categoria" required>
+            <select class="select" name="categoria" data-select-categoria required>
               <option value="">Escolher categoria</option>
               <option value="iluminacao">Iluminação</option>
               <option value="agua">Água</option>
@@ -275,6 +275,7 @@
   <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
   <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
   <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/api.js" defer></script>
   <script src="../assets/js/app.js" defer></script>
   <script src="../assets/js/mapa.js" defer></script>

@@ -765,13 +765,31 @@
     });
   }
 
-  $(document).on("app:pagina", function () {
+  var temporizadorMapas = null;
+
+  function refrescarMapas() {
+    if (temporizadorMapas) window.clearTimeout(temporizadorMapas);
     limpar();
-    window.setTimeout(function () {
+    temporizadorMapas = window.setTimeout(function () {
+      temporizadorMapas = null;
       iniciarTudo();
       invalidar();
     }, 40);
-  });
+  }
+
+  $(document).on("app:pagina", refrescarMapas);
+
+  /* Se a página já foi carregada por app.js antes deste ficheiro executar,
+     inicializa os mapas assim que o DOM estiver pronto. */
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      if ($("#app").data("carregado")) refrescarMapas();
+    });
+  } else {
+    window.setTimeout(function () {
+      if ($("#app").data("carregado")) refrescarMapas();
+    }, 0);
+  }
 
   $(document).on("zela:filtro-mapa", function (_, categoria, estado) {
     $.each(registos, function (_, registo) {

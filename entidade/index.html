@@ -39,7 +39,7 @@
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão EDM · Evgueni Nenane</p>
+    <p class="gaveta__nota margem-topo">Sessão <span data-sessao-entidade>—</span> · <span data-sessao-nome>—</span></p>
   </div>
 
   <div class="app-shell">
@@ -56,7 +56,7 @@
 
       <div class="app-escopo">
         <span class="rotulo">Entidade activa</span>
-        <strong>EDM · Electricidade de Moçambique</strong>
+        <strong data-sessao-entidade>—</strong>
         <span class="texto-micro texto-fraco">Operação · Infulene</span>
       </div>
 
@@ -83,10 +83,10 @@
 
       <div class="app-lateral__rodape">
         <div class="app-lateral__utilizador">
-          <span class="avatar" aria-hidden="true">EN</span>
+          <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
           <span>
-            <strong>Evgueni Nenane</strong>
-            <span>Gestor de operações · EDM</span>
+            <strong data-sessao-nome>—</strong>
+            <span><span data-sessao-perfil>Utilizador de entidade</span> · <span data-sessao-entidade>—</span></span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -103,14 +103,14 @@
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
           </button>
           <div class="app-barra__escolta">
-            <span class="avatar" aria-hidden="true">EN</span>
+            <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
             <span>
-              <strong>Evgueni Nenane</strong>
-              <span class="rotulo">EDM</span>
+              <strong data-sessao-nome>—</strong>
+              <span class="rotulo" data-sessao-entidade>—</span>
             </span>
           </div>
           <div class="app-barra__trilho">
-            <span>EDM</span>
+            <span data-sessao-entidade>—</span>
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
             <strong data-titulo-pagina>Painel da entidade</strong>
           </div>
@@ -123,7 +123,7 @@
       <main id="app" class="app-conteudo"></main>
 
       <footer class="app-rodape">
-        Zela Urbana · EDM · dados de referência a 09/12/2026
+        Zela Urbana · <span data-sessao-entidade>—</span> · ocorrências de demonstração
       </footer>
     </div>
   </div>
@@ -154,6 +154,7 @@
   <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
   <script src="../assets/vendor/chart.js/chart.umd.min.js" defer></script>
   <script src="../assets/js/dados.js" defer></script>
+  <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/api.js" defer></script>
   <script src="../assets/js/app.js" defer></script>
   <script src="../assets/js/mapa.js" defer></script>

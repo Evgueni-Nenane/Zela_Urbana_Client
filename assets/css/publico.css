@@ -845,6 +845,7 @@
 .transp-grade {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  align-items: start;
   gap: var(--e-5);
   margin-top: var(--e-5);
 }

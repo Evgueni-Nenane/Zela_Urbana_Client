@@ -2,28 +2,23 @@
   <div>
     <p class="rotulo">Registos</p>
     <h1>Cidadãos</h1>
-    <p>Contas que registam e acompanham ocorrências. O cidadão não pertence a entidades nem a derivações.</p>
+    <p>Contas com perfil CIDADAO obtidas da API. O cidadão não pertence a entidades nem a derivações.</p>
   </div>
-  <button class="btn btn--secundario" type="button" data-acao-aviso="Exportação preparada. Vai receber o ficheiro por email.">
-    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-download"></use></svg>
-    Exportar lista
-  </button>
 </div>
 
 <div class="fita">
-  <span><strong>842</strong> contas registadas</span>
-  <span><strong>731</strong> activas</span>
-  <span><strong>96</strong> inactivas</span>
-  <span><strong>15</strong> suspensas</span>
-  <span class="texto-fraco">Registo mais recente · 08/12/2026.</span>
+  <span><strong data-total-cidadaos>0</strong> contas de cidadão</span>
+  <span><strong data-ativos-cidadaos>0</strong> activas</span>
+  <span><strong data-inativos-cidadaos>0</strong> inactivas</span>
+  <span class="texto-fraco">Dados obtidos da API em tempo real.</span>
 </div>
 
 <div class="barra-filtros">
   <label class="filtro filtro--cresce">
     <span>Pesquisar</span>
-    <input class="input" type="search" placeholder="Nome, email ou telefone" data-pesquisa-cidadaos data-total="842">
+    <input class="input" type="search" placeholder="Nome, email ou telefone" data-pesquisa-cidadaos data-total="0">
   </label>
-  <p class="contagem" data-contagem-cidadaos aria-live="polite">12 de 842 cidadãos</p>
+  <p class="contagem" data-contagem-cidadaos aria-live="polite">0 de 0 cidadãos</p>
 </div>
 
 <article class="cartao cartao--plano">
@@ -33,145 +28,22 @@
         <tr>
           <th>Cidadão</th>
           <th>Contacto</th>
-          <th>Bairro</th>
-          <th class="num">Ocorrências</th>
-          <th>Registo</th>
           <th>Estado</th>
-          <th></th>
+          <th>Ações</th>
         </tr>
       </thead>
-      <tbody>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">EN</span><strong>Evgueni Nenane</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 84 000 0127</span><span class="sub">evgueni.nenane@zela.co.mz</span></td>
-          <td data-label="Bairro">Polana Cimento</td>
-          <td class="num" data-label="Ocorrências">3</td>
-          <td data-label="Registo">04/02/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="evgueni.nenane@zela.co.mz" data-nome-cidadao="Evgueni Nenane" data-contacto-cidadao="evgueni.nenane@zela.co.mz · +258 84 000 0127" data-bairro-cidadao="Polana Cimento" data-registo-cidadao="04/02/2026 · 3 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">AM</span><strong>Amina Mussa</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 82 441 0932</span><span class="sub">amina.mussa@email.co.mz</span></td>
-          <td data-label="Bairro">Chamanculo</td>
-          <td class="num" data-label="Ocorrências">7</td>
-          <td data-label="Registo">11/03/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="amina.mussa@email.co.mz" data-nome-cidadao="Amina Mussa" data-contacto-cidadao="amina.mussa@email.co.mz · +258 82 441 0932" data-bairro-cidadao="Chamanculo" data-registo-cidadao="11/03/2026 · 7 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">CT</span><strong>Carlos Tembe</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 84 332 8811</span><span class="sub">carlos.tembe@email.co.mz</span></td>
-          <td data-label="Bairro">Maxaquene</td>
-          <td class="num" data-label="Ocorrências">2</td>
-          <td data-label="Registo">22/03/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="carlos.tembe@email.co.mz" data-nome-cidadao="Carlos Tembe" data-contacto-cidadao="carlos.tembe@email.co.mz · +258 84 332 8811" data-bairro-cidadao="Maxaquene" data-registo-cidadao="22/03/2026 · 2 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">DM</span><strong>Dulce Mabote</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 87 110 4477</span><span class="sub">dulce.mabote@email.co.mz</span></td>
-          <td data-label="Bairro">Malhangalene</td>
-          <td class="num" data-label="Ocorrências">1</td>
-          <td data-label="Registo">02/04/2026</td>
-          <td data-label="Estado"><span class="selo selo--neutro">Inactiva</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="dulce.mabote@email.co.mz" data-nome-cidadao="Dulce Mabote" data-contacto-cidadao="dulce.mabote@email.co.mz · +258 87 110 4477" data-bairro-cidadao="Malhangalene" data-registo-cidadao="02/04/2026 · 1 ocorrência">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">EC</span><strong>Ernesto Chirindza</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 82 908 1177</span><span class="sub">ernesto.chirindza@email.co.mz</span></td>
-          <td data-label="Bairro">Alto-Maé</td>
-          <td class="num" data-label="Ocorrências">5</td>
-          <td data-label="Registo">19/04/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="ernesto.chirindza@email.co.mz" data-nome-cidadao="Ernesto Chirindza" data-contacto-cidadao="ernesto.chirindza@email.co.mz · +258 82 908 1177" data-bairro-cidadao="Alto-Maé" data-registo-cidadao="19/04/2026 · 5 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">FN</span><strong>Fátima Nhaca</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 84 650 2390</span><span class="sub">fatima.nhaca@email.co.mz</span></td>
-          <td data-label="Bairro">Laulane</td>
-          <td class="num" data-label="Ocorrências">4</td>
-          <td data-label="Registo">05/05/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="fatima.nhaca@email.co.mz" data-nome-cidadao="Fátima Nhaca" data-contacto-cidadao="fatima.nhaca@email.co.mz · +258 84 650 2390" data-bairro-cidadao="Laulane" data-registo-cidadao="05/05/2026 · 4 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">GM</span><strong>Gonçalo Macuácua</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 87 224 5566</span><span class="sub">goncalo.macuacua@email.co.mz</span></td>
-          <td data-label="Bairro">Zimpeto</td>
-          <td class="num" data-label="Ocorrências">9</td>
-          <td data-label="Registo">27/05/2026</td>
-          <td data-label="Estado"><span class="selo selo--atencao">Suspensa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="goncalo.macuacua@email.co.mz" data-nome-cidadao="Gonçalo Macuácua" data-contacto-cidadao="goncalo.macuacua@email.co.mz · +258 87 224 5566" data-bairro-cidadao="Zimpeto" data-registo-cidadao="27/05/2026 · 9 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">HC</span><strong>Helena Cossa</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 82 771 0044</span><span class="sub">helena.cossa@email.co.mz</span></td>
-          <td data-label="Bairro">Costa do Sol</td>
-          <td class="num" data-label="Ocorrências">2</td>
-          <td data-label="Registo">10/06/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="helena.cossa@email.co.mz" data-nome-cidadao="Helena Cossa" data-contacto-cidadao="helena.cossa@email.co.mz · +258 82 771 0044" data-bairro-cidadao="Costa do Sol" data-registo-cidadao="10/06/2026 · 2 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">IL</span><strong>Ivo Langa</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 84 515 7788</span><span class="sub">ivo.langa@email.co.mz</span></td>
-          <td data-label="Bairro">KaMavota</td>
-          <td class="num" data-label="Ocorrências">0</td>
-          <td data-label="Registo">28/06/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="ivo.langa@email.co.mz" data-nome-cidadao="Ivo Langa" data-contacto-cidadao="ivo.langa@email.co.mz · +258 84 515 7788" data-bairro-cidadao="KaMavota" data-registo-cidadao="28/06/2026 · sem ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">JS</span><strong>Joana Sitoe</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 87 330 6644</span><span class="sub">joana.sitoe@email.co.mz</span></td>
-          <td data-label="Bairro">Mafalala</td>
-          <td class="num" data-label="Ocorrências">6</td>
-          <td data-label="Registo">14/07/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="joana.sitoe@email.co.mz" data-nome-cidadao="Joana Sitoe" data-contacto-cidadao="joana.sitoe@email.co.mz · +258 87 330 6644" data-bairro-cidadao="Mafalala" data-registo-cidadao="14/07/2026 · 6 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">KI</span><strong>Khalid Ibraimo</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 82 604 9900</span><span class="sub">khalid.ibraimo@email.co.mz</span></td>
-          <td data-label="Bairro">Infulene</td>
-          <td class="num" data-label="Ocorrências">3</td>
-          <td data-label="Registo">09/08/2026</td>
-          <td data-label="Estado"><span class="selo selo--neutro">Inactiva</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="khalid.ibraimo@email.co.mz" data-nome-cidadao="Khalid Ibraimo" data-contacto-cidadao="khalid.ibraimo@email.co.mz · +258 82 604 9900" data-bairro-cidadao="Infulene" data-registo-cidadao="09/08/2026 · 3 ocorrências">Ver ficha</button></td>
-        </tr>
-        <tr data-cidadao>
-          <td data-label="Cidadão"><span class="auditoria-utilizador"><span class="avatar">LM</span><strong>Lúcia Machava</strong></span></td>
-          <td data-label="Contacto"><span class="texto-pequeno">+258 84 199 2233</span><span class="sub">lucia.machava@email.co.mz</span></td>
-          <td data-label="Bairro">Polana Caniço</td>
-          <td class="num" data-label="Ocorrências">1</td>
-          <td data-label="Registo">30/08/2026</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><button class="btn btn--pequeno btn--secundario" type="button" data-abrir="dialogo-cidadao" data-email-cidadao="lucia.machava@email.co.mz" data-nome-cidadao="Lúcia Machava" data-contacto-cidadao="lucia.machava@email.co.mz · +258 84 199 2233" data-bairro-cidadao="Polana Caniço" data-registo-cidadao="30/08/2026 · 1 ocorrência">Ver ficha</button></td>
+      <tbody data-lista-cidadaos>
+        <tr>
+          <td colspan="4" class="texto-suave">A carregar cidadãos…</td>
         </tr>
       </tbody>
     </table>
-  </div>
-  <div class="paginacao">
-    <span class="paginacao__estado">1–12 de 842 cidadãos</span>
-    <div class="paginacao__botoes" aria-label="Paginação de cidadãos">
-      <button class="paginacao__botao" type="button" aria-label="Página anterior" disabled>
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
-      </button>
-      <button class="paginacao__botao paginacao__botao--atual" type="button" aria-current="page">1</button>
-      <button class="paginacao__botao" type="button">2</button>
-      <button class="paginacao__botao" type="button">3</button>
-      <button class="paginacao__botao" type="button">4</button>
-      <button class="paginacao__botao" type="button" aria-label="Página seguinte">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-right"></use></svg>
-      </button>
-    </div>
   </div>
 </article>
 
 <div class="aviso">
   <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-  <span>Os cidadãos não escolhem entidade nem derivação ao registar uma ocorrência. A associação é feita internamente na triagem, com base na categoria e na localização.</span>
+  <span>Os cidadãos não escolhem entidade nem derivação ao registar uma ocorrência. Os dados de ocorrências serão apresentados quando a API os disponibilizar.</span>
 </div>
 
 <dialog class="dialogo" id="dialogo-cidadao" aria-labelledby="titulo-cidadao">
@@ -179,8 +51,8 @@
     <div class="dialogo__topo">
       <div>
         <span class="rotulo">Ficha do cidadão</span>
-        <h2 id="titulo-cidadao" data-nome-cidadao>Evgueni Nenane</h2>
-        <p class="texto-pequeno texto-suave" data-contacto-cidadao>evgueni.nenane@zela.co.mz · +258 84 000 0127</p>
+        <h2 id="titulo-cidadao" data-nome-cidadao>—</h2>
+        <p class="texto-pequeno texto-suave" data-contacto-cidadao>—</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -188,70 +60,19 @@
     </div>
 
     <div class="fita">
-      <span><strong>Bairro</strong> · <span data-bairro-cidadao>Polana Cimento</span></span>
-      <span><strong>Conta</strong> · <span data-registo-cidadao>04/02/2026 · 3 ocorrências</span></span>
-      <span><strong>Email</strong> · <span data-email-cidadao>evgueni.nenane@zela.co.mz</span></span>
+      <span><strong>Email</strong> · <span data-email-cidadao>—</span></span>
+      <span><strong>Perfil</strong> · CIDADAO</span>
     </div>
 
     <div class="fita">
-      <span><strong>3</strong> ocorrências publicadas</span>
-      <span><strong>2</strong> acompanhadas pela entidade</span>
-      <span><strong>1</strong> por acompanhar</span>
+      <span><strong>Estado</strong> · <span data-estado-cidadao>—</span></span>
+      <span><strong>Contacto</strong> · <span data-contacto-cidadao>—</span></span>
     </div>
 
-    <article class="cartao entidade-mapa margem-topo">
-      <div class="cartao__topo">
-        <div>
-          <h3 class="cartao__titulo">Ocorrências publicadas no mapa</h3>
-          <p class="cartao__nota">Pontos visíveis no mapa público no bairro do cidadão. Se o bairro não tiver pontos, mostra as restantes ocorrências públicas.</p>
-        </div>
-      </div>
-      <div class="mapa" data-mapa-ficha role="application" aria-label="Mapa das ocorrências publicadas pelo cidadão"></div>
-    </article>
-
-    <div class="cartao cartao--papel margem-topo">
-      <h3 class="cartao__titulo">Últimas ocorrências</h3>
-      <div class="permissao-lista">
-        <div class="permissao-item">
-          <span><span class="mono">MPT-2026-000127</span> · Poste apagado</span>
-          <b class="texto-fraco">Por acompanhar</b>
-        </div>
-        <div class="permissao-item">
-          <span><span class="mono">MPT-2026-000104</span> · Vala entupida</span>
-          <b>Acompanhada · Resolvida</b>
-        </div>
-        <div class="permissao-item">
-          <span><span class="mono">MPT-2026-000081</span> · Contentor danificado</span>
-          <b>Acompanhada · Resolvida</b>
-        </div>
-      </div>
-    </div>
-
-    <form class="formulario cartao cartao--papel margem-topo" data-form-email-cidadao>
-      <h3 class="cartao__titulo">Enviar email ao cidadão</h3>
-      <p class="cartao__nota">A mensagem é enviada para <strong data-email-cidadao>o email da conta</strong>.</p>
-      <label class="campo">
-        <span class="campo__rotulo">Assunto</span>
-        <input class="input" name="assunto" type="text" value="Actualização da sua ocorrência" required>
-      </label>
-      <label class="campo">
-        <span class="campo__rotulo">Mensagem</span>
-        <textarea class="textarea" name="mensagem" rows="3" placeholder="Escreva uma mensagem clara sobre o estado da ocorrência." required></textarea>
-        <span class="campo__ajuda">Não inclua notas internas nem dados de outras entidades.</span>
-      </label>
-      <div class="acoes">
-        <button class="btn" type="submit">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-envelope"></use></svg>
-          Enviar email
-        </button>
-      </div>
-    </form>
-
-    <p class="texto-micro texto-fraco margem-topo">A ficha mostra apenas dados de contacto e ocorrências públicas. Notas internas e histórico de triagem não são visíveis nesta área.</p>
+    <p class="texto-pequeno texto-suave margem-topo">Esta ficha apresenta os dados da conta disponibilizados pela API.</p>
 
     <div class="acoes margem-topo">
       <button class="btn btn--secundario" type="button" data-fechar>Fechar</button>
-      <button class="btn btn--texto" type="button" data-acao-aviso="A suspensão de contas exige confirmação do administrador.">Suspender conta</button>
     </div>
   </div>
 </dialog>

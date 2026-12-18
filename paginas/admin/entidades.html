@@ -1,181 +1,32 @@
 <div class="admin-topo">
   <div>
     <p class="rotulo">Estrutura</p>
-    <h1>Entidades e derivações</h1>
-    <p>Três entidades, dez derivações activas e 47 utilizadores associados. O escopo de cada utilizador é definido nas permissões.</p>
-  </div>
-  <div class="acoes">
-    <a class="btn" href="#/derivacoes?nova=1">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
-      Nova derivação
-    </a>
+    <h1>Entidades responsáveis</h1>
+    <p>Entidades registadas na base de dados, obtidas da API em tempo real.</p>
   </div>
 </div>
 
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
-      EDM · Electricidade de Moçambique
-    </strong>
-    <span>4 derivações · 15 utilizadores · 412 ocorrências</span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Infulene</strong><span>Derivação principal</span></span></td>
-          <td data-label="Área">Infulene e arredores</td>
-          <td class="num" data-label="Utilizadores">6</td>
-          <td class="num" data-label="Ocorrências">168</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Infulene">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>KaMavota</strong><span>Derivação operacional</span></span></td>
-          <td data-label="Área">KaMavota e Maxaquene</td>
-          <td class="num" data-label="Utilizadores">4</td>
-          <td class="num" data-label="Ocorrências">96</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=KaMavota">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>KaGuava</strong><span>Derivação operacional</span></span></td>
-          <td data-label="Área">KaGuava e Costa do Sol</td>
-          <td class="num" data-label="Utilizadores">3</td>
-          <td class="num" data-label="Ocorrências">74</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=KaGuava">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Baixa</strong><span>Derivação operacional</span></span></td>
-          <td data-label="Área">Baixa e Polana Cimento</td>
-          <td class="num" data-label="Utilizadores">2</td>
-          <td class="num" data-label="Ocorrências">74</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Baixa">Editar</a></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</article>
-
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-droplet"></use></svg>
-      FIPAG · Fundo de Investimento e Património do Abastecimento de Água
-    </strong>
-    <span>3 derivações · 17 utilizadores · 450 ocorrências</span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Zona Centro</strong><span>Unidade regional</span></span></td>
-          <td data-label="Área">Malhangalene e Chamanculo</td>
-          <td class="num" data-label="Utilizadores">7</td>
-          <td class="num" data-label="Ocorrências">190</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Zona%20Centro">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Zona Norte</strong><span>Unidade regional</span></span></td>
-          <td data-label="Área">Alto-Maé e Laulane</td>
-          <td class="num" data-label="Utilizadores">6</td>
-          <td class="num" data-label="Ocorrências">154</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Zona%20Norte">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Zona Sul</strong><span>Unidade regional</span></span></td>
-          <td data-label="Área">Zimpeto e Costa do Sol</td>
-          <td class="num" data-label="Utilizadores">4</td>
-          <td class="num" data-label="Ocorrências">106</td>
-          <td data-label="Estado"><span class="selo selo--atencao">Temporariamente inactiva</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Zona%20Sul">Editar</a></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</article>
-
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
-      Conselho Municipal de Maputo
-    </strong>
-    <span>3 derivações · 15 utilizadores · 422 ocorrências</span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Unidade Norte</strong><span>Unidade operacional</span></span></td>
-          <td data-label="Área">Chamanculo, Mafalala e Maxaquene</td>
-          <td class="num" data-label="Utilizadores">6</td>
-          <td class="num" data-label="Ocorrências">152</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Unidade%20Norte">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Unidade Sul</strong><span>Unidade operacional</span></span></td>
-          <td data-label="Área">Baixa e Polana Cimento</td>
-          <td class="num" data-label="Utilizadores">5</td>
-          <td class="num" data-label="Ocorrências">138</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Unidade%20Sul">Editar</a></td>
-        </tr>
-        <tr>
-          <td data-label="Derivação"><span class="entidade-nome"><strong>Unidade Central</strong><span>Unidade operacional</span></span></td>
-          <td data-label="Área">Alto-Maé e Laulane</td>
-          <td class="num" data-label="Utilizadores">4</td>
-          <td class="num" data-label="Ocorrências">132</td>
-          <td data-label="Estado"><span class="selo selo--resolvida">Activa</span></td>
-          <td><a class="btn btn--pequeno btn--secundario" href="#/derivacoes?editar=Unidade%20Central">Editar</a></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</article>
-
-<div class="cartao cartao--papel margem-topo--grande">
-  <div class="flex flex--entre">
-    <div>
-      <h2 class="cartao__titulo">Entidade sem derivações?</h2>
-      <p class="cartao__nota">Consulte o estado vazio preparado para entidades que ainda não têm estrutura configurada.</p>
-    </div>
-    <a class="btn btn--secundario" href="#/vazio">Ver estado vazio</a>
-  </div>
+<div class="fita">
+  <span><strong data-total-entidades>0</strong> entidades registadas</span>
+  <span class="texto-fraco">Derivações e utilizadores associados serão apresentados quando a API os disponibilizar.</span>
 </div>
+
+<article class="cartao cartao--plano">
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--compacta">
+      <thead>
+        <tr>
+          <th>Entidade</th>
+          <th>Contacto</th>
+          <th>Email</th>
+          <th class="num">ID</th>
+        </tr>
+      </thead>
+      <tbody data-lista-entidades>
+        <tr>
+          <td colspan="4" class="texto-suave">A carregar entidades…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>

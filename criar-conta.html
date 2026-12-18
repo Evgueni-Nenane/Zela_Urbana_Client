@@ -51,7 +51,7 @@
 
           <p class="rotulo">Nova conta</p>
           <h2>Criar conta de cidadão</h2>
-          <p>Leva menos de um minuto. Só precisa de um contacto válido.</p>
+          <p>Leva menos de um minuto. O email será usado para entrar na sua conta.</p>
 
           <div class="aviso aviso--ok" data-aviso-destino hidden>
             <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
@@ -60,27 +60,40 @@
 
           <p class="auth__erro" data-auth-erro hidden></p>
 
+          <div class="campo-duplo">
+            <label class="campo">
+              <span class="campo__rotulo">Nome</span>
+              <input class="input" name="name" type="text" autocomplete="given-name" maxlength="45" placeholder="Ex.: Evgueni" required>
+              <span class="campo__erro">Indique o nome.</span>
+            </label>
+            <label class="campo">
+              <span class="campo__rotulo">Apelido</span>
+              <input class="input" name="lastname" type="text" autocomplete="family-name" maxlength="45" placeholder="Ex.: Nenane" required>
+              <span class="campo__erro">Indique o apelido.</span>
+            </label>
+          </div>
+
           <label class="campo">
-            <span class="campo__rotulo">Nome completo</span>
-            <input class="input" name="nome" type="text" autocomplete="name" placeholder="Ex.: Evgueni Nenane" required>
-            <span class="campo__erro">Indique o nome.</span>
+            <span class="campo__rotulo">Email</span>
+            <input class="input" name="email" type="email" autocomplete="email" maxlength="45" placeholder="nome@exemplo.mz" required>
+            <span class="campo__erro">Indique um email válido.</span>
           </label>
 
           <label class="campo">
-            <span class="campo__rotulo">Email ou telefone</span>
-            <input class="input" name="contacto" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
-            <span class="campo__erro">Indique um contacto.</span>
+            <span class="campo__rotulo">Contacto telefónico</span>
+            <input class="input" name="contact" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="840000000" required>
+            <span class="campo__erro">Indique um contacto com até 10 dígitos.</span>
           </label>
 
           <div class="campo-duplo">
             <label class="campo">
               <span class="campo__rotulo">Palavra-passe</span>
-              <input class="input" name="palavra-passe" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
-              <span class="campo__erro">Crie uma palavra-passe.</span>
+              <input class="input" name="password" type="password" autocomplete="new-password" maxlength="72" placeholder="Mínimo 8 caracteres" required>
+              <span class="campo__erro">Crie uma palavra-passe com pelo menos 8 caracteres.</span>
             </label>
             <label class="campo">
               <span class="campo__rotulo">Repetir palavra-passe</span>
-              <input class="input" name="repetir" type="password" autocomplete="new-password" placeholder="Repita a palavra-passe" required>
+              <input class="input" name="repeat" type="password" autocomplete="new-password" maxlength="72" placeholder="Repita a palavra-passe" required>
               <span class="campo__erro">Repita a palavra-passe.</span>
             </label>
           </div>
@@ -102,6 +115,7 @@
   </main>
 
   <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
   <script src="assets/js/api.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
 </body>
