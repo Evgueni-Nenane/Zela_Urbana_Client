@@ -24,67 +24,6 @@
     $(document).trigger("zela:aviso", [mensagem, tipo === "erro" ? "erro" : "ok"]);
   }
 
-  function abrirDialogo($dialogo, mensagem) {
-    if (!$dialogo || !$dialogo.length) {
-      toast(mensagem || "Não foi possível abrir a janela. Recarregue a página.", "erro");
-      return false;
-    }
-    var dialogo = $dialogo[0];
-    if (typeof dialogo.showModal === "function") {
-      if (!dialogo.open) dialogo.showModal();
-      return true;
-    }
-    if (typeof dialogo.setAttribute === "function") {
-      dialogo.setAttribute("open", "");
-      return true;
-    }
-    toast(mensagem || "O browser não suporta janelas modais.", "erro");
-    return false;
-  }
-
-  function fecharDialogo($dialogo) {
-    if (!$dialogo || !$dialogo.length) return;
-    var dialogo = $dialogo[0];
-    if (typeof dialogo.close === "function") {
-      if (dialogo.open) dialogo.close();
-    } else {
-      dialogo.removeAttribute("open");
-    }
-  }
-
-  function dialogoRemocaoUtilizador() {
-    var $dialogo = $("#dialogo-remover-utilizador");
-    if ($dialogo.length) return $dialogo;
-
-    $dialogo = $(
-      '<dialog class="dialogo" id="dialogo-remover-utilizador" aria-labelledby="titulo-remover-utilizador">' +
-        '<div class="dialogo__conteudo">' +
-          '<div class="dialogo__topo">' +
-            '<div>' +
-              '<span class="rotulo">Conta de acesso</span>' +
-              '<h2 id="titulo-remover-utilizador">Remover utilizador</h2>' +
-              '<p class="texto-pequeno texto-suave">Esta acção é definitiva.</p>' +
-            '</div>' +
-            '<button class="botao-icone" type="button" aria-label="Fechar" data-fechar>' +
-              '<svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>' +
-            '</button>' +
-          '</div>' +
-          '<div class="aviso aviso--erro">' +
-            '<svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>' +
-            '<span>A conta de <strong data-nome-remover-utilizador>este utilizador</strong> será eliminada e deixará de conseguir autenticar-se.</span>' +
-          '</div>' +
-          '<p class="aviso aviso--erro" data-erro-remocao-utilizador hidden></p>' +
-          '<div class="acoes">' +
-            '<button class="btn" type="button" data-confirmar-remocao-utilizador>Remover utilizador</button>' +
-            '<button class="btn btn--texto" type="button" data-fechar>Cancelar</button>' +
-          '</div>' +
-        '</div>' +
-      '</dialog>'
-    ).appendTo(document.body);
-
-    return $dialogo;
-  }
-
   function rotaActual() {
     return (window.location.hash || "").replace(/^#\/?/, "").split("?")[0] || "painel";
   }
@@ -679,7 +618,7 @@
     }
     atualizarCampoResponsavel($form);
 
-    abrirDialogo($dialogo);
+    $dialogo[0].showModal();
   }
 
   function validarUtilizador($form, exigirPassword) {
@@ -826,7 +765,7 @@
       $form.find("[name='description']").val(categoria.description || "");
     }
 
-    abrirDialogo($dialogo);
+    $dialogo[0].showModal();
   }
 
   /* ---------------- Eventos ---------------- */
@@ -871,7 +810,7 @@
       : API.pedido("POST", "/users", dados);
 
     pedido.done(function () {
-      fecharDialogo($dialogo);
+      $dialogo[0].close();
       toast(editando ? "Utilizador atualizado." : "Utilizador criado.");
       carregarUtilizadores();
     }).fail(function (xhr) {
@@ -887,15 +826,11 @@
     var $dialogo = $("#dialogo-password");
     var $form = $dialogo.find("[data-form-password]");
 
-    if (!$dialogo.length) {
-      toast("Não foi possível abrir a janela de palavra-passe.", "erro");
-      return;
-    }
     $form[0].reset();
     $dialogo.data("utilizador-id", id);
     $dialogo.find("[data-password-nome]").text(user ? nomeCompleto(user) : "utilizador");
     $dialogo.find("[data-erro-password]").prop("hidden", true).text("");
-    abrirDialogo($dialogo);
+    $dialogo[0].showModal();
   });
 
   $(document).on("submit", "[data-form-password]", function (evento) {
@@ -915,7 +850,7 @@
     $botao.prop("disabled", true);
     API.pedido("PUT", "/users/" + id + "/password", { newPassword: password })
       .done(function () {
-        fecharDialogo($dialogo);
+        $dialogo[0].close();
         toast("Palavra-passe redefinida.");
       })
       .fail(function (xhr) {
@@ -929,17 +864,17 @@
   $(document).on("click", "[data-remover-utilizador]", function () {
     var id = $(this).attr("data-remover-utilizador");
     var user = encontrarUtilizador(id);
+    var $dialogo = $("#dialogo-remover-utilizador");
 
     if (utilizadorSessao && Number(utilizadorSessao.id) === Number(id)) {
       toast("Não pode remover a conta com que está autenticado.", "erro");
       return;
     }
 
-    var $dialogo = dialogoRemocaoUtilizador();
     $dialogo.data("utilizador-id", id);
     $dialogo.find("[data-nome-remover-utilizador]").text(user ? nomeCompleto(user) : "este utilizador");
     $dialogo.find("[data-erro-remocao-utilizador]").prop("hidden", true).text("");
-    abrirDialogo($dialogo);
+    $dialogo[0].showModal();
   });
 
   $(document).on("click", "[data-confirmar-remocao-utilizador]", function () {
@@ -951,7 +886,7 @@
     $botao.prop("disabled", true);
     API.pedido("DELETE", "/users/" + id)
       .done(function () {
-        fecharDialogo($dialogo);
+        $dialogo[0].close();
         toast("Utilizador removido.");
         carregarUtilizadores();
       })
@@ -1005,7 +940,7 @@
       : API.pedido("POST", "/categories", dados);
 
     pedido.done(function () {
-      fecharDialogo($dialogo);
+      $dialogo[0].close();
       toast(editando ? "Categoria atualizada." : "Categoria criada.");
       carregarCategorias();
     }).fail(function (xhr) {
@@ -1023,7 +958,7 @@
     $dialogo.data("categoria-id", id);
     $dialogo.find("[data-nome-remover-categoria]").text(categoria ? categoria.name : "esta categoria");
     $dialogo.find("[data-erro-remocao-categoria]").prop("hidden", true).text("");
-    abrirDialogo($dialogo);
+    $dialogo[0].showModal();
   });
 
   $(document).on("click", "[data-confirmar-remocao-categoria]", function () {
@@ -1035,7 +970,7 @@
     $botao.prop("disabled", true);
     API.pedido("DELETE", "/categories/" + id)
       .done(function () {
-        fecharDialogo($dialogo);
+        $dialogo[0].close();
         toast("Categoria removida.");
         carregarCategorias();
       })
