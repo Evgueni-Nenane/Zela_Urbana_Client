@@ -79,7 +79,7 @@
       mostrarErro("");
 
       if (!validarObrigatorios($form)) {
-        mostrarErro("Preencha os campos assinalados.");
+        mostrarErro("Faltam dados obrigatórios. Reveja os campos assinalados.");
         return;
       }
 
@@ -88,7 +88,7 @@
 
       window.ZelaAPI.login(email, palavra)
         .done(function (resposta) {
-          window.location.href = destinoAposLogin(resposta.user);
+          window.location.replace(destinoAposLogin(resposta.user));
         })
         .fail(function (xhr) {
           mostrarErro(window.ZelaAPI.mensagemErro(xhr));
@@ -104,7 +104,7 @@
       mostrarErro("");
 
       if (!validarObrigatorios($form)) {
-        mostrarErro("Preencha os campos assinalados, incluindo a aceitação das condições.");
+        mostrarErro("Reveja os dados e aceite as condições para continuar.");
         return;
       }
 
@@ -122,25 +122,25 @@
       if (!emailValido(dados.email)) {
         $form.find("[name='email']").closest(".campo").addClass("campo--erro");
         valido = false;
-        mensagem = "Indique um email válido.";
+        mensagem = "O email indicado não parece válido.";
       }
 
       if (!dados.contact || dados.contact.length > 10) {
         $form.find("[name='contact']").closest(".campo").addClass("campo--erro");
         valido = false;
-        if (!mensagem) mensagem = "Indique um contacto com até 10 caracteres.";
+        if (!mensagem) mensagem = "O contacto deve ter até 10 dígitos.";
       }
 
       if (dados.password.length < 8 || dados.password.length > 72) {
         $form.find("[name='password']").closest(".campo").addClass("campo--erro");
         valido = false;
-        if (!mensagem) mensagem = "A palavra-passe deve ter entre 8 e 72 caracteres.";
+        if (!mensagem) mensagem = "Use uma palavra-passe entre 8 e 72 caracteres.";
       }
 
       if (dados.password !== repetir) {
         $form.find("[name='repeat']").closest(".campo").addClass("campo--erro");
         valido = false;
-        if (!mensagem) mensagem = "As palavras-passe não coincidem.";
+        if (!mensagem) mensagem = "As palavras-passe são diferentes.";
       }
 
       if (!valido) {
@@ -153,7 +153,7 @@
 
       window.ZelaAPI.registar(dados)
         .done(function (resposta) {
-          window.location.href = destinoAposLogin(resposta && resposta.user);
+          window.location.replace(destinoAposLogin(resposta && resposta.user));
         })
         .fail(function (xhr) {
           mostrarErro(window.ZelaAPI.mensagemErro(xhr));
@@ -165,6 +165,21 @@
     $(".campo input, .campo select").on("input change", function () {
       $(this).closest(".campo").removeClass("campo--erro");
       mostrarErro("");
+    });
+
+    $("[data-form-recuperar]").on("submit", function (evento) {
+      evento.preventDefault();
+      var $form = $(this);
+      var $contacto = $form.find("[name='contacto']");
+      mostrarErro("");
+      if (!$.trim($contacto.val())) {
+        $contacto.closest(".campo").addClass("campo--erro");
+        mostrarErro("Indique o email ou telefone associado à conta.");
+        return;
+      }
+      $contacto.closest(".campo").removeClass("campo--erro");
+      $form.find("[data-recuperar-ok]").prop("hidden", false);
+      $form.find("button[type='submit']").prop("disabled", false);
     });
   });
 })(jQuery);

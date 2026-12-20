@@ -43,7 +43,7 @@ bloqueia pedidos AJAX locais e alguns recursos do mapa.
 | Área | Ficheiro | Rota inicial | Conteúdo |
 |---|---|---|---|
 | Público | `index.html` | `#/inicio` | Início, mapa, transparência, reporte e detalhe |
-| Autenticação | `entrar.html`, `criar-conta.html` | — | Entrada e criação de conta em páginas autónomas |
+| Autenticação | `entrar.html`, `criar-conta.html`, `recuperar.html` | — | Entrada, criação e recuperação de conta em páginas autónomas |
 | Cidadão | `cidadao/index.html` | `#/inicio` | As minhas ocorrências com mapa pessoal, reporte em modal e acompanhamento |
 | Entidade | `entidade/index.html` | `#/painel` | Painel operacional, mapa da área, fila, triagem e detalhe |
 | Administração | `admin/index.html` | `#/painel` | Painel, entidades, derivações, utilizadores, perfis e permissões, catálogo e auditoria |
@@ -52,9 +52,10 @@ Rotas principais:
 
 - Público: `#/inicio`, `#/mapa`, `#/transparencia`, `#/reportar`,
   `#/confirmacao`, `#/ocorrencia?id=MPT-2026-000127`, `#/recuperar`.
-- Entrada e conta: `entrar.html` e `criar-conta.html`, sem cabeçalho nem
-  rodapé do site. Os endereços antigos `#/entrar` e `#/criar-conta`
-  redireccionam para estas páginas, preservando `?destino=reportar`.
+- Entrada e conta: `entrar.html`, `criar-conta.html` e `recuperar.html`, sem
+  cabeçalho nem rodapé do site. Os endereços antigos `#/entrar`,
+  `#/criar-conta` e `#/recuperar` redireccionam para estas páginas, preservando
+  `?destino=reportar`.
 - Cidadão: `#/inicio`, `#/mapa`, `#/acompanhar?id=MPT-2026-000127`.
 - Entidade: `#/painel`, `#/painel-todas`, `#/mapa`, `#/fila`,
   `#/detalhe?id=...`, `#/triagem?id=...`.
@@ -73,6 +74,7 @@ As páginas reservadas são acedidas por URL directa. A navegação interna de c
 index.html                 shell público
 entrar.html                página autónoma de entrada
 criar-conta.html           página autónoma de criação de conta
+recuperar.html             página autónoma de recuperação de acesso
 cidadao/index.html         shell do cidadão
 entidade/index.html        shell da entidade
 admin/index.html           shell da administração
@@ -108,6 +110,8 @@ assets/img/
   ocorrencias/             ilustrações das ocorrências
 
 docs/                      material de referência (não carregado pelo site)
+  frontend-js-jquery.pdf   organização do frontend e manipulação com JS/jQuery
+  backend-e-integracao-frontend.pdf  backend, modelo de dados e integração
   plano-de-acao.pdf        plano de acção do projecto
   prompts/                 prompts de design e revisão
   referencias/             mockup navegável dos ecrãs
@@ -155,8 +159,9 @@ os dois lados.
 O reporte exige sessão. Qualquer chamada a “Reportar problema” sem sessão
 redirecciona para `entrar.html?destino=reportar`; depois de entrar ou criar
 conta, o utilizador volta ao formulário. A sessão de demonstração fica em
-`zela-sessao` no `sessionStorage`. `entrar.html` e `criar-conta.html` são
-páginas autónomas: não carregam o cabeçalho, o rodapé nem o router do site.
+`zela-sessao` no `sessionStorage`. `entrar.html`, `criar-conta.html` e
+`recuperar.html` são páginas autónomas: não carregam o cabeçalho, o rodapé nem
+o router do site.
 
 Dentro da área do cidadão, “Reportar problema” abre o modal `#dialogo-reportar`,
 sem sair da shell. O formulário público continua disponível em `#/reportar`

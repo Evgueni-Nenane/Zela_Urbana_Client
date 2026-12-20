@@ -1,3 +1,4 @@
+<!-- </body> -->
 <div class="admin-topo">
   <div>
     <p class="rotulo">Catálogo</p>
@@ -12,7 +13,6 @@
 
 <div class="fita">
   <span><strong data-total-categorias>0</strong> categorias no catálogo</span>
-  <span class="texto-fraco">Dados obtidos da API em tempo real.</span>
 </div>
 
 <div class="barra-filtros">
@@ -53,13 +53,13 @@
       <ul class="lista-verificacao">
         <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-tag"></use></svg><span>O nome identifica a categoria no registo público e nos filtros.</span></li>
         <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg><span>A descrição ajuda o cidadão a escolher o tipo de problema correcto.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg><span>Remover uma categoria associada a ocorrências devolve um erro de conflito.</span></li>
+        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg><span>Uma categoria associada a ocorrências não pode ser removida.</span></li>
       </ul>
     </div>
 
     <div class="aviso">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span>As categorias são guardadas na tabela <span class="mono">category</span> e servidas por <span class="mono">/api/categories</span>.</span>
+      <span>As categorias ficam disponíveis no registo público e nos filtros do mapa.</span>
     </div>
   </aside>
 </div>
@@ -113,7 +113,7 @@
 
     <div class="aviso aviso--erro">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
-      <span>A categoria <strong data-nome-remover-categoria>esta categoria</strong> deixa de estar disponível. Se estiver em uso por ocorrências, a API recusa a remoção.</span>
+      <span>A categoria <strong data-nome-remover-categoria>esta categoria</strong> deixa de estar disponível. Se estiver em uso por ocorrências, não pode ser removida.</span>
     </div>
 
     <p class="aviso aviso--erro" data-erro-remocao-categoria hidden></p>

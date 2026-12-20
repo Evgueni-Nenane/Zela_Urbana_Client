@@ -7,6 +7,7 @@
   <meta name="description" content="Área do cidadão do Zela Urbana: acompanhe as ocorrências que registou.">
   <meta name="theme-color" content="#f4f0e8">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{if(!sessionStorage.getItem("zela-token"))location.replace("../entrar.html");}catch(e){}</script>
   <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
@@ -39,7 +40,7 @@
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão iniciada · <span data-sessao-nome>—</span></p>
+    <p class="gaveta__nota margem-topo"><span data-sessao-nome>—</span> · <span data-sessao-perfil>Cidadão</span></p>
   </div>
 
   <div class="app-shell">
@@ -57,6 +58,7 @@
       <div class="app-escopo">
         <span class="rotulo">Sessão</span>
         <strong data-sessao-nome>—</strong>
+        <span class="texto-micro texto-fraco" data-sessao-perfil>Cidadão</span>
       </div>
 
       <nav class="app-nav" aria-label="Área do cidadão">
@@ -85,7 +87,7 @@
           <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
           <span>
             <strong data-sessao-nome>—</strong>
-            <span><span data-sessao-perfil>Cidadão</span> · Maputo</span>
+            <span data-sessao-perfil>Cidadão</span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -115,7 +117,6 @@
           </div>
         </div>
         <div class="app-barra__acoes">
-          <span class="app-barra__data">09/12/2026</span>
           <a class="btn btn--pequeno" href="#/inicio" data-abrir="dialogo-reportar">
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
             Reportar
@@ -126,7 +127,7 @@
       <main id="app" class="app-conteudo"></main>
 
       <footer class="app-rodape">
-        Zela Urbana · ocorrências de demonstração · Maputo
+        Zela Urbana · Maputo
       </footer>
     </div>
   </div>

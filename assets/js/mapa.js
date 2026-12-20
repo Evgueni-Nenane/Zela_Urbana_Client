@@ -32,9 +32,24 @@
     fora: "triangle-exclamation"
   };
 
+  var FOTO_CATEGORIA = {
+    iluminacao: "ocorrencia-poste-1.svg",
+    agua: "ocorrencia-agua-1.svg",
+    drenagem: "ocorrencia-drenagem-1.svg",
+    vias: "ocorrencia-via-1.svg",
+    residuos: "ocorrencia-residuos-1.svg"
+  };
+
   function sprites() {
     var base = $("body").data("base") || "./";
     return base + "assets/fa/icones.svg#";
+  }
+
+  function fotoCategoria(categoria) {
+    var ficheiro = FOTO_CATEGORIA[categoria];
+    if (!ficheiro) return "";
+    var base = $("body").data("base") || "./";
+    return base + "assets/img/ocorrencias/" + ficheiro;
   }
 
   function escapar(texto) {
@@ -158,17 +173,31 @@
       entidade = "<p><strong>" + escapar(item.entidade) +
         (item.derivacao ? " · " + escapar(item.derivacao) : "") + "</strong></p>";
     }
+    var foto = "";
+    if (!opcoes.semFoto && item.categoria) {
+      var caminhoFoto = fotoCategoria(item.categoria);
+      if (caminhoFoto) {
+        foto = '<img class="mapa-popup__foto" src="' + caminhoFoto +
+          '" alt="Fotografia da ocorrência" loading="lazy">';
+      }
+    }
+    var descricao = "";
+    if (!opcoes.semDescricao && item.descricao) {
+      descricao = '<p class="mapa-popup__descricao">' + escapar(item.descricao) + "</p>";
+    }
     var ligacao = "";
     var rota = opcoes.rota || "ocorrencia";
     if (!opcoes.semLink) {
       ligacao = item.id
-        ? '<p style="margin-top:8px"><a class="btn btn--texto" href="#/' + rota + '?id=' +
+        ? '<p><a class="btn btn--texto" href="#/' + rota + '?id=' +
           encodeURIComponent(item.id) + '">Abrir ocorrência</a></p>'
-        : '<p style="margin-top:8px">' + ligacaoMapa() + "</p>";
+        : "<p>" + ligacaoMapa() + "</p>";
     }
-    return '<div>' +
+    return '<div class="mapa-popup">' +
+      foto +
       "<h3>" + escapar(item.titulo) + "</h3>" +
-      "<p>" + escapar(item.categoriaNome || "") + " · " + escapar(item.rua || "") + " · " + escapar(item.bairro || "") + "</p>" +
+      '<p class="mapa-popup__meta">' + escapar(item.categoriaNome || "") + " · " + escapar(item.rua || "") + " · " + escapar(item.bairro || "") + "</p>" +
+      descricao +
       entidade +
       '<p><span class="selo selo--' + estado + '"><svg class="icone" aria-hidden="true"><use href="' +
       sprites() + "fa-" + icone + '"></use></svg>' + escapar(item.estadoNome || "") + "</span></p>" +
@@ -187,6 +216,7 @@
       estadoNome: $item.data("estadoNome") || "",
       rua: $item.data("rua") || "",
       bairro: $item.data("bairro") || "",
+      descricao: $item.data("descricao") || "",
       lat: Number($item.data("lat")),
       lng: Number($item.data("lng"))
     };
@@ -206,6 +236,7 @@
       bairro: o.bairro,
       entidade: o.entidade || "",
       derivacao: o.derivacao || "",
+      descricao: o.descricao || "",
       lat: Number(o.lat),
       lng: Number(o.lng)
     };
@@ -568,7 +599,7 @@
     };
     var marcador = L.marker([lat, lng], { icon: iconeMarcador(item.categoria, item.estado) })
       .addTo(mapa)
-      .bindPopup(popup(item, { semLink: true }));
+      .bindPopup(popup(item, { semLink: true, semFoto: true, semDescricao: true }));
 
     if (window.matchMedia("(min-width: 768px)").matches) {
       marcador.openPopup();

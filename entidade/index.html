@@ -7,6 +7,7 @@
   <meta name="description" content="Área operacional da entidade no Zela Urbana.">
   <meta name="theme-color" content="#f4f0e8">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{if(!sessionStorage.getItem("zela-token"))location.replace("../entrar.html");}catch(e){}</script>
   <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
@@ -39,7 +40,7 @@
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão <span data-sessao-entidade>—</span> · <span data-sessao-nome>—</span></p>
+    <p class="gaveta__nota margem-topo"><span data-sessao-nome>—</span> · <span data-sessao-perfil>Utilizador de entidade</span></p>
   </div>
 
   <div class="app-shell">
@@ -57,7 +58,7 @@
       <div class="app-escopo">
         <span class="rotulo">Entidade activa</span>
         <strong data-sessao-entidade>—</strong>
-        <span class="texto-micro texto-fraco">Operação · Infulene</span>
+        <span class="texto-micro texto-fraco">Entidade responsável</span>
       </div>
 
       <nav class="app-nav" aria-label="Área da entidade">
@@ -86,7 +87,7 @@
           <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
           <span>
             <strong data-sessao-nome>—</strong>
-            <span><span data-sessao-perfil>Utilizador de entidade</span> · <span data-sessao-entidade>—</span></span>
+            <span data-sessao-perfil>Utilizador de entidade</span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -106,7 +107,7 @@
             <span class="avatar" aria-hidden="true" data-sessao-iniciais>—</span>
             <span>
               <strong data-sessao-nome>—</strong>
-              <span class="rotulo" data-sessao-entidade>—</span>
+              <span class="rotulo" data-sessao-perfil>Utilizador de entidade</span>
             </span>
           </div>
           <div class="app-barra__trilho">
@@ -115,15 +116,12 @@
             <strong data-titulo-pagina>Painel da entidade</strong>
           </div>
         </div>
-        <div class="app-barra__acoes">
-          <span class="app-barra__data">09/12/2026 · 08:30</span>
-        </div>
       </header>
 
       <main id="app" class="app-conteudo"></main>
 
       <footer class="app-rodape">
-        Zela Urbana · <span data-sessao-entidade>—</span> · ocorrências de demonstração
+        Zela Urbana · <span data-sessao-entidade>—</span>
       </footer>
     </div>
   </div>

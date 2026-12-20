@@ -46,7 +46,6 @@
     var letras = iniciais(nome);
 
     $("[data-admin-nome]").text(nome);
-    $("[data-admin-email]").text(user.email || "");
     $("[data-admin-perfil]").text(perfil);
     $("[data-admin-iniciais]").text(letras);
   }
@@ -153,7 +152,7 @@
       })
       .fail(function (xhr) {
         $("[data-kpi-utilizadores]").text("—");
-        $("[data-kpi-utilizadores-meta]").text(API.mensagemErro(xhr));
+        $("[data-kpi-utilizadores-meta]").text("Não foi possível obter os indicadores.");
       });
 
     API.pedido("GET", "/responsible-entities")
@@ -381,7 +380,7 @@
       $topo.append($identidade);
       $topo.append($("<span>").addClass("perfil-admin__contagem").text(utilizadoresPerfil.length));
       $cartao.append($topo);
-      $cartao.append($("<p>").text(role.description || "Sem descrição na API."));
+      $cartao.append($("<p>").text(role.description || "Sem descrição."));
 
       var $tags = $("<div>").addClass("escopo-tags");
       $tags.append($("<span>").addClass("chip chip--pequeno").text(escopo.alcance));
@@ -447,7 +446,7 @@
         preencherOpcoesRole();
       })
       .fail(function (xhr) {
-        toast("Não foi possível carregar os perfis: " + API.mensagemErro(xhr), "erro");
+        toast("Não foi possível carregar os perfis.", "erro");
       });
 
     API.pedido("GET", "/responsible-entities")
@@ -456,7 +455,7 @@
         preencherOpcoesResponsavel();
       })
       .fail(function (xhr) {
-        toast("Não foi possível carregar as entidades: " + API.mensagemErro(xhr), "erro");
+        toast("Não foi possível carregar as entidades.", "erro");
       });
 
     carregandoUtilizadores = false;
@@ -469,7 +468,7 @@
     $.each(roles, function (_, role) {
       $("<option>")
         .val(role.id)
-        .text(role.name + (role.description ? " · " + role.description : ""))
+        .text(descricaoPerfil(role) + (role.description ? " · " + role.description : ""))
         .appendTo($select);
     });
     if (valorActual) $select.val(valorActual);
@@ -555,7 +554,7 @@
       $identidade.append($info);
       $linha.append($("<td>").attr("data-label", "Utilizador").append($identidade));
 
-      $linha.append($("<td>").attr("data-label", "Perfil").text(user.role || "—"));
+      $linha.append($("<td>").attr("data-label", "Perfil").text(descricaoPerfil({ name: user.role }) || "—"));
       $linha.append($("<td>").attr("data-label", "Contacto").text(user.contact || "—"));
 
       var $estado = $("<span>")

@@ -93,11 +93,22 @@
      rodapé do site. As rotas antigas continuam a funcionar por redirección. */
   var PAGINAS_AUTH = {
     entrar: "entrar.html",
-    "criar-conta": "criar-conta.html"
+    "criar-conta": "criar-conta.html",
+    recuperar: "recuperar.html"
   };
 
   function sessaoActiva() {
     return Boolean(window.ZelaAPI && window.ZelaAPI.sessaoActiva());
+  }
+
+  /* O Live Server injecta um bloco de recarregamento automático no fim de
+     cada resposta. Nos fragmentos AJAX esse bloco cai dentro do HTML e
+     quebra o parser. Removemos o bloco antes de o inserir na página. */
+  function limparResposta(html) {
+    return String(html || "").replace(
+      /<!--\s*Code injected by live-server\s*-->[\s\S]*?<\/script>/gi,
+      ""
+    );
   }
 
   var utilizadorSessao = null;
@@ -247,6 +258,22 @@
     }
   }
 
+  function paginaProtegida() {
+    return app === "cidadao" || app === "entidade" || app === "admin";
+  }
+
+  function sairDaConta() {
+    var terminar = function () {
+      limparSessao();
+      window.location.replace(base + "entrar.html");
+    };
+    if (window.ZelaAPI && window.ZelaAPI.sessaoActiva()) {
+      window.ZelaAPI.logout().always(terminar);
+    } else {
+      terminar();
+    }
+  }
+
   function parametros() {
     var partes = (window.location.hash || "").replace(/^#\/?/, "").split("?");
     var dados = {};
@@ -362,6 +389,10 @@
         $campo.text(o.id);
         return;
       }
+      if (chave === "coordenadas") {
+        $campo.text(Number(o.lat).toFixed(4) + ", " + Number(o.lng).toFixed(4));
+        return;
+      }
       if (chave === "link-acompanhar") {
         $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
         return;
@@ -452,14 +483,16 @@
     $("#app [data-protocolo-copia]").attr("data-copiar", "#app [data-protocolo-novo]");
   }
 
-  /* Detalhe rápido das ocorrências do mapa público, com fotografias. */
+  /* Cada ocorrência da lista abre a página pública de detalhe. */
   function criarBotoesDetalhe() {
     $("[data-ocorrencia-item]").each(function () {
       var $item = $(this);
       if ($item.find("[data-detalhe-publico]").length) return;
       var id = $item.attr("data-protocolo") || $item.data("protocolo") || "";
       if (!id) return;
-      $('<button class="btn btn--texto btn--pequeno ocorrencia-item__detalhe" type="button"></button>')
+      var rota = app === "cidadao" ? "acompanhar" : "ocorrencia";
+      $('<a class="btn btn--texto btn--pequeno ocorrencia-item__detalhe"></a>')
+        .attr("href", "#/" + rota + "?id=" + encodeURIComponent(id))
         .attr("data-detalhe-publico", id)
         .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg>')
         .append("<span>Ver detalhes e fotografias</span>")
@@ -467,88 +500,7 @@
     });
   }
 
-  function dialogoDetalhePublico() {
-    var $dialogo = $("#dialogo-detalhe-publico");
-    if ($dialogo.length) return $dialogo;
-    $dialogo = $(
-      '<dialog class="dialogo dialogo--largo" id="dialogo-detalhe-publico" aria-labelledby="titulo-detalhe-publico">' +
-        '<div class="dialogo__conteudo">' +
-          '<div class="dialogo__topo">' +
-            '<div>' +
-              '<span class="rotulo">Ocorrência pública</span>' +
-              '<h2 id="titulo-detalhe-publico"></h2>' +
-              '<p class="texto-pequeno texto-suave mono" data-detalhe-protocolo></p>' +
-            '</div>' +
-            '<button class="botao-icone" type="button" aria-label="Fechar" data-fechar>' +
-              '<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-xmark"></use></svg>' +
-            '</button>' +
-          '</div>' +
-          '<div class="flex flex--entre" data-detalhe-selo></div>' +
-          '<div class="galeria margem-topo" data-detalhe-galeria></div>' +
-          '<div class="detalhe-meta margem-topo" data-detalhe-meta></div>' +
-          '<p class="detalhe-descricao margem-topo" data-detalhe-descricao></p>' +
-          '<div class="acoes margem-topo">' +
-            '<a class="btn" data-detalhe-link>Abrir página da ocorrência</a>' +
-            '<button class="btn btn--secundario" type="button" data-fechar>Fechar</button>' +
-          '</div>' +
-        '</div>' +
-      "</dialog>"
-    ).appendTo("body");
-    return $dialogo;
-  }
-
-  function abrirDetalhePublico(id) {
-    var o = (ZELA.ocorrencias || {})[id];
-    if (!o) return;
-    var $dialogo = dialogoDetalhePublico();
-
-    $dialogo.find("#titulo-detalhe-publico").text(o.titulo);
-    $dialogo.find("[data-detalhe-protocolo]").text(o.id);
-    $dialogo.find("[data-detalhe-selo]").html(selo(o.estado));
-    $dialogo.find("[data-detalhe-descricao]").text(o.descricao);
-
-    var categoria = (ZELA.categorias[o.categoria] || {}).nome || o.categoria;
-    var meta = [
-      ["fa-" + ((ZELA.categorias[o.categoria] || {}).icone || "location-dot"), categoria],
-      ["fa-road", o.rua],
-      ["fa-location-dot", o.bairro],
-      ["fa-calendar-days", o.data]
-    ];
-    var $meta = $dialogo.find("[data-detalhe-meta]").empty();
-    $.each(meta, function (_, linha) {
-      if (!linha[1]) return;
-      $("<span>")
-        .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + linha[0] + '"></use></svg>')
-        .append($("<span>").text(linha[1]))
-        .appendTo($meta);
-    });
-
-    var fotos = GALERIAS[o.categoria] || GALERIAS.iluminacao;
-    var $galeria = $dialogo.find("[data-detalhe-galeria]").empty();
-    $.each(fotos, function (indice, ficheiro) {
-      var legenda = indice === 0 ? "Vista geral do local" : "Detalhe do problema";
-      $("<figure class=\"galeria__item\">")
-        .append($("<img>")
-          .attr("src", base + "assets/img/ocorrencias/" + ficheiro)
-          .attr("alt", "Fotografia da ocorrência " + o.id)
-          .attr("loading", "lazy"))
-        .append($("<figcaption>").text(legenda + " · " + o.data))
-        .appendTo($galeria);
-    });
-
-    $dialogo.find("[data-detalhe-link]").attr("href",
-      app === "cidadao" ?
-        "#/acompanhar?id=" + encodeURIComponent(o.id) :
-        "#/ocorrencia?id=" + encodeURIComponent(o.id));
-
-    $dialogo[0].showModal();
-  }
-
   function carregar(rota, params, opcoes) {
-    $("#dialogo-detalhe-publico").each(function () {
-      if (this.open) this.close();
-    });
-
     var destino = (params && params.destino) || "";
     if (app === "publico" && PAGINAS_AUTH[rota]) {
       window.location.replace(base + PAGINAS_AUTH[rota] +
@@ -565,12 +517,12 @@
     var def = definicoes[rota];
     if (!def) {
       def = definicoes[inicial];
-      toast("Página não encontrada. A abrir o início.", "erro");
+      toast("Essa página não existe. Voltámos ao início.", "erro");
     }
     if (!def) return;
 
     if (app === "publico" && rota === "reportar" && !sessaoActiva()) {
-      toast("Entre ou crie conta para registar uma ocorrência.", "erro");
+      toast("Para registar uma ocorrência, entre ou crie conta.", "erro");
       window.location.href = base + "entrar.html?destino=reportar";
       return;
     }
@@ -589,6 +541,7 @@
       dataType: "html",
       cache: false
     }).done(function (html) {
+      html = limparResposta(html);
       $app.html(html).data("carregado", true);
       document.title = def.titulo + " · Zela Urbana";
       $("[data-titulo-pagina]").text(def.titulo);
@@ -616,7 +569,7 @@
         window.scrollTo(0, 0);
       }
     }).fail(function () {
-      $app.html('<div class="vazio"><svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-triangle-exclamation"></use></svg><h2>Não foi possível abrir a página</h2><p>Verifique se está a servir a pasta por HTTP e tente outra vez.</p><button class="btn btn--secundario" type="button" data-recarregar>Recarregar</button></div>');
+      $app.html('<div class="vazio"><svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-triangle-exclamation"></use></svg><h2>Esta página não abriu</h2><p>Não foi possível carregar o conteúdo. Tente novamente dentro de momentos.</p><button class="btn btn--secundario" type="button" data-recarregar>Tentar novamente</button></div>');
     }).always(function () {
       $("#barra-carregamento").prop("hidden", true);
       $app.attr("aria-busy", "false");
@@ -739,11 +692,6 @@
     if ($dialogo.length) $dialogo[0].close();
   });
 
-  $(document).on("click", "[data-detalhe-publico]", function (evento) {
-    evento.preventDefault();
-    abrirDetalhePublico(String($(this).attr("data-detalhe-publico") || ""));
-  });
-
   $(document).on("close", "dialog", function () {
     if (this.id !== "dialogo-reportar") return;
     var $form = $(this).find("[data-form-reportar]");
@@ -851,7 +799,7 @@
       .removeClass("paginacao__botao--atual")
       .removeAttr("aria-current");
     $botao.addClass("paginacao__botao--atual").attr("aria-current", "page");
-    toast("Página " + numero + ".");
+    toast("A mostrar a página " + numero + ".");
   });
 
   function confirmarFormulario($form, mensagem) {
@@ -926,7 +874,7 @@
     });
 
     if (!valido) {
-      toast("Preencha os campos assinalados.", "erro");
+      toast("Faltam dados obrigatórios. Reveja os campos assinalados.", "erro");
       return;
     }
 
@@ -1004,18 +952,15 @@
     window.location.hash = "#/reportar";
   });
 
-  $(document).on("click", "[data-terminar-sessao]", function () {
-    if (window.ZelaAPI && window.ZelaAPI.sessaoActiva()) {
-      window.ZelaAPI.logout();
-    } else {
-      limparSessao();
-    }
+  $(document).on("click", "[data-terminar-sessao]", function (evento) {
+    evento.preventDefault();
+    sairDaConta();
   });
 
   $(document).on("submit", "[data-form-recuperar]", function (evento) {
     evento.preventDefault();
     $(this).find("[data-recuperar-ok]").prop("hidden", false);
-    toast("Ligação de recuperação enviada. Verifique o email.");
+    toast("Enviámos as instruções de recuperação para o contacto indicado.");
   });
 
   /* Actualização de estado na entidade */
@@ -1104,7 +1049,7 @@
       $form.find("[name='nome-derivacao'], [name='codigo-derivacao'], [name='area-derivacao']").each(function () {
         $(this).closest(".campo").toggleClass("campo--erro", !$.trim($(this).val()));
       });
-      toast("Preencha os campos assinalados.", "erro");
+      toast("Faltam dados obrigatórios. Reveja os campos assinalados.", "erro");
       return;
     }
 
@@ -1128,7 +1073,7 @@
     var area = $.trim($form.find("[name='area-escopo']").val());
     if (!area) {
       $form.find("[name='area-escopo']").closest(".campo").addClass("campo--erro");
-      toast("Descreva a área de actuação antes de guardar.", "erro");
+      toast("Indique a área de actuação para guardar.", "erro");
       return;
     }
     if (area && nome) {
@@ -1165,7 +1110,7 @@
       navigator.clipboard.writeText(texto).then(function () {
         toast("Protocolo copiado.");
       }).catch(function () {
-        toast("Não foi possível copiar. Selecione o texto.", "erro");
+        toast("Não foi possível copiar. Seleccione o protocolo e copie-o manualmente.", "erro");
       });
       return;
     }
@@ -1176,7 +1121,7 @@
       document.execCommand("copy");
       toast("Protocolo copiado.");
     } catch (erro) {
-      toast("Não foi possível copiar. Selecione o texto.", "erro");
+      toast("Não foi possível copiar. Seleccione o protocolo e copie-o manualmente.", "erro");
     }
     $temporario.remove();
   });
@@ -1185,6 +1130,25 @@
      este ficheiro executa. Arrancar de imediato evita esperar por mapa.js,
      graficos.js e pelo evento DOMContentLoaded. */
   function arrancarAplicacao() {
+    if (paginaProtegida()) {
+      /* Voltar atrás depois de terminar sessão não pode mostrar o painel
+         guardado no histórico ou na cache do navegador. */
+      $(window).on("pageshow", function (evento) {
+        if (!sessaoActiva()) {
+          window.location.replace(base + "entrar.html");
+          return;
+        }
+        if (evento.originalEvent && evento.originalEvent.persisted) {
+          window.location.reload();
+        }
+      });
+      $(window).on("popstate", function () {
+        if (!sessaoActiva()) {
+          window.location.replace(base + "entrar.html");
+        }
+      });
+    }
+
     carregarSessaoDinamica();
     var alvo = parametros();
     var temRota = (window.location.hash || "").indexOf("#/") === 0;

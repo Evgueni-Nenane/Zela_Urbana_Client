@@ -16,50 +16,37 @@
 <body class="pagina-autenticacao">
   <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 
-  <main class="auth" id="conteudo">
-    <div class="container">
-      <div class="auth__grade">
-        <aside class="auth__lado">
-          <a class="marca" href="index.html">
-            <span class="marca__simbolo">
-              <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
-            </span>
-            <span class="marca__texto">
-              Zela Urbana
-              <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
-            </span>
-          </a>
-          <div>
-            <h1>Todas as suas ocorrências num só lugar.</h1>
-            <p class="margem-topo">Com conta, o histórico fica associado ao seu perfil e pode ser consultado em qualquer dispositivo.</p>
-          </div>
-          <p class="texto-fraco texto-pequeno">A conta reúne todas as ocorrências e o histórico num só lugar.</p>
-        </aside>
+  <main class="acesso" id="conteudo">
+    <div class="acesso__cartao acesso__cartao--largo">
+      <div class="acesso__topo">
+        <a class="acesso__marca marca" href="index.html">
+          <span class="marca__simbolo">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+          </span>
+          <span class="marca__texto">
+            Zela Urbana
+            <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
+          </span>
+        </a>
+        <a class="acesso__voltar" href="index.html">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
+          Voltar ao site
+        </a>
+      </div>
 
-        <form class="auth__formulario" data-form-criar novalidate>
-          <a class="auth__voltar" href="index.html">
-            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
-            Voltar ao site
-          </a>
+      <div class="acesso__corpo">
+        <p class="acesso__etiqueta">Nova conta</p>
+        <h1>Criar conta</h1>
+        <p class="acesso__intro">Guarde as suas ocorrências num só lugar e acompanhe cada estado até à resolução.</p>
 
-          <a class="marca auth__marca-movel" href="index.html">
-            <span class="marca__simbolo">
-              <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
-            </span>
-            <span class="marca__texto">Zela Urbana</span>
-          </a>
+        <div class="aviso aviso--ok" data-aviso-destino hidden>
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
+          <span>Crie conta para registar a ocorrência. No fim, volta ao formulário.</span>
+        </div>
 
-          <p class="rotulo">Nova conta</p>
-          <h2>Criar conta de cidadão</h2>
-          <p>Leva menos de um minuto. O email será usado para entrar na sua conta.</p>
+        <p class="auth__erro" data-auth-erro hidden></p>
 
-          <div class="aviso aviso--ok" data-aviso-destino hidden>
-            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
-            <span>Crie conta para registar a ocorrência. No fim, volta automaticamente ao formulário.</span>
-          </div>
-
-          <p class="auth__erro" data-auth-erro hidden></p>
-
+        <form class="formulario" data-form-criar novalidate>
           <div class="campo-duplo">
             <label class="campo">
               <span class="campo__rotulo">Nome</span>
@@ -108,7 +95,7 @@
             <span>Criar conta</span>
           </button>
 
-          <p class="texto-suave texto-pequeno">Já tem conta? <a href="entrar.html">Entrar</a></p>
+          <p class="acesso__nota">Já tem conta? <a href="entrar.html">Entrar</a></p>
         </form>
       </div>
     </div>

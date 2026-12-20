@@ -7,6 +7,7 @@
   <meta name="description" content="Administração do Zela Urbana: entidades, derivações, permissões e auditoria.">
   <meta name="theme-color" content="#f4f0e8">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{if(!sessionStorage.getItem("zela-token"))location.replace("../entrar.html");}catch(e){}</script>
   <link rel="preload" href="../assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
@@ -43,7 +44,7 @@
       <a href="#/auditoria" data-nav="auditoria" data-fechar-gaveta>Auditoria</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
-    <p class="gaveta__nota margem-topo">Sessão de administração · <span data-admin-nome>Administrador</span></p>
+    <p class="gaveta__nota margem-topo"><span data-admin-nome>Administrador</span> · <span data-admin-perfil>Administrador global</span></p>
   </div>
 
   <div class="app-shell">
@@ -107,7 +108,7 @@
           <span class="avatar" aria-hidden="true" data-admin-iniciais>AD</span>
           <span>
             <strong data-admin-nome>Administrador</strong>
-            <span data-admin-email>—</span>
+            <span data-admin-perfil>Administrador global</span>
           </span>
         </div>
         <a class="btn btn--pequeno btn--secundario" href="../index.html#/inicio" data-terminar-sessao>
@@ -136,15 +137,12 @@
             <strong data-titulo-pagina>Painel do administrador</strong>
           </div>
         </div>
-        <div class="app-barra__acoes">
-          <span class="app-barra__data">Referência · 09/12/2026</span>
-        </div>
       </header>
 
       <main id="app" class="app-conteudo"></main>
 
       <footer class="app-rodape">
-        Zela Urbana · administração · dados obtidos da API
+        Zela Urbana · administração
       </footer>
     </div>
   </div>
@@ -162,7 +160,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-bars"></use></svg>
       <span>Módulos</span>
     </button>
-    <a href="../index.html#/inicio">
+    <a href="../index.html#/inicio" data-terminar-sessao>
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-right-to-bracket"></use></svg>
       <span>Sair</span>
     </a>

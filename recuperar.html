@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recuperar acesso · Zela Urbana</title>
+  <meta name="description" content="Recuperar o acesso à conta do Zela Urbana.">
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/componentes.css">
+  <link rel="stylesheet" href="assets/css/publico.css">
+</head>
+<body class="pagina-autenticacao">
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+
+  <main class="acesso" id="conteudo">
+    <div class="acesso__cartao">
+      <div class="acesso__topo">
+        <a class="acesso__marca marca" href="index.html">
+          <span class="marca__simbolo">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-map-location-dot"></use></svg>
+          </span>
+          <span class="marca__texto">
+            Zela Urbana
+            <span class="marca__descritor">Ocorrências urbanas · Maputo</span>
+          </span>
+        </a>
+        <a class="acesso__voltar" href="index.html">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
+          Voltar ao site
+        </a>
+      </div>
+
+      <div class="acesso__corpo">
+        <p class="acesso__etiqueta">Recuperar acesso</p>
+        <h1>Esqueceu a palavra-passe?</h1>
+        <p class="acesso__intro">Indique o email ou o telefone associado à conta. Enviamos as instruções para definir uma nova palavra-passe.</p>
+
+        <p class="auth__erro" data-auth-erro hidden></p>
+
+        <form class="formulario" data-form-recuperar novalidate>
+          <label class="campo">
+            <span class="campo__rotulo">Email ou telefone</span>
+            <input class="input" name="contacto" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
+            <span class="campo__erro">Indique o contacto associado à conta.</span>
+          </label>
+
+          <div class="aviso aviso--ok" data-recuperar-ok hidden>
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg>
+            <span>Se este contacto estiver associado a uma conta, enviámos as instruções de recuperação. Verifique a caixa de entrada e as mensagens.</span>
+          </div>
+
+          <button class="btn btn--bloco" type="submit">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-envelope"></use></svg>
+            <span>Enviar instruções</span>
+          </button>
+
+          <p class="acesso__nota"><a href="entrar.html">Voltar ao início de sessão</a></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+</body>
+</html>

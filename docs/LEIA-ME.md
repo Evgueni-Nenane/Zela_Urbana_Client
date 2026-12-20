@@ -4,6 +4,8 @@ Material de apoio ao projecto. **Nada nesta pasta é carregado pelo site.**
 
 ## Documentação técnica
 
+- `frontend-js-jquery.pdf` — organização do frontend e forma como o JavaScript
+  e o jQuery manipulam o DOM, os dados, a navegação, a sessão e os mapas.
 - `backend-e-integracao-frontend.pdf` — documento técnico do backend, modelo
   de dados, API, integração do frontend, dados semeados e passos subsequentes.
 

@@ -87,18 +87,21 @@
       return xhr.responseJSON.msg;
     }
     if (xhr && xhr.status === 401) {
-      return "Sessão inválida ou expirada.";
+      return "A sessão terminou. Entre novamente na sua conta.";
     }
     if (xhr && xhr.status === 403) {
-      return "Sem permissão para esta operação.";
+      return "Não tem acesso a esta operação.";
     }
     if (xhr && xhr.status === 0) {
-      return "Não foi possível contactar a API. Confirme que o backend está em execução.";
+      return "Não foi possível ligar ao serviço. Verifique a ligação e tente novamente.";
+    }
+    if (xhr && xhr.status >= 500) {
+      return "O serviço não respondeu. Tente novamente dentro de momentos.";
     }
     if (xhr && xhr.status) {
-      return "Erro " + xhr.status + ".";
+      return "O pedido não foi aceite. Tente novamente.";
     }
-    return "Ocorreu um erro inesperado.";
+    return "Algo não correu como esperado. Tente novamente.";
   }
 
   function login(email, password) {
