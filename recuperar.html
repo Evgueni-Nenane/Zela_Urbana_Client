@@ -37,25 +37,25 @@
       <div class="acesso__corpo">
         <p class="acesso__etiqueta">Recuperar acesso</p>
         <h1>Esqueceu a palavra-passe?</h1>
-        <p class="acesso__intro">Indique o email ou o telefone associado à conta. Enviamos as instruções para definir uma nova palavra-passe.</p>
+        <p class="acesso__intro">Indique o email associado à conta. Enviamos o código de verificação para definir uma nova palavra-passe.</p>
 
         <p class="auth__erro" data-auth-erro hidden></p>
 
         <form class="formulario" data-form-recuperar novalidate>
           <label class="campo">
-            <span class="campo__rotulo">Email ou telefone</span>
-            <input class="input" name="contacto" type="text" autocomplete="username" placeholder="nome@exemplo.mz ou 84 000 0000" required>
-            <span class="campo__erro">Indique o contacto associado à conta.</span>
+            <span class="campo__rotulo">Email</span>
+            <input class="input" name="contacto" type="text" autocomplete="username" placeholder="nome@exemplo.mz" required>
+            <span class="campo__erro">Indique o email associado à conta.</span>
           </label>
 
           <div class="aviso aviso--ok" data-recuperar-ok hidden>
             <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg>
-            <span>Se este contacto estiver associado a uma conta, enviámos as instruções de recuperação. Verifique a caixa de entrada e as mensagens.</span>
+            <span>Se este email estiver associado a uma conta, enviámos um código para recuperação de conta.</span>
           </div>
 
           <button class="btn btn--bloco" type="submit">
             <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-envelope"></use></svg>
-            <span>Enviar instruções</span>
+            <span>Enviar código</span>
           </button>
 
           <p class="acesso__nota"><a href="entrar.html">Voltar ao início de sessão</a></p>

@@ -763,6 +763,63 @@ button.chip {
   font-size: 0.8125rem;
 }
 
+.campo__password {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.campo__password .input {
+  padding-right: 44px;
+}
+
+.campo__ver-password {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tinta-3);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.campo__ver-password:hover {
+  background: var(--superficie-2);
+  color: var(--verde);
+}
+
+.campo__ver-password:focus-visible {
+  outline: 0;
+  box-shadow: var(--anel);
+  color: var(--verde);
+}
+
+.campo__ver-password .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.campo__ver-password .icone--ocultar {
+  display: none;
+}
+
+.campo__ver-password[aria-pressed="true"] .icone--ver {
+  display: none;
+}
+
+.campo__ver-password[aria-pressed="true"] .icone--ocultar {
+  display: block;
+}
+
 .campo-duplo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

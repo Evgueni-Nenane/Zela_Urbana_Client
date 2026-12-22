@@ -130,6 +130,35 @@
     });
   }
 
+  function recuperacao_email(email) {
+    return $.ajax({
+      url: API_BASE + "/auth/recover",
+      method: "POST",
+      contentType: "application/json; charset=UTF-8",
+      data: JSON.stringify({email: email})
+    }).then(function (resposta) {
+      return resposta;
+    });
+  }
+
+  function verificar_codigo(email, codigo) {
+    return $.ajax({
+      url: API_BASE + "/auth/recover/verify",
+      method: "POST",
+      contentType: "application/json; charset=UTF-8",
+      data: JSON.stringify({ email: email, code: codigo })
+    });
+  }
+
+  function redefinir_palavra_passe(email, codigo, novaPassword) {
+    return $.ajax({
+      url: API_BASE + "/auth/recover/reset-password",
+      method: "POST",
+      contentType: "application/json; charset=UTF-8",
+      data: JSON.stringify({ email: email, code: codigo, newPassword: novaPassword })
+    });
+  }
+
   function logout() {
     if (!sessaoActiva()) {
       limparSessao();
@@ -171,6 +200,9 @@
     pedido: pedido,
     login: login,
     registar: registar,
+    recuperacao_email: recuperacao_email,
+    verificar_codigo: verificar_codigo,
+    redefinir_palavra_passe: redefinir_palavra_passe,
     logout: logout,
     utilizadorActual: utilizadorActual,
     categorias: categorias,

@@ -1411,11 +1411,25 @@
 }
 
 .acesso__linhas a,
-.acesso__nota a {
+.acesso__nota a,
+.acesso__nota button {
   color: var(--verde);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.acesso__nota button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.acesso__nota button[disabled] {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .acesso__nota {
@@ -1431,6 +1445,56 @@
 .acesso__corpo .btn--bloco {
   min-height: 42px;
   margin-top: 2px;
+}
+
+/* Código de recuperação: seis dígitos visíveis e enviados em conjunto. */
+.codigo__email,
+.acesso__email {
+  color: var(--tinta);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.codigo {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.acesso__corpo .codigo__digito {
+  height: 54px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  caret-color: var(--verde);
+}
+
+.codigo--erro .codigo__digito {
+  border-color: var(--vermelho);
+}
+
+.codigo__estado {
+  margin: -4px 0 0;
+  color: var(--verde);
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .codigo {
+    gap: 5px;
+  }
+
+  .acesso__corpo .codigo__digito {
+    height: 46px;
+    min-height: 46px;
+    font-size: 1.12rem;
+  }
 }
 
 /* Entidades: como integrar o circuito de resposta */
