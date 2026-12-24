@@ -9,8 +9,8 @@ estado, prazo e histórico.
 
 Esta entrega inclui o front-end completo e a integração das áreas funcionais
 com a API do Zela Urbana: autenticação, utilizadores e categorias. As
-restantes áreas continuam com dados de referência fechados a **09/12/2026**
-para demonstração visual.
+restantes áreas estão limpas de dados de demonstração e preparadas com
+estados vazios para receber os dados reais da API.
 
 > **Conta de administração de desenvolvimento**
 > `admin@zelaurbana.mz` · palavra-passe `Admin@2026!`
@@ -51,12 +51,12 @@ bloqueia pedidos AJAX locais e alguns recursos do mapa.
 Rotas principais:
 
 - Público: `#/inicio`, `#/mapa`, `#/transparencia`, `#/reportar`,
-  `#/confirmacao`, `#/ocorrencia?id=MPT-2026-000127`, `#/recuperar`.
+  `#/confirmacao`, `#/ocorrencia?id=...`, `#/recuperar`.
 - Entrada e conta: `entrar.html`, `criar-conta.html` e `recuperar.html`, sem
   cabeçalho nem rodapé do site. Os endereços antigos `#/entrar`,
   `#/criar-conta` e `#/recuperar` redireccionam para estas páginas, preservando
   `?destino=reportar`.
-- Cidadão: `#/inicio`, `#/mapa`, `#/acompanhar?id=MPT-2026-000127`.
+- Cidadão: `#/inicio`, `#/mapa`, `#/acompanhar?id=...`.
 - Entidade: `#/painel`, `#/painel-todas`, `#/mapa`, `#/fila`,
   `#/detalhe?id=...`, `#/triagem?id=...`.
 - Administração: `#/painel`, `#/entidades`, `#/derivacoes`,
@@ -100,14 +100,13 @@ assets/js/
   auth.js                  entrada real contra a API e redirección por perfil
   mapa.js                  ciclo de vida dos mapas Leaflet
   graficos.js              ciclo de vida dos gráficos Chart.js
-  dados.js                 ocorrências, categorias e estados de referência
+  dados.js                 ficheiro reservado, sem dados de demonstração
 
 assets/vendor/             jQuery, Leaflet, markercluster e Chart.js locais
 assets/fa/                 sprite local Font Awesome Free e licença
 assets/fonts/              Fraunces e Atkinson Hyperlegible locais
 assets/img/
   favicon.svg              ícone do site
-  ocorrencias/             ilustrações das ocorrências
 
 docs/                      material de referência (não carregado pelo site)
   frontend-js-jquery.pdf   organização do frontend e manipulação com JS/jQuery
@@ -137,29 +136,23 @@ Cada shell declara a rota inicial em `data-rota-inicial`. O router actualiza:
 - o protocolo da confirmação;
 - o evento `app:pagina`, que os mapas e gráficos escutam.
 
-### Dados de referência
+### Dados e estados vazios
 
-Data de referência: **09/12/2026**. Totais fechados:
+Os fragmentos não contêm ocorrências, contagens, datas, protocolos ou
+utilizadores de demonstração. Os ecrãs mostram estados vazios e valores
+provisórios (`—` ou `Por atribuir`) até os dados reais chegarem da API.
 
-- 1 284 ocorrências em 2026; 812 resolvidas; 436 em aberto.
-- Estados: 126 reportadas, 150 em análise, 160 em resolução, 812 resolvidas,
-  36 canceladas.
-- Entidades: EDM 412, FIPAG 450, Conselho Municipal 422.
-- Categorias: Iluminação 412, Água 450, Drenagem 160, Vias 138, Resíduos 124.
-- Utilizadores: EDM 15, FIPAG 17, Conselho 15 (47 no total).
-- Cidadãos: 842 contas; 731 activas, 96 inactivas, 15 suspensas.
-- Bairros: 11, com Polana Cimento, Chamanculo e Malhangalene na frente.
-
-Os números repetem-se nos fragmentos HTML para leitura directa e nos dados de
-`dados.js` para os mapas, detalhes e gráficos. Ao alterar um valor, actualize
-os dois lados.
+Os estados e as categorias base continuam definidos em `app.js`. Os
+gráficos, mapas e listas são preenchidos a partir dos atributos `data-*` e
+das respostas da API; sem dados, permanecem vazios. `dados.js` está
+reservado e não deve voltar a receber dados fictícios.
 
 ### Registo e sessão
 
 O reporte exige sessão. Qualquer chamada a “Reportar problema” sem sessão
 redirecciona para `entrar.html?destino=reportar`; depois de entrar ou criar
-conta, o utilizador volta ao formulário. A sessão de demonstração fica em
-`zela-sessao` no `sessionStorage`. `entrar.html`, `criar-conta.html` e
+conta, o utilizador volta ao formulário. A sessão real usa a API e o token
+fica em `sessionStorage`. `entrar.html`, `criar-conta.html` e
 `recuperar.html` são páginas autónomas: não carregam o cabeçalho, o rodapé nem
 o router do site.
 
@@ -167,14 +160,14 @@ Dentro da área do cidadão, “Reportar problema” abre o modal `#dialogo-repo
 sem sair da shell. O formulário público continua disponível em `#/reportar`
 para quem já tem sessão.
 
-O formulário não tem servidor por trás: ao submeter, guarda os campos
-preenchidos em `sessionStorage` (`zela-ocorrencia-nova`) e emite o protocolo
-`MPT-2026-000128`. A confirmação e a página de acompanhamento lêem esse
-registo, incluindo categoria, local, descrição e estado inicial. O protocolo
-`MPT-2026-000127` continua a ser o exemplo público de referência.
+O formulário ainda não tem um endpoint de ocorrências por trás. Ao submeter,
+valida os campos e apresenta um estado pendente: o protocolo aparece como
+`Por atribuir`, sem inventar um identificador, entidade ou histórico. A
+confirmação e o acompanhamento usam valores provisórios até a API devolver o
+registo real.
 
-Este comportamento dura o separador actual. Numa integração real, o servidor
-devolve o protocolo e o registo passa a vir da API, não do `sessionStorage`.
+Quando o servidor de ocorrências existir, deve devolver o protocolo e o
+registo completo para preencher a confirmação, o detalhe e o acompanhamento.
 
 ## Mapas
 
@@ -206,9 +199,11 @@ atribuição visível. A detecção está em `cartoDisponivel()`.
 
 ### Mapa pessoal do cidadão
 
-`paginas/cidadao/minhas.html` coloca os dados de cada ocorrência em
-`data-*` no cartão. `iniciarCidadao()` lê esses dados, cria os marcadores e
-preenche o painel lateral quando um marcador ou cartão é seleccionado.
+`paginas/cidadao/minhas.html` começa vazio: o painel de conteúdo está oculto
+e o estado vazio está visível. Quando existirem dados, cada ocorrência usa
+atributos `data-*` no cartão e `iniciarCidadao()` lê esses dados, cria os
+marcadores e preenche o painel lateral à medida que um marcador ou cartão é
+seleccionado.
 
 Acções disponíveis:
 
@@ -228,9 +223,11 @@ resume a leitura do mapa e a distribuição por entidade.
 
 ## Gráficos
 
-`graficos.js` usa Chart.js local. Cada canvas tem `data-grafico` e, quando
-necessário, `data-valores`, `data-recebidas`, `data-encerradas` ou `data-meta`.
-Ao mudar de página, os gráficos antigos são destruídos e os novos são criados.
+`graficos.js` usa Chart.js local. Cada canvas tem `data-grafico` e recebe os
+dados por `data-labels`, `data-valores`, `data-recebidas`, `data-encerradas`
+ou `data-meta`, conforme o gráfico. Sem séries válidas, o gráfico não é
+desenhado. Ao mudar de página, os gráficos antigos são destruídos e os novos
+são criados.
 
 Gráficos disponíveis: mensal, bairros, estados da entidade, semana da entidade,
 tempo por bairro, entidades/estados da administração e sparklines dos KPI.
@@ -292,10 +289,10 @@ Os fragmentos guardam dados em `data-*`:
 
 ```html
 <article data-cidadao-item
-         data-protocolo="MPT-2026-000127"
+         data-protocolo="..."
          data-estado="reportada"
-         data-lat="-25.9662"
-         data-lng="32.5981">
+         data-lat="..."
+         data-lng="...">
 ```
 
 Leitura com jQuery:
@@ -379,8 +376,8 @@ Ao adicionar um mapa novo:
 2. Registe a rota em `ROTAS[área]` e o destaque em `NAV[área]` (`app.js`).
 3. Se a página tiver mapa, gráfico ou interacção nova, dispare `app:pagina` e
    adicione o inicializador respectivo.
-4. Se precisar de números, confirme a consistência com `dados.js` e com os
-   fragmentos existentes.
+4. Se precisar de números, use dados reais da API; não introduza totais ou
+   ocorrências de demonstração nos fragmentos.
 
 ### 9. Depuração
 

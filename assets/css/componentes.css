@@ -1516,6 +1516,10 @@ button.chip {
   min-height: 240px;
 }
 
+.botao-localizacao {
+  justify-self: start;
+}
+
 .mapa--detalhe {
   height: 300px;
   min-height: 240px;

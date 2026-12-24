@@ -32,24 +32,9 @@
     fora: "triangle-exclamation"
   };
 
-  var FOTO_CATEGORIA = {
-    iluminacao: "ocorrencia-poste-1.svg",
-    agua: "ocorrencia-agua-1.svg",
-    drenagem: "ocorrencia-drenagem-1.svg",
-    vias: "ocorrencia-via-1.svg",
-    residuos: "ocorrencia-residuos-1.svg"
-  };
-
   function sprites() {
     var base = $("body").data("base") || "./";
     return base + "assets/fa/icones.svg#";
-  }
-
-  function fotoCategoria(categoria) {
-    var ficheiro = FOTO_CATEGORIA[categoria];
-    if (!ficheiro) return "";
-    var base = $("body").data("base") || "./";
-    return base + "assets/img/ocorrencias/" + ficheiro;
   }
 
   function escapar(texto) {
@@ -173,14 +158,6 @@
       entidade = "<p><strong>" + escapar(item.entidade) +
         (item.derivacao ? " · " + escapar(item.derivacao) : "") + "</strong></p>";
     }
-    var foto = "";
-    if (!opcoes.semFoto && item.categoria) {
-      var caminhoFoto = fotoCategoria(item.categoria);
-      if (caminhoFoto) {
-        foto = '<img class="mapa-popup__foto" src="' + caminhoFoto +
-          '" alt="Fotografia da ocorrência" loading="lazy">';
-      }
-    }
     var descricao = "";
     if (!opcoes.semDescricao && item.descricao) {
       descricao = '<p class="mapa-popup__descricao">' + escapar(item.descricao) + "</p>";
@@ -194,7 +171,6 @@
         : "<p>" + ligacaoMapa() + "</p>";
     }
     return '<div class="mapa-popup">' +
-      foto +
       "<h3>" + escapar(item.titulo) + "</h3>" +
       '<p class="mapa-popup__meta">' + escapar(item.categoriaNome || "") + " · " + escapar(item.rua || "") + " · " + escapar(item.bairro || "") + "</p>" +
       descricao +
@@ -210,7 +186,7 @@
     return {
       id: $item.data("protocolo") || $item.data("id") || "",
       titulo: $item.data("titulo") || $.trim($item.find("[data-ocorrencia]").first().text()),
-      categoria: $item.data("categoria") || "iluminacao",
+      categoria: $item.data("categoria") || "",
       categoriaNome: $item.data("categoriaNome") || "",
       estado: $item.data("estado") || "reportada",
       estadoNome: $item.data("estadoNome") || "",
@@ -246,7 +222,7 @@
     return {
       id: $item.data("protocolo") || "",
       titulo: $item.data("titulo") || "",
-      categoria: $item.data("categoria") || "iluminacao",
+      categoria: $item.data("categoria") || "",
       categoriaNome: $item.data("categoriaNome") || "",
       estado: $item.data("estado") || "reportada",
       estadoNome: $item.data("estadoNome") || "",
@@ -579,30 +555,30 @@
   function iniciarDetalhe($elemento) {
     var lat = Number($elemento.data("lat"));
     var lng = Number($elemento.data("lng"));
-    var titulo = $elemento.data("titulo") || "Ocorrência";
-    if (!isFinite(lat) || !isFinite(lng)) {
-      lat = -25.9692;
-      lng = 32.5732;
-    }
-
-    var mapa = criarMapa($elemento[0], { center: [lat, lng], zoom: 16, scrollWheelZoom: false });
+    var temCoordenadas = isFinite(lat) && isFinite(lng);
+    var mapa = criarMapa($elemento[0], temCoordenadas ?
+      { center: [lat, lng], zoom: 16, scrollWheelZoom: false } :
+      { zoom: 12, scrollWheelZoom: false });
     mosaicos(mapa);
     mapa.zoomControl.remove();
-    var item = {
-      titulo: titulo,
-      categoria: $elemento.data("categoria") || "iluminacao",
-      categoriaNome: $elemento.data("categoria-nome") || "",
-      estado: $elemento.data("estado") || "reportada",
-      estadoNome: $elemento.data("estado-nome") || "",
-      rua: $elemento.data("rua") || "",
-      bairro: $elemento.data("bairro") || ""
-    };
-    var marcador = L.marker([lat, lng], { icon: iconeMarcador(item.categoria, item.estado) })
-      .addTo(mapa)
-      .bindPopup(popup(item, { semLink: true, semFoto: true, semDescricao: true }));
 
-    if (window.matchMedia("(min-width: 768px)").matches) {
-      marcador.openPopup();
+    if (temCoordenadas) {
+      var item = {
+        titulo: $elemento.data("titulo") || "",
+        categoria: $elemento.data("categoria") || "",
+        categoriaNome: $elemento.data("categoria-nome") || "",
+        estado: $elemento.data("estado") || "reportada",
+        estadoNome: $elemento.data("estado-nome") || "",
+        rua: $elemento.data("rua") || "",
+        bairro: $elemento.data("bairro") || ""
+      };
+      var marcador = L.marker([lat, lng], { icon: iconeMarcador(item.categoria, item.estado) })
+        .addTo(mapa)
+        .bindPopup(popup(item, { semLink: true, semFoto: true, semDescricao: true }));
+
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        marcador.openPopup();
+      }
     }
 
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
@@ -612,10 +588,14 @@
     var mapa = criarMapa($elemento[0], { zoom: 14, scrollWheelZoom: false });
     mosaicos(mapa);
     var marcador = null;
-    var $form = $("[data-form-reportar]").first();
+    var $form = $elemento.closest("[data-form-reportar]");
+    if (!$form.length) $form = $("[data-form-reportar]").first();
+    var $ambito = $elemento.closest(".reportar-mapa, .campo");
+    if (!$ambito.length) $ambito = $form.length ? $form : $elemento.parent();
     var $lat = $form.find("[name='lat']");
     var $lng = $form.find("[name='lng']");
-    var $nota = $("[data-form-coordenadas]");
+    var $nota = $ambito.find("[data-form-coordenadas]").first();
+    var $botaoLocalizacao = $ambito.find("[data-usar-localizacao]").first();
 
     function colocar(latlng) {
       if (marcador) {
@@ -630,8 +610,50 @@
       $nota.addClass("texto-suave");
     }
 
+    function avisar(mensagem, tipo) {
+      $(document).trigger("zela:aviso", [mensagem, tipo]);
+    }
+
+    function usarLocalizacao() {
+      if (!navigator.geolocation) {
+        avisar("Este dispositivo não permite obter a localização actual. Marque o ponto no mapa.", "erro");
+        return;
+      }
+
+      var textoAnterior = $nota.text();
+      $botaoLocalizacao.prop("disabled", true).attr("aria-busy", "true");
+      $nota.text("A obter a sua localização…");
+
+      navigator.geolocation.getCurrentPosition(
+        function (posicao) {
+          var latlng = L.latLng(posicao.coords.latitude, posicao.coords.longitude);
+          mapa.invalidateSize();
+          mapa.setView(latlng, 16);
+          colocar(latlng);
+          $botaoLocalizacao.prop("disabled", false).removeAttr("aria-busy");
+          avisar("Localização selecionada no mapa.");
+        },
+        function (erro) {
+          $nota.text(textoAnterior);
+          $botaoLocalizacao.prop("disabled", false).removeAttr("aria-busy");
+          if (erro && erro.code === 1) {
+            avisar("Não foi possível aceder à localização. Permita o acesso no navegador ou marque o ponto no mapa.", "erro");
+          } else {
+            avisar("Não foi possível obter a sua localização. Marque o ponto no mapa.", "erro");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    $botaoLocalizacao
+      .off("click.localizacao")
+      .on("click.localizacao", function (evento) {
+        evento.preventDefault();
+        usarLocalizacao();
+      });
+
     mapa.on("click", function (evento) { colocar(evento.latlng); });
-    colocar(L.latLng(-25.9662, 32.5981));
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
   }
 
@@ -651,8 +673,8 @@
       var $ponto = $(this);
       var item = {
         id: $ponto.data("id") || "",
-        titulo: $ponto.data("titulo") || "Ocorrência em atraso",
-        categoria: $ponto.data("categoria") || "iluminacao",
+        titulo: $ponto.data("titulo") || "",
+        categoria: $ponto.data("categoria") || "",
         categoriaNome: $ponto.data("categoriaNome") || "",
         estado: $ponto.data("estado") || "reportada",
         estadoNome: $ponto.data("estadoNome") || "",
@@ -680,7 +702,7 @@
 
   function iniciarEntidade($elemento) {
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
-    var entidade = ($elemento.data("entidade") || "edm").toString().toLowerCase();
+    var entidade = ($elemento.data("entidade") || "").toString().toLowerCase();
     var derivacao = ($elemento.data("derivacao") || "").toString();
     var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
     mosaicos(mapa);

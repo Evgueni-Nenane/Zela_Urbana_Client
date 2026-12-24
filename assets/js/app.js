@@ -4,7 +4,30 @@
 (function ($) {
   "use strict";
 
-  var ZELA = window.ZELA || { ocorrencias: {}, estados: {}, categorias: {} };
+  if (!window.ZELA) window.ZELA = {};
+  var ZELA = window.ZELA;
+  if (!ZELA.ocorrencias) ZELA.ocorrencias = {};
+  if (!ZELA.estados) ZELA.estados = {};
+  if (!ZELA.categorias) ZELA.categorias = {};
+  $.each({
+    reportada: { nome: "Reportada", classe: "reportada", icone: "flag" },
+    analise: { nome: "Em análise", classe: "analise", icone: "magnifying-glass" },
+    resolucao: { nome: "Em resolução", classe: "resolucao", icone: "wrench" },
+    resolvida: { nome: "Resolvida", classe: "resolvida", icone: "circle-check" },
+    cancelada: { nome: "Cancelada", classe: "cancelada", icone: "ban" },
+    fora: { nome: "Fora do prazo", classe: "fora", icone: "triangle-exclamation" }
+  }, function (chave, estado) {
+    if (!ZELA.estados[chave]) ZELA.estados[chave] = estado;
+  });
+  $.each({
+    iluminacao: { nome: "Iluminação", icone: "lightbulb" },
+    agua: { nome: "Água", icone: "droplet" },
+    drenagem: { nome: "Drenagem", icone: "water" },
+    vias: { nome: "Vias", icone: "road" },
+    residuos: { nome: "Resíduos", icone: "trash" }
+  }, function (chave, categoria) {
+    if (!ZELA.categorias[chave]) ZELA.categorias[chave] = categoria;
+  });
   var $corpo = $("body");
   var app = $corpo.data("app") || "publico";
   var base = $corpo.data("base") || "./";
@@ -79,14 +102,6 @@
       perfis: "permissoes",
       auditoria: "auditoria"
     }
-  };
-
-  var GALERIAS = {
-    iluminacao: ["ocorrencia-poste-1.svg", "ocorrencia-poste-2.svg"],
-    agua: ["ocorrencia-agua-1.svg", "ocorrencia-local-1.svg"],
-    drenagem: ["ocorrencia-drenagem-1.svg", "ocorrencia-local-1.svg"],
-    vias: ["ocorrencia-via-1.svg", "ocorrencia-local-1.svg"],
-    residuos: ["ocorrencia-residuos-1.svg", "ocorrencia-local-1.svg"]
   };
 
   /* Entrada e criação de conta são páginas autónomas, sem cabeçalho nem
@@ -323,52 +338,14 @@
     }, 3600);
   }
 
-  function ocorrenciaNova() {
-    var guardada = "";
-    try {
-      guardada = window.sessionStorage.getItem("zela-ocorrencia-nova") || "";
-    } catch (erro) {
-      guardada = "";
-    }
-    var dados = {};
-    try {
-      dados = guardada ? JSON.parse(guardada) : {};
-    } catch (erro) {
-      dados = {};
-    }
-    return $.extend({
-      id: "MPT-2026-000128",
-      titulo: "Ocorrência registada",
-      categoria: "vias",
-      rua: "Maputo",
-      bairro: "Polana Cimento",
-      estado: "reportada",
-      data: "09/12/2026",
-      actualizacao: "09/12/2026",
-      descricao: "Ocorrência recebida pelo Zela Urbana e a aguardar encaminhamento para a entidade responsável.",
-      lat: -25.9662,
-      lng: 32.5981,
-      entidade: "A atribuir",
-      derivacao: "—",
-      prazo: "14/12/2026",
-      diasAberto: 0,
-      publico: true,
-      historico: [
-        { estado: "reportada", data: "09/12/2026 09:00", nota: "Ocorrência registada pelo cidadão." }
-      ]
-    }, dados);
-  }
-
   function preencherDetalhe(rota, params) {
     var $detalhe = $("#app [data-detalhe]");
     if (!$detalhe.length) return;
 
-    var id = (params && params.id) || $detalhe.data("detalhe-id") || "MPT-2026-000127";
-    var o = (ZELA.ocorrencias || {})[id];
-    if (!o && id === "MPT-2026-000128") o = ocorrenciaNova();
-    if (!o) o = (ZELA.ocorrencias || {})["MPT-2026-000127"];
+    var id = (params && params.id) || $detalhe.data("detalhe-id") || "";
+    var o = id ? (ZELA.ocorrencias || {})[id] : null;
     if (!o) return;
-    $detalhe.attr("data-detalhe-id", o.id);
+    $detalhe.attr("data-detalhe-id", o.id || id);
 
     $detalhe.find("[data-campo]").each(function () {
       var $campo = $(this);
@@ -390,7 +367,10 @@
         return;
       }
       if (chave === "coordenadas") {
-        $campo.text(Number(o.lat).toFixed(4) + ", " + Number(o.lng).toFixed(4));
+        var latCampo = Number(o.lat);
+        var lngCampo = Number(o.lng);
+        $campo.text(isFinite(latCampo) && isFinite(lngCampo) ?
+          latCampo.toFixed(4) + ", " + lngCampo.toFixed(4) : "—");
         return;
       }
       if (chave === "link-acompanhar") {
@@ -403,7 +383,7 @@
     });
 
     var $historico = $detalhe.find("[data-historico]");
-    if ($historico.length && o.historico) {
+    if ($historico.length && o.historico && o.historico.length) {
       var notasPublicas = {
         reportada: "Ocorrência registada.",
         analise: "Ocorrência em análise pela equipa responsável.",
@@ -427,8 +407,9 @@
     if ($foraPrazo.length) {
       var partesPrazo = String(o.prazo || "").split("/");
       var limite = new Date(partesPrazo[2], Number(partesPrazo[1]) - 1, partesPrazo[0]);
-      var referencia = new Date(2026, 11, 9);
-      var atrasada = o.estado !== "resolvida" && o.estado !== "cancelada" && limite < referencia;
+      var referencia = new Date();
+      var atrasada = isFinite(limite.getTime()) && o.estado !== "resolvida" &&
+        o.estado !== "cancelada" && limite < referencia;
       $foraPrazo.prop("hidden", !atrasada);
     }
 
@@ -449,7 +430,13 @@
 
     var $mapa = $detalhe.find("[data-mapa-detalhe]");
     if ($mapa.length) {
-      $mapa.attr("data-lat", o.lat).attr("data-lng", o.lng).attr("data-titulo", o.titulo);
+      var latMapa = Number(o.lat);
+      var lngMapa = Number(o.lng);
+      $mapa.removeAttr("data-lat").removeAttr("data-lng");
+      if (isFinite(latMapa) && isFinite(lngMapa)) {
+        $mapa.attr("data-lat", latMapa).attr("data-lng", lngMapa);
+      }
+      if (o.titulo) $mapa.attr("data-titulo", o.titulo);
     }
 
     var $protocolo = $("#app [data-protocolo-detalhe]");
@@ -459,14 +446,9 @@
 
     var $galeria = $detalhe.find("[data-galeria-detalhe]");
     if ($galeria.length) {
-      var fotos = GALERIAS[o.categoria] || GALERIAS.iluminacao;
-      $galeria.find("[data-galeria-img]").each(function (indice) {
-        var ficheiro = fotos[indice] || fotos[0];
-        $(this)
-          .attr("src", base + "assets/img/ocorrencias/" + ficheiro)
-          .attr("alt", "Fotografia da ocorrência " + o.id);
-      });
-      $detalhe.find("[data-galeria-contagem]").text(fotos.length + " fotografias");
+      var fotos = $.isArray(o.fotografias) ? o.fotografias : [];
+      var contagem = fotos.length === 1 ? "1 fotografia" : fotos.length + " fotografias";
+      $detalhe.find("[data-galeria-contagem]").text(fotos.length ? contagem : "Sem fotografias");
     }
   }
 
@@ -479,7 +461,7 @@
     } catch (erro) {
       guardado = "";
     }
-    $alvo.text(guardado || "MPT-2026-000128");
+    $alvo.text(guardado || "Por atribuir");
     $("#app [data-protocolo-copia]").attr("data-copiar", "#app [data-protocolo-novo]");
   }
 
@@ -495,7 +477,7 @@
         .attr("href", "#/" + rota + "?id=" + encodeURIComponent(id))
         .attr("data-detalhe-publico", id)
         .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg>')
-        .append("<span>Ver detalhes e fotografias</span>")
+        .append("<span>Ver detalhes</span>")
         .appendTo($item);
     });
   }
@@ -620,7 +602,10 @@
     $dialogo.find("[name='nome-derivacao']").val(nome);
     $dialogo.find("[name='codigo-derivacao']").val($gatilho.data("derivacao-codigo") || "");
     $dialogo.find("[name='area-derivacao']").val($gatilho.data("derivacao-area") || "");
-    $dialogo.find("[name='entidade-derivacao']").val($gatilho.data("derivacao-entidade") || "edm");
+    $dialogo.find("[name='entidade-derivacao']").val(
+      $gatilho.data("derivacao-entidade") ||
+      $dialogo.find("[name='entidade-derivacao'] option").first().val() || ""
+    );
     $dialogo.find("[name='bairros']").prop("checked", false);
     $dialogo.find("[name='activa-derivacao']").prop("checked", true);
     $dialogo.find(".campo").removeClass("campo--erro");
@@ -771,7 +756,7 @@
   /* Pesquisa de cidadãos */
   $(document).on("input", "[data-pesquisa-cidadaos]", function () {
     var termo = $.trim($(this).val()).toLowerCase();
-    var total = $(this).data("total") || 842;
+    var total = Number($(this).data("total")) || 0;
     var visiveis = 0;
     $("[data-cidadao]").each(function () {
       var $linha = $(this);
@@ -878,49 +863,15 @@
       return;
     }
 
-    var valores = {};
-    $form.serializeArray().forEach(function (campo) {
-      valores[campo.name] = campo.value;
-    });
-
-    var nova = {
-      id: "MPT-2026-000128",
-      titulo: valores.titulo || "Ocorrência registada",
-      categoria: valores.categoria || "vias",
-      rua: valores.rua || "Maputo",
-      bairro: valores.bairro || "Polana Cimento",
-      descricao: valores.descricao || "Ocorrência recebida pelo Zela Urbana.",
-      lat: Number(valores.lat) || -25.9662,
-      lng: Number(valores.lng) || 32.5981,
-      estado: "reportada",
-      data: "09/12/2026",
-      actualizacao: "09/12/2026",
-      entidade: "A atribuir",
-      derivacao: "—",
-      prazo: "14/12/2026",
-      diasAberto: 0,
-      publico: true,
-      historico: [
-        { estado: "reportada", data: "09/12/2026 09:00", nota: "Ocorrência registada pelo cidadão." }
-      ]
-    };
-
-    try {
-      window.sessionStorage.setItem("zela-protocolo", "MPT-2026-000128");
-      window.sessionStorage.setItem("zela-ocorrencia-nova", JSON.stringify(nova));
-    } catch (erro) {
-      /* sem sessionStorage, a confirmação mostra o protocolo por omissão */
-    }
-
     var $botao = $form.find('button[type="submit"]');
     var $dialogoReportar = $form.closest("#dialogo-reportar");
 
     if ($dialogoReportar.length) {
       $form.prop("hidden", true);
       var $sucesso = $dialogoReportar.find("[data-reportar-sucesso]");
-      $sucesso.find("[data-reportar-protocolo]").text(nova.id);
+      $sucesso.find("[data-reportar-protocolo]").text("Por atribuir");
       $sucesso.prop("hidden", false);
-      toast("Ocorrência registada com o protocolo " + nova.id + ".");
+      toast("Ocorrência recebida. O protocolo será atribuído após confirmação.");
       return;
     }
 
@@ -1043,7 +994,8 @@
       nome: $.trim($form.find("[name='nome-derivacao']").val()),
       codigo: $.trim($form.find("[name='codigo-derivacao']").val()),
       area: $.trim($form.find("[name='area-derivacao']").val()),
-      entidade: $form.find("[name='entidade-derivacao']").val() || "edm"
+      entidade: $form.find("[name='entidade-derivacao']").val() ||
+        $form.find("[name='entidade-derivacao'] option").first().val() || ""
     };
     if (!dados.nome || !dados.codigo || !dados.area) {
       $form.find("[name='nome-derivacao'], [name='codigo-derivacao'], [name='area-derivacao']").each(function () {
@@ -1104,7 +1056,7 @@
     var seletor = $(this).data("copiar");
     var texto = seletor ? $(seletor).text() : "";
     texto = $.trim(texto);
-    if (!texto) return;
+    if (!texto || texto === "Por atribuir") return;
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(texto).then(function () {

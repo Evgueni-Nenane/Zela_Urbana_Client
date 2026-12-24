@@ -15,57 +15,48 @@
   <div class="triagem-ficha">
     <div class="cartao">
       <div class="triagem-ficha__topo">
-        <span class="selo selo--reportada"><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-flag"></use></svg>Reportada</span>
-        <span class="mono">MPT-2026-000127</span>
+        <span class="selo selo--neutro">—</span>
+        <span class="mono">—</span>
       </div>
-      <h2 class="margem-topo">Poste apagado há três noites</h2>
+      <h2 class="margem-topo">Ocorrência em triagem</h2>
       <div class="detalhe-meta margem-topo">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>Iluminação</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg>Av. Eduardo Mondlane</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>Polana Cimento</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>09/12/2026</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>—</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg>—</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>—</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>—</span>
       </div>
-      <p class="detalhe-descricao margem-topo">O poste em frente ao número 318 está apagado desde a noite de domingo. A rua fica sem iluminação num troço de cerca de 80 metros.</p>
+      <p class="detalhe-descricao margem-topo">Seleccione uma ocorrência para consultar os detalhes.</p>
 
       <section class="margem-topo" aria-labelledby="fotos-triagem">
         <div class="cartao__topo">
           <div>
             <h2 class="cartao__titulo" id="fotos-triagem">Fotografias do cidadão</h2>
-            <p class="cartao__nota" data-galeria-contagem>2 fotografias</p>
+            <p class="cartao__nota" data-galeria-contagem>Sem fotografias</p>
           </div>
         </div>
-        <div class="galeria" data-galeria-detalhe>
-          <figure class="galeria__item">
-            <img data-galeria-img src="../assets/img/ocorrencias/ocorrencia-poste-1.svg" alt="Fotografia da ocorrência" loading="lazy">
-            <figcaption>Vista geral do local · 09/12/2026</figcaption>
-          </figure>
-          <figure class="galeria__item">
-            <img data-galeria-img src="../assets/img/ocorrencias/ocorrencia-poste-2.svg" alt="Fotografia da ocorrência" loading="lazy">
-            <figcaption>Detalhe do poste apagado · 09/12/2026</figcaption>
-          </figure>
-        </div>
+        <div class="galeria" data-galeria-detalhe></div>
       </section>
     </div>
 
     <div class="triagem-sugestao">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span><strong>Sugestão do sistema:</strong> EDM · Infulene. A categoria e a localização correspondem à área de actuação desta derivação. Confirme antes de encaminhar.</span>
+      <span><strong>Sugestão do sistema:</strong> A entidade e a derivação sugeridas aparecerão aqui com base na categoria e na localização. Confirme antes de encaminhar.</span>
     </div>
 
     <div class="cartao">
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Localização</h2>
-          <p class="cartao__nota">Polana Cimento · Av. Eduardo Mondlane, junto ao nº 318.</p>
+          <p class="cartao__nota">Localização da ocorrência.</p>
         </div>
       </div>
-      <div class="mapa mapa--detalhe" data-mapa-detalhe data-lat="-25.9662" data-lng="32.5981" data-titulo="Poste apagado há três noites" role="application" aria-label="Mapa da ocorrência em triagem"></div>
+      <div class="mapa mapa--detalhe" data-mapa-detalhe role="application" aria-label="Mapa da ocorrência em triagem"></div>
     </div>
 
     <div class="fita">
-      <span><strong>Registada</strong> · 09/12/2026, 08:42</span>
-      <span><strong>Canal</strong> · Registo público</span>
-      <span><strong>Cidadão</strong> · Evgueni Nenane</span>
+      <span><strong>Registada</strong> · —</span>
+      <span><strong>Canal</strong> · —</span>
+      <span><strong>Cidadão</strong> · —</span>
     </div>
   </div>
 
@@ -97,19 +88,14 @@
     <label class="campo">
       <span class="campo__rotulo">Entidade responsável</span>
       <select class="select" required>
-        <option value="edm" selected>EDM · Electricidade de Moçambique</option>
-        <option value="fipag">FIPAG · Fundo de Investimento e Património do Abastecimento de Água</option>
-        <option value="conselho">Conselho Municipal de Maputo</option>
+        <option value="">Escolher entidade</option>
       </select>
     </label>
 
     <label class="campo">
       <span class="campo__rotulo">Derivação</span>
       <select class="select" required>
-        <option value="infulene" selected>Infulene</option>
-        <option value="kamavota">KaMavota</option>
-        <option value="kaguava">KaGuava</option>
-        <option value="baixa">Baixa</option>
+        <option value="">Escolher derivação</option>
       </select>
     </label>
 
@@ -118,7 +104,7 @@
         <span class="campo__rotulo">Prioridade</span>
         <select class="select">
           <option>Normal</option>
-          <option selected>Alta</option>
+          <option>Alta</option>
           <option>Urgente</option>
         </select>
       </label>
@@ -126,7 +112,7 @@
         <span class="campo__rotulo">Prazo</span>
         <select class="select">
           <option>3 dias úteis</option>
-          <option selected>5 dias úteis</option>
+          <option>5 dias úteis</option>
           <option>10 dias úteis</option>
         </select>
       </label>

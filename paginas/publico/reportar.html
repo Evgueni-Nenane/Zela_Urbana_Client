@@ -24,7 +24,7 @@
 
       <label class="campo">
         <span class="campo__rotulo">Título da ocorrência</span>
-        <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Poste apagado há três noites" required>
+        <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Resumo do problema" required>
         <span class="campo__ajuda">Um resumo curto e concreto. Máximo de 90 caracteres.</span>
         <span class="campo__erro">Indique um título.</span>
       </label>
@@ -43,40 +43,15 @@
           <span class="campo__erro">Escolha uma categoria.</span>
         </label>
         <label class="campo">
-          <span class="campo__rotulo">Bairro</span>
-          <select class="select" name="bairro" required>
-            <option value="">Escolher bairro</option>
-            <option>Polana Cimento</option>
-            <option>Chamanculo</option>
-            <option>Malhangalene</option>
-            <option>Mafalala</option>
-            <option>Alto-Maé</option>
-            <option>Maxaquene</option>
-            <option>Laulane</option>
-            <option>Baixa</option>
-            <option>Sommerschield</option>
-            <option>Costa do Sol</option>
-            <option>Zimpeto</option>
-          </select>
-          <span class="campo__erro">Escolha o bairro.</span>
+          <span class="campo__rotulo">Rua ou avenida</span>
+          <input class="input" name="rua" type="text" placeholder="Ex.: Rua ou avenida, junto ao número" required>
+          <span class="campo__erro">Indique a rua ou avenida.</span>
         </label>
       </div>
 
       <label class="campo">
-        <span class="campo__rotulo">Rua ou avenida</span>
-        <input class="input" name="rua" type="text" placeholder="Ex.: Av. Eduardo Mondlane, junto ao nº 318" required>
-        <span class="campo__erro">Indique a rua ou avenida.</span>
-      </label>
-
-      <label class="campo">
-        <span class="campo__rotulo">Ponto de referência <span class="texto-fraco">(opcional)</span></span>
-        <input class="input" name="referencia" type="text" placeholder="Ex.: em frente à farmácia, ao lado da paragem">
-      </label>
-
-      <label class="campo">
         <span class="campo__rotulo">Descrição</span>
-        <textarea class="textarea" name="descricao" rows="5" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
-        <span class="campo__ajuda">Inclua detalhes que ajudem a equipa a encontrar e compreender o problema.</span>
+        <textarea class="textarea" name="descricao" rows="4" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
         <span class="campo__erro">Descreva o problema.</span>
       </label>
 
@@ -88,6 +63,7 @@
           <span>JPG ou PNG, até 5 MB. Uma fotografia ajuda bastante.</span>
           <input class="input" name="foto" type="file" accept="image/png,image/jpeg">
         </label>
+        <div class="foto-preview" data-foto-preview hidden></div>
       </div>
 
       <label class="campo">
@@ -96,8 +72,8 @@
         <span class="campo__erro">É necessário confirmar antes de enviar.</span>
       </label>
 
-      <input type="hidden" name="lat" value="-25.966200">
-      <input type="hidden" name="lng" value="32.598100">
+      <input type="hidden" name="lat" value="">
+      <input type="hidden" name="lng" value="">
 
       <div class="aviso">
         <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
@@ -117,7 +93,11 @@
           <p>Clique no ponto exacto</p>
         </div>
         <div class="mapa mapa--form" data-mapa-form role="application" aria-label="Mapa para marcar a localização da ocorrência"></div>
-        <p class="texto-pequeno texto-fraco" data-form-coordenadas>Ponto marcado: -25.96620, 32.59810</p>
+        <button class="btn btn--secundario btn--pequeno botao-localizacao" type="button" data-usar-localizacao>
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-location-crosshairs"></use></svg>
+          Usar a minha localização
+        </button>
+        <p class="texto-pequeno texto-fraco" data-form-coordenadas>Seleccione um ponto no mapa.</p>
         <div class="aviso">
           <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-location-dot"></use></svg>
           <span>Clique no mapa para ajustar o local. Também pode arrastar o marcador.</span>

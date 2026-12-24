@@ -248,13 +248,18 @@
     return $("[data-grafico='" + nome + "']").first();
   }
 
-  function valores($el) {
-    var texto = $el.attr("data-valores") || "[]";
+  function valores($el, atributo) {
+    var texto = $el.attr(atributo || "data-valores") || "[]";
     try {
-      return JSON.parse(texto);
+      var lista = JSON.parse(texto);
+      return $.isArray(lista) ? lista : [];
     } catch (erro) {
       return [];
     }
+  }
+
+  function etiquetas($el) {
+    return valores($el, "data-labels");
   }
 
   function serieLinha(nome, dados, corSerie, alfaTopo) {
@@ -281,28 +286,22 @@
   }
 
   function desenharMensal($el) {
+    var labels = etiquetas($el);
+    var registadas = valores($el, "data-registadas");
+    var resolvidas = valores($el, "data-resolvidas");
+    if (!labels.length || (!registadas.length && !resolvidas.length)) return;
+    var series = [];
+    if (registadas.length) series.push(serieLinha("Registadas", registadas, CORES.reportada, 0.15));
+    if (resolvidas.length) series.push(serieLinha("Resolvidas", resolvidas, CORES.resolvida, 0.14));
     guardar(new Chart($el[0], {
       type: "line",
-      data: {
-        labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
-        datasets: [
-          serieLinha("Registadas", [80, 78, 90, 96, 103, 107, 113, 119, 127, 140, 171, 60], CORES.reportada, 0.15),
-          serieLinha("Resolvidas", [52, 50, 56, 60, 64, 66, 70, 74, 78, 82, 110, 50], CORES.resolvida, 0.14)
-        ]
-      },
+      data: { labels: labels, datasets: series },
       options: base({
         plugins: {
           tooltip: {
             callbacks: {
-              title: function (itens) {
-                if (!itens.length) return "";
-                return itens[0].dataIndex === 11 ? "Dezembro (parcial)" : itens[0].label;
-              },
               label: function (contexto) {
                 return " " + contexto.dataset.label + ": " + numero(contexto.parsed.y);
-              },
-              footer: function (itens) {
-                return itens.length && itens[0].dataIndex === 11 ? "Dados contabilizados até ao dia 9" : "";
               }
             }
           }
@@ -316,13 +315,16 @@
   }
 
   function desenharBairros($el) {
+    var labels = etiquetas($el);
+    var dados = valores($el);
+    if (!labels.length || !dados.length) return;
     guardar(new Chart($el[0], {
       type: "bar",
       data: {
-        labels: ["Polana Cimento", "Chamanculo", "Malhangalene", "Mafalala", "Alto-Maé", "Maxaquene", "Laulane", "Baixa", "Sommerschield", "Costa do Sol", "Zimpeto"],
+        labels: labels,
         datasets: [{
           label: "Ocorrências",
-          data: [168, 152, 146, 138, 130, 124, 112, 108, 86, 62, 58],
+          data: dados,
           backgroundColor: gradiente(CORES.resolvida, 0.92, 0.66, true),
           hoverBackgroundColor: CORES.verdeEscuro,
           borderRadius: 6,
@@ -426,26 +428,21 @@
 
   function desenharEntidadeEstados($el) {
     var dados = valores($el);
-    if (!dados.length) dados = [20, 24, 26, 94, 4];
+    if (!dados.length) return;
     criarDonutEstados($el, dados);
   }
 
   function desenharEntidadeSemanal($el) {
-    var recebidas = [];
-    var encerradas = [];
-    try { recebidas = JSON.parse($el.attr("data-recebidas") || "[]"); } catch (erro) { recebidas = []; }
-    try { encerradas = JSON.parse($el.attr("data-encerradas") || "[]"); } catch (erro) { encerradas = []; }
-    if (!recebidas.length) recebidas = [9, 11, 10, 14, 12, 16, 13, 18];
-    if (!encerradas.length) encerradas = [6, 7, 8, 9, 11, 10, 12, 14];
+    var labels = etiquetas($el);
+    var recebidas = valores($el, "data-recebidas");
+    var encerradas = valores($el, "data-encerradas");
+    if (!labels.length || (!recebidas.length && !encerradas.length)) return;
+    var series = [];
+    if (recebidas.length) series.push(serieLinha("Recebidas", recebidas, CORES.analise, 0.14));
+    if (encerradas.length) series.push(serieLinha("Encerradas", encerradas, CORES.resolvida, 0.14));
     guardar(new Chart($el[0], {
       type: "line",
-      data: {
-        labels: ["20/10", "27/10", "03/11", "10/11", "17/11", "24/11", "01/12", "08/12"],
-        datasets: [
-          serieLinha("Recebidas", recebidas, CORES.analise, 0.14),
-          serieLinha("Encerradas", encerradas, CORES.resolvida, 0.14)
-        ]
-      },
+      data: { labels: labels, datasets: series },
       options: base({
         plugins: {
           tooltip: {
@@ -471,8 +468,9 @@
   }
 
   function desenharTempoBairros($el) {
+    var labels = etiquetas($el);
     var dados = valores($el);
-    if (!dados.length) dados = [5.6, 5.2, 4.9, 4.5, 4.1, 3.6];
+    if (!labels.length || !dados.length) return;
     var meta = Number($el.attr("data-meta") || 5);
     var linhaMeta = {
       id: "linhaMeta",
@@ -493,7 +491,7 @@
     guardar(new Chart($el[0], {
       type: "bar",
       data: {
-        labels: ["Mafalala", "Alto-Maé", "Chamanculo", "Malhangalene", "Polana Cimento", "Maxaquene"],
+        labels: labels,
         datasets: [{
           label: "Dias",
           data: dados,
@@ -527,17 +525,34 @@
   }
 
   function desenharAdminEntidades($el) {
+    var labels = etiquetas($el);
+    var series = valores($el);
+    if (!labels.length || !series.length) return;
+    var estados = [
+      { label: "Reportada", cor: CORES.reportada },
+      { label: "Em análise", cor: CORES.analise },
+      { label: "Em resolução", cor: CORES.resolucao },
+      { label: "Resolvida", cor: CORES.resolvida },
+      { label: "Cancelada", cor: CORES.cancelada }
+    ];
+    var datasets = [];
+    $.each(estados, function (indice, estado) {
+      var valoresSerie = series[indice];
+      if (!$.isArray(valoresSerie) || !valoresSerie.length) return;
+      datasets.push({
+        label: estado.label,
+        data: valoresSerie,
+        backgroundColor: estado.cor,
+        borderRadius: 3,
+        borderSkipped: false
+      });
+    });
+    if (!datasets.length) return;
     guardar(new Chart($el[0], {
       type: "bar",
       data: {
-        labels: ["EDM", "FIPAG", "Conselho Municipal"],
-        datasets: [
-          { label: "Reportada", data: [40, 46, 40], backgroundColor: CORES.reportada, borderRadius: 3, borderSkipped: false },
-          { label: "Em análise", data: [48, 54, 48], backgroundColor: CORES.analise, borderRadius: 3, borderSkipped: false },
-          { label: "Em resolução", data: [56, 58, 46], backgroundColor: CORES.resolucao, borderRadius: 3, borderSkipped: false },
-          { label: "Resolvida", data: [260, 280, 272], backgroundColor: CORES.resolvida, borderRadius: 3, borderSkipped: false },
-          { label: "Cancelada", data: [8, 12, 16], backgroundColor: CORES.cancelada, borderRadius: 3, borderSkipped: false }
-        ]
+        labels: labels,
+        datasets: datasets
       },
       plugins: [pluginTotalEmpilhado],
       options: base({
@@ -574,12 +589,13 @@
 
   function desenharAdminEstados($el) {
     var dados = valores($el);
-    if (!dados.length) dados = [126, 150, 160, 812, 36];
+    if (!dados.length) return;
     criarDonutEstados($el, dados);
   }
 
   function desenharSparkline($el) {
     var dados = valores($el);
+    if (!dados.length) return;
     var nome = $el.data("cor") || "verde";
     var corSerie = cor(nome, CORES.resolvida);
     guardar(new Chart($el[0], {

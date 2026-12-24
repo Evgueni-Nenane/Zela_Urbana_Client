@@ -35,7 +35,7 @@
     </div>
     <nav class="gaveta__nav" aria-label="Navegação móvel">
       <a href="#/inicio" data-nav="inicio" data-fechar-gaveta>As minhas ocorrências</a>
-      <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar" data-fechar-gaveta>Acompanhar ocorrência</a>
+      <a href="#/acompanhar" data-nav="acompanhar" data-fechar-gaveta>Acompanhar ocorrência</a>
       <a href="#/inicio" data-abrir="dialogo-reportar" data-fechar-gaveta>Reportar problema</a>
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
@@ -67,7 +67,7 @@
           <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-house"></use></svg>
           As minhas ocorrências
         </a>
-        <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar">
+        <a href="#/acompanhar" data-nav="acompanhar">
           <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>
           Acompanhar ocorrência
         </a>
@@ -137,7 +137,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-house"></use></svg>
       <span>Início</span>
     </a>
-    <a href="#/acompanhar?id=MPT-2026-000127" data-nav="acompanhar">
+    <a href="#/acompanhar" data-nav="acompanhar">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>
       <span>Acompanhar</span>
     </a>
@@ -167,7 +167,7 @@
       <form class="formulario" data-form-reportar novalidate>
         <label class="campo">
           <span class="campo__rotulo">Título da ocorrência</span>
-          <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Poste apagado há três noites" required>
+          <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Resumo do problema" required>
           <span class="campo__erro">Indique um título.</span>
         </label>
 
@@ -185,30 +185,11 @@
             <span class="campo__erro">Escolha uma categoria.</span>
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Bairro</span>
-            <select class="select" name="bairro" required>
-              <option value="">Escolher bairro</option>
-              <option>Polana Cimento</option>
-              <option>Chamanculo</option>
-              <option>Malhangalene</option>
-              <option>Mafalala</option>
-              <option>Alto-Maé</option>
-              <option>Maxaquene</option>
-              <option>Laulane</option>
-              <option>Baixa</option>
-              <option>Sommerschield</option>
-              <option>Costa do Sol</option>
-              <option>Zimpeto</option>
-            </select>
-            <span class="campo__erro">Escolha o bairro.</span>
+            <span class="campo__rotulo">Rua ou avenida</span>
+            <input class="input" name="rua" type="text" placeholder="Ex.: Rua ou avenida, junto ao número" required>
+            <span class="campo__erro">Indique a rua ou avenida.</span>
           </label>
         </div>
-
-        <label class="campo">
-          <span class="campo__rotulo">Rua ou avenida</span>
-          <input class="input" name="rua" type="text" placeholder="Ex.: Av. Eduardo Mondlane, junto ao nº 318" required>
-          <span class="campo__erro">Indique a rua ou avenida.</span>
-        </label>
 
         <label class="campo">
           <span class="campo__rotulo">Descrição</span>
@@ -219,7 +200,11 @@
         <div class="campo">
           <span class="campo__rotulo">Localização no mapa</span>
           <div class="mapa mapa--form" data-mapa-form role="application" aria-label="Clique no mapa para marcar o local da ocorrência"></div>
-          <span class="campo__ajuda" data-form-coordenadas>Ponto marcado: -25.96620, 32.59810</span>
+          <button class="btn btn--secundario btn--pequeno botao-localizacao" type="button" data-usar-localizacao>
+            <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-crosshairs"></use></svg>
+            Usar a minha localização
+          </button>
+          <span class="campo__ajuda" data-form-coordenadas>Seleccione um ponto no mapa.</span>
           <span class="campo__ajuda">Clique no mapa para escolher o local exacto. Também pode arrastar o marcador.</span>
         </div>
 
@@ -236,11 +221,12 @@
 
         <label class="campo">
           <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
+          <span class="campo__ajuda">Não serão publicados o seu nome, telefone ou outros dados pessoais.</span>
           <span class="campo__erro">É necessário confirmar antes de enviar.</span>
         </label>
 
-        <input type="hidden" name="lat" value="-25.966200">
-        <input type="hidden" name="lng" value="32.598100">
+        <input type="hidden" name="lat" value="">
+        <input type="hidden" name="lng" value="">
 
         <div class="acoes">
           <button class="btn" type="submit">
@@ -257,10 +243,10 @@
         </span>
         <p class="rotulo">Ocorrência registada</p>
         <h2>Recebemos o seu pedido.</h2>
-        <p>A ocorrência entrou na fila de triagem e já está na sua área.</p>
+        <p>O pedido de registo foi recebido. O protocolo será atribuído após confirmação.</p>
         <div class="protocolo-caixa">
           <span>Protocolo</span>
-          <strong class="mono" data-reportar-protocolo>MPT-2026-000128</strong>
+          <strong class="mono" data-reportar-protocolo>Por atribuir</strong>
         </div>
         <div class="acoes margem-topo">
           <button class="btn" type="button" data-fechar>Fechar</button>
@@ -275,7 +261,6 @@
   <script src="../assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
   <script src="../assets/vendor/leaflet/leaflet.js" defer></script>
   <script src="../assets/vendor/leaflet-markercluster/leaflet.markercluster.js" defer></script>
-  <script src="../assets/js/dados.js" defer></script>
   <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/api.js" defer></script>
   <script src="../assets/js/app.js" defer></script>
