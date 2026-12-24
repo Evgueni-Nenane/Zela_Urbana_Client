@@ -11,21 +11,21 @@
   </a>
 </div>
 
-<div class="triagem-grade">
+<div class="triagem-grade" data-detalhe>
   <div class="triagem-ficha">
     <div class="cartao">
       <div class="triagem-ficha__topo">
-        <span class="selo selo--neutro">—</span>
-        <span class="mono">—</span>
+        <span data-campo="estado">—</span>
+        <span class="mono" data-campo="protocolo">—</span>
       </div>
-      <h2 class="margem-topo">Ocorrência em triagem</h2>
+      <h2 class="margem-topo" data-campo="titulo">Ocorrência em triagem</h2>
       <div class="detalhe-meta margem-topo">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-lightbulb"></use></svg>—</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg>—</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg>—</span>
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>—</span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg" data-campo="icone-categoria"></use></svg><span data-campo="categoria">—</span></span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg><span data-campo="rua">—</span></span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg><span data-campo="bairro">—</span></span>
+        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg><span data-campo="data">—</span></span>
       </div>
-      <p class="detalhe-descricao margem-topo">Seleccione uma ocorrência para consultar os detalhes.</p>
+      <p class="detalhe-descricao margem-topo" data-campo="descricao">Seleccione uma ocorrência para consultar os detalhes.</p>
 
       <section class="margem-topo" aria-labelledby="fotos-triagem">
         <div class="cartao__topo">
@@ -40,7 +40,7 @@
 
     <div class="triagem-sugestao">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span><strong>Sugestão do sistema:</strong> A entidade e a derivação sugeridas aparecerão aqui com base na categoria e na localização. Confirme antes de encaminhar.</span>
+      <span><strong>Sugestão do sistema:</strong> Ainda não existem sugestões automáticas configuradas. Confirme a categoria, a entidade e a derivação manualmente.</span>
     </div>
 
     <div class="cartao">
@@ -54,7 +54,7 @@
     </div>
 
     <div class="fita">
-      <span><strong>Registada</strong> · —</span>
+      <span><strong>Registada</strong> · <span data-campo="data">—</span></span>
       <span><strong>Canal</strong> · —</span>
       <span><strong>Cidadão</strong> · —</span>
     </div>
@@ -87,42 +87,51 @@
 
     <label class="campo">
       <span class="campo__rotulo">Entidade responsável</span>
-      <select class="select" required>
-        <option value="">Escolher entidade</option>
+      <select class="select" name="entidade" data-select-entidade-triagem required>
+        <option value="">A carregar entidades…</option>
       </select>
+      <span class="campo__ajuda" data-ajuda-entidade-triagem></span>
+      <span class="campo__erro">Escolha a entidade responsável.</span>
     </label>
 
     <label class="campo">
       <span class="campo__rotulo">Derivação</span>
-      <select class="select" required>
-        <option value="">Escolher derivação</option>
+      <select class="select" name="derivacao" data-select-derivacao-triagem required>
+        <option value="">A carregar derivações…</option>
       </select>
+      <span class="campo__ajuda" data-ajuda-derivacao-triagem></span>
+      <span class="campo__erro">Escolha a derivação responsável.</span>
     </label>
 
     <div class="campo-duplo">
       <label class="campo">
         <span class="campo__rotulo">Prioridade</span>
-        <select class="select">
-          <option>Normal</option>
-          <option>Alta</option>
-          <option>Urgente</option>
+        <select class="select" name="prioridade">
+          <option value="normal">Normal</option>
+          <option value="alta">Alta</option>
+          <option value="urgente">Urgente</option>
         </select>
       </label>
       <label class="campo">
         <span class="campo__rotulo">Prazo</span>
-        <select class="select">
-          <option>3 dias úteis</option>
-          <option>5 dias úteis</option>
-          <option>10 dias úteis</option>
+        <select class="select" name="prazo">
+          <option value="3">3 dias úteis</option>
+          <option value="5">5 dias úteis</option>
+          <option value="10">10 dias úteis</option>
         </select>
       </label>
     </div>
 
     <label class="campo">
       <span class="campo__rotulo">Nota de triagem <span class="texto-fraco">(opcional)</span></span>
-      <textarea class="textarea" rows="4" placeholder="Informação útil para a equipa que vai receber a ocorrência."></textarea>
+      <textarea class="textarea" name="nota_triagem" rows="4" placeholder="Informação útil para a equipa que vai receber a ocorrência."></textarea>
       <span class="campo__ajuda">A nota fica visível apenas para as entidades envolvidas.</span>
     </label>
+
+    <div class="aviso aviso--erro" data-triagem-indisponivel hidden>
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
+      <span>O encaminhamento com entidade e derivação ainda não está disponível neste serviço. Os dados da ocorrência e as fotografias continuam disponíveis para consulta.</span>
+    </div>
 
     <div class="aviso">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>

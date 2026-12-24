@@ -8,6 +8,7 @@
   var TOKEN_KEY = "zela-token";
   var USER_KEY = "zela-user";
   var SESSION_KEY = "zela-sessao";
+  var imagensCache = {};
 
   function ler(chave) {
     try {
@@ -194,6 +195,10 @@
     return pedido("GET", "/occurrences");
   }
 
+  function entidadesResponsaveis() {
+    return pedido("GET", "/responsible-entities");
+  }
+
   function obterOcorrencia(id) {
     return pedido("GET", "/occurrences/" + encodeURIComponent(id));
   }
@@ -208,6 +213,38 @@
 
   function removerOcorrencia(id) {
     return pedido("DELETE", "/occurrences/" + encodeURIComponent(id));
+  }
+
+  function imagem(url) {
+    var $resultado = $.Deferred();
+    if (!url) {
+      return $resultado.reject().promise();
+    }
+    if (imagensCache[url]) return imagensCache[url];
+    if (typeof window.fetch !== "function") {
+      return $resultado.reject().promise();
+    }
+
+    var opcoes = { method: "GET", headers: {} };
+    if (token()) {
+      opcoes.headers.Authorization = "Bearer " + token();
+    }
+
+    window.fetch(url, opcoes)
+      .then(function (resposta) {
+        if (!resposta.ok) throw new Error("image request failed");
+        return resposta.blob();
+      })
+      .then(function (blob) {
+        $resultado.resolve(window.URL.createObjectURL(blob));
+      })
+      .catch(function () {
+        delete imagensCache[url];
+        $resultado.reject();
+      });
+
+    imagensCache[url] = $resultado.promise();
+    return imagensCache[url];
   }
 
   function enviarImagens(occurrenceId, imagens) {
@@ -249,10 +286,12 @@
     utilizadorActual: utilizadorActual,
     categorias: categorias,
     listarOcorrencias: listarOcorrencias,
+    entidadesResponsaveis: entidadesResponsaveis,
     obterOcorrencia: obterOcorrencia,
     criarOcorrencia: criarOcorrencia,
     atualizarOcorrencia: atualizarOcorrencia,
     removerOcorrencia: removerOcorrencia,
+    imagem: imagem,
     enviarImagens: enviarImagens,
     mensagemErro: mensagemErro
   };

@@ -210,6 +210,24 @@
     return api.replace(/\/$/, "") + "/" + String(url).replace(/^\/+/, "");
   }
 
+  function carregarImagemAutenticada($img, url) {
+    if (!url) return;
+    $img.attr("data-foto-url", url);
+    if (!window.ZelaAPI || typeof window.ZelaAPI.imagem !== "function") {
+      $img.attr("src", url);
+      return;
+    }
+    window.ZelaAPI.imagem(url)
+      .done(function (endereco) {
+        $img.removeClass("foto-indisponivel").attr("src", endereco);
+      })
+      .fail(function () {
+        $img.addClass("foto-indisponivel").removeAttr("src").attr("alt", "Fotografia indisponível");
+      });
+  }
+
+  ZELA.carregarImagem = carregarImagemAutenticada;
+
   function mapearOcorrenciaApi(dados) {
     dados = dados || {};
     var status = String(dados.status || "PENDING").toUpperCase();
@@ -278,7 +296,9 @@
   function ocorrenciasOrdenadas() {
     return $.map(ZELA.ocorrencias || {}, function (o) { return o; })
       .sort(function (a, b) {
-        var diferenca = (Number(b.registoMs) || 0) - (Number(a.registoMs) || 0);
+        var referenciaA = Math.max(Number(a.actualizacaoMs) || 0, Number(a.registoMs) || 0);
+        var referenciaB = Math.max(Number(b.actualizacaoMs) || 0, Number(b.registoMs) || 0);
+        var diferenca = referenciaB - referenciaA;
         return diferenca !== 0 ? diferenca : String(b.id).localeCompare(String(a.id));
       });
   }
@@ -319,6 +339,18 @@
     return $pronto.promise();
   }
 
+  function escolherOcorrenciaParaDetalhe(lista, rota) {
+    if (!lista || !lista.length) return null;
+    if (rota === "triagem" || rota === "detalhe") {
+      var pendente = null;
+      $.each(lista, function (_, o) {
+        if (!pendente && (o.estado === "reportada" || o.estado === "analise")) pendente = o;
+      });
+      if (pendente) return pendente;
+    }
+    return lista[0];
+  }
+
   function prepararDadosOcorrencias(rota, params) {
     var id = params && params.id;
     var rotasDetalhe = { ocorrencia: true, acompanhar: true, detalhe: true, triagem: true };
@@ -331,7 +363,21 @@
       fila: true
     };
     if (rotasDetalhe[rota]) {
-      return id ? carregarOcorrenciaApi(id) : $.Deferred().resolve(null).promise();
+      if (id) return carregarOcorrenciaApi(id);
+      if (!sessaoActiva()) return $.Deferred().resolve(null).promise();
+      return carregarOcorrenciasApi().then(function () {
+        var escolhida = escolherOcorrenciaParaDetalhe(ocorrenciasOrdenadas(), rota);
+        if (!escolhida) return null;
+        if (params) params.id = escolhida.id;
+        try {
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(null, "", "#/" + rota + "?id=" + encodeURIComponent(escolhida.id));
+          }
+        } catch (erro) {
+          /* o endereço mantém-se; a ocorrência escolhida continua visível */
+        }
+        return escolhida;
+      });
     }
     if (rotasLista[rota]) {
       return carregarOcorrenciasApi();
@@ -346,7 +392,11 @@
   }
 
   function iconeCategoriaOcorrencia(o) {
-    return (ZELA.categorias[o.categoria] || {}).icone || "location-dot";
+    var registada = ZELA.categorias[o.categoria] || {};
+    return registada.icone ||
+      ICONES_CATEGORIA[normalizarTexto(o.categoriaNome)] ||
+      ICONES_CATEGORIA[o.categoria] ||
+      "location-dot";
   }
 
   function estadoVazioOcorrencias(titulo, texto, mostrarReportar) {
@@ -364,6 +414,7 @@
   function criarItemMapaOcorrencia(o) {
     var rota = app === "cidadao" ? "acompanhar" : (app === "entidade" ? "detalhe" : "ocorrencia");
     var href = "#/" + rota + "?id=" + encodeURIComponent(o.id);
+    var temFoto = Boolean(o.fotografias && o.fotografias[0]);
     var $item = $("<article>").addClass("ocorrencia-item").attr({
       "data-ocorrencia-item": "",
       "data-protocolo": o.id,
@@ -376,25 +427,41 @@
       "data-lng": isFinite(o.lng) ? o.lng : "",
       "data-descricao": o.descricao,
       "data-rua": o.rua,
-      "data-bairro": o.bairro
+      "data-bairro": o.bairro,
+      "data-foto-url": temFoto ? o.fotografias[0] : ""
     });
-    if (o.fotografias && o.fotografias[0]) {
-      $("<img>").addClass("ocorrencia-item__foto")
-        .attr({ src: o.fotografias[0], alt: "Fotografia da ocorrência", loading: "lazy" })
-        .appendTo($item);
+    if (temFoto) {
+      $item.addClass("ocorrencia-item--com-foto");
+      var $fotoMapa = $("<img>").attr({ alt: "", loading: "lazy" });
+      carregarImagemAutenticada($fotoMapa, o.fotografias[0]);
+      $("<button>").attr({
+        type: "button",
+        class: "ocorrencia-item__foto",
+        "data-abrir-lightbox": "",
+        "data-protocolo": o.id,
+        "data-indice": 0,
+        "aria-label": "Ampliar fotografia da ocorrência " + (o.titulo || o.id)
+      }).append($fotoMapa).appendTo($item);
     }
+    var $corpo = $("<div>").addClass("ocorrencia-item__corpo").appendTo($item);
     $("<a>").addClass("ocorrencia-item__titulo").attr("href", href).attr("data-ocorrencia", "")
-      .text(o.titulo || "Ocorrência sem título").appendTo($item);
+      .text(o.titulo || "Ocorrência sem título").appendTo($corpo);
     $("<p>").addClass("ocorrencia-item__meta")
       .append(elementoMetaOcorrencia(iconeCategoriaOcorrencia(o), o.categoriaNome))
       .append(elementoMetaOcorrencia("road", o.rua || "—"))
       .append(elementoMetaOcorrencia("calendar-days", o.data))
-      .appendTo($item);
-    $("<p>").addClass("ocorrencia-item__descricao").text(o.descricao).appendTo($item);
+      .appendTo($corpo);
+    $("<p>").addClass("ocorrencia-item__descricao").text(o.descricao).appendTo($corpo);
     $("<div>").addClass("ocorrencia-item__rodape")
       .append($(selo(o.estado)))
       .append($("<span>").addClass("ocorrencia-item__data").text(o.data))
-      .appendTo($item);
+      .appendTo($corpo);
+    $("<a>").addClass("btn btn--texto btn--pequeno ocorrencia-item__detalhe")
+      .attr("href", href)
+      .attr("data-detalhe-publico", o.id)
+      .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg>')
+      .append("<span>Ver detalhes</span>")
+      .appendTo($corpo);
     return $item;
   }
 
@@ -524,9 +591,17 @@
         });
         var $identidade = $("<span>").addClass("fila-identidade");
         if (o.fotografias && o.fotografias[0]) {
-          $("<img>").addClass("fila-miniatura")
-            .attr({ src: o.fotografias[0], alt: "Fotografia da ocorrência", loading: "lazy" })
-            .appendTo($identidade);
+          var $miniatura = $("<img>").addClass("fila-miniatura")
+            .attr({ alt: "", loading: "lazy" });
+          carregarImagemAutenticada($miniatura, o.fotografias[0]);
+          $("<button>").attr({
+            type: "button",
+            class: "fila-miniatura-botao",
+            "data-abrir-lightbox": "",
+            "data-protocolo": o.id,
+            "data-indice": 0,
+            "aria-label": "Ampliar fotografia da ocorrência " + o.id
+          }).append($miniatura).appendTo($identidade);
         }
         var $texto = $("<span>").addClass("fila-identidade__texto")
           .append($("<span>").addClass("mono").text(o.id))
@@ -539,8 +614,11 @@
           .append($("<strong>").text(o.diasAberto)));
         $linha.append($("<td>").attr("data-label", "Prazo").text(o.prazo || "—"));
         $linha.append($("<td>").append(
-          $("<a>").addClass("btn btn--pequeno btn--secundario")
-            .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir")
+          $("<span>").addClass("flex")
+            .append($("<a>").addClass("btn btn--pequeno btn--texto")
+              .attr("href", "#/triagem?id=" + encodeURIComponent(o.id)).text("Triagem"))
+            .append($("<a>").addClass("btn btn--pequeno btn--secundario")
+              .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir"))
         ));
         $tbody.append($linha);
       });
@@ -558,6 +636,8 @@
       );
     }
     preencherDetalhe(rota, params);
+    mostrarDetalheVazio(rota, params);
+    prepararTriagem();
     criarBotoesDetalhe();
     injetarAcoesDetalhe();
   }
@@ -581,6 +661,26 @@
     $("[data-sessao-saudacao]").text(saudacao);
   }
 
+  function preencherFiltrosCategoria() {
+    if (!categoriasApi) return;
+    $("[data-filtro-categoria], [data-filtro-fila='categoria']").each(function () {
+      var $select = $(this);
+      var actual = $select.val() || "todas";
+      $select.empty().append($("<option>").val("todas").text("Todas as categorias"));
+      $.each(categoriasApi, function (_, categoria) {
+        $("<option>")
+          .val(chaveCategoria(categoria))
+          .text(categoria.name || ("Categoria " + categoria.id))
+          .appendTo($select);
+      });
+      if ($select.find("option").filter(function () { return $(this).val() === actual; }).length) {
+        $select.val(actual);
+      } else {
+        $select.val("todas");
+      }
+    });
+  }
+
   function preencherSelectsCategoria() {
     if (!categoriasApi) return;
     $("[data-select-categoria]").each(function () {
@@ -594,8 +694,11 @@
           .text(categoria.name || ("Categoria " + categoria.id))
           .appendTo($select);
       });
-      if (actual) $select.val(actual);
+      if (actual && $select.find("option").filter(function () { return $(this).val() === actual; }).length) {
+        $select.val(actual);
+      }
     });
+    preencherFiltrosCategoria();
   }
 
   function aplicarCategoriasApi(dados) {
@@ -753,14 +856,167 @@
     }, 3600);
   }
 
+  var lightboxEstado = { protocolo: "", titulo: "", fotos: [], indice: 0 };
+
+  function garantirLightbox() {
+    var $lb = $("#lightbox-fotos");
+    if ($lb.length) return $lb;
+    $lb = $(
+      '<dialog class="lightbox" id="lightbox-fotos" aria-label="Visualização de fotografias">' +
+        '<div class="lightbox__conteudo">' +
+          '<div class="lightbox__barra">' +
+            '<div class="lightbox__info">' +
+              '<span class="lightbox__rotulo">Fotografias da ocorrência</span>' +
+              '<strong class="lightbox__titulo" data-lightbox-titulo>—</strong>' +
+            '</div>' +
+            '<div class="lightbox__controlos">' +
+              '<span class="lightbox__contador" data-lightbox-contador>1 / 1</span>' +
+              '<button class="lightbox__fechar" type="button" aria-label="Fechar visualização" data-fechar>' +
+                '<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-xmark"></use></svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="lightbox__palco">' +
+            '<button class="lightbox__nav lightbox__nav--anterior" type="button" aria-label="Fotografia anterior" data-lightbox-anterior>' +
+              '<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-chevron-left"></use></svg>' +
+            '</button>' +
+            '<figure class="lightbox__figura">' +
+              '<img class="lightbox__imagem" alt="" data-lightbox-imagem>' +
+              '<figcaption class="lightbox__legenda" data-lightbox-legenda></figcaption>' +
+            '</figure>' +
+            '<button class="lightbox__nav lightbox__nav--seguinte" type="button" aria-label="Fotografia seguinte" data-lightbox-seguinte>' +
+              '<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-chevron-right"></use></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="lightbox__tira" data-lightbox-tira hidden></div>' +
+        '</div>' +
+      '</dialog>'
+    );
+    $lb.appendTo("body");
+    return $lb;
+  }
+
+  function actualizarLightbox() {
+    var $lb = $("#lightbox-fotos");
+    if (!$lb.length) return;
+    var fotos = lightboxEstado.fotos;
+    var total = fotos.length;
+    if (!total) return;
+    var indice = ((lightboxEstado.indice % total) + total) % total;
+    lightboxEstado.indice = indice;
+
+    var $imagem = $lb.find("[data-lightbox-imagem]");
+    $imagem.removeAttr("src").removeClass("foto-indisponivel")
+      .attr("alt", "Fotografia " + (indice + 1) + " de " + total + " da ocorrência " + lightboxEstado.protocolo);
+    carregarImagemAutenticada($imagem, fotos[indice]);
+
+    $lb.find("[data-lightbox-titulo]").text(lightboxEstado.titulo || lightboxEstado.protocolo || "Ocorrência");
+    $lb.find("[data-lightbox-contador]").text((indice + 1) + " / " + total);
+    $lb.find("[data-lightbox-legenda]").text("Fotografia " + (indice + 1) + " de " + total);
+
+    var multiplas = total > 1;
+    $lb.find("[data-lightbox-anterior], [data-lightbox-seguinte]").prop("hidden", !multiplas);
+    var $tira = $lb.find("[data-lightbox-tira]");
+    $tira.empty().prop("hidden", !multiplas);
+    if (multiplas) {
+      $.each(fotos, function (i, url) {
+        var $botao = $("<button>").attr({
+          type: "button",
+          class: "lightbox__miniatura" + (i === indice ? " lightbox__miniatura--ativa" : ""),
+          "data-lightbox-indice": i,
+          "aria-label": "Ver fotografia " + (i + 1)
+        });
+        if (i === indice) $botao.attr("aria-current", "true");
+        var $mini = $("<img>").attr({ alt: "", loading: "lazy" });
+        carregarImagemAutenticada($mini, url);
+        $botao.append($mini).appendTo($tira);
+      });
+    }
+  }
+
+  function abrirLightbox(protocolo, indice, fotosAlternativas, tituloAlternativo) {
+    var o = protocolo ? (ZELA.ocorrencias || {})[protocolo] : null;
+    var fotos = o && $.isArray(o.fotografias) && o.fotografias.length ?
+      o.fotografias : ($.isArray(fotosAlternativas) ? fotosAlternativas : []);
+    if (!fotos.length) return;
+    lightboxEstado = {
+      protocolo: protocolo || "",
+      titulo: o ? (o.titulo || o.id) : (tituloAlternativo || ""),
+      fotos: fotos,
+      indice: Number(indice) || 0
+    };
+    var $lb = garantirLightbox();
+    actualizarLightbox();
+    if (typeof $lb[0].showModal === "function") {
+      if (!$lb[0].open) $lb[0].showModal();
+    } else {
+      $lb.attr("open", "");
+    }
+    $(document).trigger("zela:redimensionar");
+  }
+
+  ZELA.abrirLightbox = abrirLightbox;
+
+  $(document).on("click", "[data-abrir-lightbox]", function (evento) {
+    evento.preventDefault();
+    evento.stopPropagation();
+    var $gatilho = $(this);
+    var protocolo = $gatilho.attr("data-protocolo") || $gatilho.data("protocolo") || "";
+    var indice = Number($gatilho.attr("data-indice") || $gatilho.data("indice")) || 0;
+    var alternativas = $gatilho.attr("data-foto-url") ? [$gatilho.attr("data-foto-url")] : [];
+    var titulo = $gatilho.attr("data-foto-titulo") || "";
+    abrirLightbox(protocolo, indice, alternativas, titulo);
+  });
+
+  $(document).on("click", "[data-lightbox-anterior]", function (evento) {
+    evento.preventDefault();
+    lightboxEstado.indice -= 1;
+    actualizarLightbox();
+  });
+
+  $(document).on("click", "[data-lightbox-seguinte]", function (evento) {
+    evento.preventDefault();
+    lightboxEstado.indice += 1;
+    actualizarLightbox();
+  });
+
+  $(document).on("click", "[data-lightbox-indice]", function (evento) {
+    evento.preventDefault();
+    lightboxEstado.indice = Number($(this).attr("data-lightbox-indice")) || 0;
+    actualizarLightbox();
+  });
+
+  $(document).on("click", "#lightbox-fotos", function (evento) {
+    var $alvo = $(evento.target);
+    if ($alvo.is(".lightbox__conteudo, .lightbox__palco, .lightbox__figura")) {
+      this.close();
+    }
+  });
+
+  $(document).on("keydown", function (evento) {
+    var $lb = $("#lightbox-fotos");
+    if (!$lb.length || !$lb[0].open) return;
+    if (evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      lightboxEstado.indice -= 1;
+      actualizarLightbox();
+    } else if (evento.key === "ArrowRight") {
+      evento.preventDefault();
+      lightboxEstado.indice += 1;
+      actualizarLightbox();
+    }
+  });
+
   function preencherDetalhe(rota, params) {
     var $detalhe = $("#app [data-detalhe]");
     if (!$detalhe.length) return;
 
-    var id = (params && params.id) || $detalhe.data("detalhe-id") || "";
+    var id = (params && params.id) || $detalhe.attr("data-detalhe-id") || "";
     var o = id ? (ZELA.ocorrencias || {})[id] : null;
     if (!o) return;
     $detalhe.attr("data-detalhe-id", o.id || id);
+    $detalhe.prop("hidden", false);
+    $("[data-vazio-detalhe]").remove();
 
     $detalhe.find("[data-campo]").each(function () {
       var $campo = $(this);
@@ -792,6 +1048,14 @@
         $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
         return;
       }
+      if (chave === "link-actualizar") {
+        $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
+        return;
+      }
+      if (chave === "link-reencaminhar") {
+        $campo.attr("href", "#/triagem?id=" + encodeURIComponent(o.id));
+        return;
+      }
       if (o[chave] !== undefined) {
         var valor = o[chave];
         $campo.text(valor === "" || valor === null ? "—" : valor);
@@ -817,6 +1081,8 @@
           '<span class="timeline__data">' + passo.data + "</span></div>";
       }).join("");
       $historico.html(html);
+    } else if ($historico.length) {
+      $historico.html('<p class="texto-suave texto-pequeno">Sem histórico disponível.</p>');
     }
 
     var $foraPrazo = $detalhe.find("[data-prazo-badge]");
@@ -831,12 +1097,7 @@
 
     var $prazoInput = $detalhe.find("[data-prazo-input]");
     if ($prazoInput.length) {
-      $prazoInput.val(o.prazo);
-    }
-
-    var $reencaminhar = $detalhe.find('[data-campo="link-reencaminhar"]');
-    if ($reencaminhar.length) {
-      $reencaminhar.attr("href", "#/triagem?id=" + encodeURIComponent(o.id));
+      $prazoInput.val(o.prazo && o.prazo !== "—" ? o.prazo : "");
     }
 
     var $selectEstado = $detalhe.find("[data-select-estado]");
@@ -874,18 +1135,147 @@
     if ($galeria.length) {
       var fotos = $.isArray(o.fotografias) ? o.fotografias : [];
       $galeria.empty();
-      $.each(fotos, function (_, url) {
-        var $figura = $("<figure>").addClass("galeria__item");
-        $("<img>").attr({
-          src: url,
-          alt: "Fotografia da ocorrência " + o.id,
-          loading: "lazy"
-        }).appendTo($figura);
-        $galeria.append($figura);
-      });
+      if (!fotos.length) {
+        $galeria.append($("<p>").addClass("galeria__vazio").text("Sem fotografias enviadas."));
+      } else {
+        $.each(fotos, function (indice, url) {
+          var $fotoGaleria = $("<img>").attr({
+            alt: "",
+            loading: "lazy"
+          });
+          carregarImagemAutenticada($fotoGaleria, url);
+          var $botao = $("<button>").attr({
+            type: "button",
+            class: "galeria__item",
+            "data-abrir-lightbox": "",
+            "data-protocolo": o.id,
+            "data-indice": indice,
+            "aria-label": "Ampliar fotografia " + (indice + 1) + " de " + fotos.length
+          });
+          $botao.append($fotoGaleria);
+          $botao.append('<span class="galeria__ampliar" aria-hidden="true"><svg class="icone"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg></span>');
+          $galeria.append($botao);
+        });
+      }
       var contagem = fotos.length === 1 ? "1 fotografia" : fotos.length + " fotografias";
       $detalhe.find("[data-galeria-contagem]").text(fotos.length ? contagem : "Sem fotografias");
     }
+  }
+
+  function mostrarDetalheVazio(rota, params) {
+    if (!{ ocorrencia: true, acompanhar: true, detalhe: true, triagem: true }[rota]) return;
+    var $detalhe = $("#app [data-detalhe]");
+    if (!$detalhe.length) return;
+    var id = params && params.id;
+    var o = id ? (ZELA.ocorrencias || {})[id] : null;
+    if (o) return;
+
+    $detalhe.prop("hidden", true);
+    $("[data-vazio-detalhe]").remove();
+    var semId = !id;
+    var titulo = "Ocorrência não encontrada";
+    var texto = "O protocolo indicado não existe ou já não está disponível.";
+    var href = app === "entidade" ? "#/fila" : (app === "cidadao" ? "#/inicio" : "#/mapa");
+    var acao = app === "entidade" ? "Voltar à fila" : (app === "cidadao" ? "Voltar às minhas ocorrências" : "Voltar ao mapa");
+
+    if (rota === "acompanhar" && semId) {
+      titulo = "Ainda não há ocorrências para acompanhar";
+      texto = "Registe um problema ou abra uma ocorrência na sua área para consultar o estado e o histórico.";
+      acao = "Ver as minhas ocorrências";
+    } else if (rota === "triagem" && semId) {
+      titulo = "Sem ocorrências para triagem";
+      texto = "As ocorrências registadas aparecerão aqui para confirmação da categoria e encaminhamento.";
+      acao = "Voltar à fila";
+    } else if ((rota === "detalhe" || rota === "triagem") && semId) {
+      titulo = "Sem ocorrências na fila";
+      texto = "Quando existirem ocorrências registadas, a ficha operacional aparecerá aqui.";
+      acao = "Voltar à fila";
+    } else if (rota === "ocorrencia" && semId) {
+      titulo = "Sem ocorrências públicas";
+      texto = "As ocorrências registadas aparecerão aqui e no mapa público.";
+      acao = "Voltar ao mapa";
+    }
+
+    var $vazio = $("<div>").addClass("vazio detalhe-vazio").attr("data-vazio-detalhe", "");
+    $vazio.append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-circle-info"></use></svg>');
+    $vazio.append($("<h2>").text(titulo));
+    $vazio.append($("<p>").text(texto));
+    $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", href).text(acao));
+    $detalhe.before($vazio);
+  }
+
+  function prepararTriagem() {
+    var $form = $("#app [data-form-triagem]");
+    if (!$form.length) return;
+
+    var $indisponivel = $form.find("[data-triagem-indisponivel]");
+    var $submeter = $form.find('button[type="submit"]');
+    var disponivel = !(typeof window.ZelaAPI === "undefined" ||
+      typeof window.ZelaAPI.encaminharOcorrencia !== "function");
+    $indisponivel.prop("hidden", disponivel);
+    $submeter.prop("disabled", !disponivel)
+      .attr("aria-disabled", String(!disponivel));
+    if (!disponivel) {
+      $submeter.attr("title", "O encaminhamento ainda não está disponível neste serviço.");
+    } else {
+      $submeter.removeAttr("title");
+    }
+
+    var $selectEntidade = $form.find("[data-select-entidade-triagem]");
+    var $ajudaEntidade = $form.find("[data-ajuda-entidade-triagem]");
+    var $selectDerivacao = $form.find("[data-select-derivacao-triagem]");
+    var $ajudaDerivacao = $form.find("[data-ajuda-derivacao-triagem]");
+
+    $selectDerivacao.empty()
+      .append($("<option>").val("").text("Sem derivações disponíveis"))
+      .prop("disabled", true);
+    $ajudaDerivacao.text("A API ainda não disponibiliza derivações. A lista aparecerá aqui quando estiver configurada.");
+
+    if (!window.ZelaAPI || typeof window.ZelaAPI.entidadesResponsaveis !== "function") {
+      $selectEntidade.empty().append($("<option>").val("").text("Entidades indisponíveis"));
+      $ajudaEntidade.text("Não foi possível consultar as entidades responsáveis neste serviço.");
+      return;
+    }
+
+    if (entidadesTriagemCache) {
+      preencherSelectEntidadesTriagem($selectEntidade, $ajudaEntidade, entidadesTriagemCache);
+      return;
+    }
+
+    $selectEntidade.empty().append($("<option>").val("").text("A carregar entidades…")).prop("disabled", true);
+    $ajudaEntidade.text("A carregar entidades responsáveis…");
+    window.ZelaAPI.entidadesResponsaveis()
+      .done(function (dados) {
+        entidadesTriagemCache = $.isArray(dados) ? dados : [];
+        if (!$selectEntidade.closest("body").length) return;
+        preencherSelectEntidadesTriagem($selectEntidade, $ajudaEntidade, entidadesTriagemCache);
+      })
+      .fail(function (xhr) {
+        if (!$selectEntidade.closest("body").length) return;
+        $selectEntidade.empty().append($("<option>").val("").text("Entidades indisponíveis")).prop("disabled", true);
+        var status = xhr && xhr.status;
+        if (status === 403) {
+          $ajudaEntidade.text("A lista de entidades está restrita a administradores neste serviço.");
+        } else {
+          $ajudaEntidade.text("Não foi possível carregar as entidades responsáveis. Tente novamente.");
+        }
+      });
+  }
+
+  var entidadesTriagemCache = null;
+
+  function preencherSelectEntidadesTriagem($select, $ajuda, entidades) {
+    $select.empty().append($("<option>").val("").text(entidades.length ? "Escolher entidade" : "Sem entidades registadas"));
+    $.each(entidades, function (_, entidade) {
+      $("<option>")
+        .val(entidade.id)
+        .text(entidade.name || ("Entidade " + entidade.id))
+        .appendTo($select);
+    });
+    $select.prop("disabled", !entidades.length);
+    $ajuda.text(entidades.length ?
+      entidades.length + (entidades.length === 1 ? " entidade disponível." : " entidades disponíveis.") :
+      "Ainda não existem entidades responsáveis registadas.");
   }
 
   function injetarAcoesDetalhe() {
@@ -954,15 +1344,17 @@
               '<span class="campo__rotulo">Categoria</span>' +
               '<select class="select" name="categoria" data-select-categoria></select>' +
             '</label>' +
-            '<div class="campo-duplo">' +
-              '<label class="campo">' +
-                '<span class="campo__rotulo">Latitude</span>' +
-                '<input class="input" name="lat" type="number" step="any">' +
-              '</label>' +
-              '<label class="campo">' +
-                '<span class="campo__rotulo">Longitude</span>' +
-                '<input class="input" name="lng" type="number" step="any">' +
-              '</label>' +
+            '<div class="campo" data-campo-localizacao>' +
+              '<span class="campo__rotulo">Localização no mapa</span>' +
+              '<div class="mapa mapa--form mapa--edicao" data-mapa-edicao role="application" aria-label="Mapa para ajustar a localização da ocorrência"></div>' +
+              '<button class="btn btn--secundario btn--pequeno botao-localizacao" type="button" data-usar-localizacao>' +
+                '<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-location-crosshairs"></use></svg>' +
+                'Usar a minha localização' +
+              '</button>' +
+              '<span class="campo__ajuda" data-form-coordenadas role="status" aria-live="polite">Clique no mapa para marcar o local.</span>' +
+              '<span class="campo__ajuda">Clique noutro ponto ou arraste o marcador para ajustar. Se não alterar, mantém-se a localização actual.</span>' +
+              '<input type="hidden" name="lat" value="">' +
+              '<input type="hidden" name="lng" value="">' +
             '</div>' +
             '<p class="aviso aviso--erro" data-erro-ocorrencia hidden></p>' +
             '<div class="acoes">' +
@@ -1009,6 +1401,33 @@
     return $dialogo;
   }
 
+  function temCoordenadasOcorrencia(o) {
+    if (!o || o.lat === null || o.lat === undefined || o.lat === "" ||
+        o.lng === null || o.lng === undefined || o.lng === "") return false;
+    return isFinite(Number(o.lat)) && isFinite(Number(o.lng));
+  }
+
+  function prepararMapaEdicaoOcorrencia($dialogo, o) {
+    var $mapa = $dialogo.find("[data-mapa-edicao]").first();
+    var mapaApi = window.ZELA && window.ZELA.mapas;
+    if (!$mapa.length || !mapaApi || typeof mapaApi.iniciarMarcadorFormulario !== "function") return;
+    var temCoordenadas = temCoordenadasOcorrencia(o);
+    var textoInicial = temCoordenadas ?
+      "Localização actual marcada no mapa. Clique noutro ponto ou arraste o marcador para corrigir." :
+      "Esta ocorrência ainda não tem localização. Clique no mapa para indicar o local.";
+    $dialogo.find("[data-form-coordenadas]").first().text(textoInicial);
+    mapaApi.iniciarMarcadorFormulario($mapa, {
+      $form: $dialogo.find("[data-form-editar-ocorrencia]").first(),
+      categoria: o && o.categoria ? o.categoria : "iluminacao",
+      estado: o && o.estado ? o.estado : "reportada",
+      zoom: temCoordenadas ? 16 : 13,
+      mostrarCoordenadas: false,
+      notaInicial: textoInicial,
+      notaVazia: "Esta ocorrência ainda não tem localização. Clique no mapa para indicar o local.",
+      notaMarcada: "Localização seleccionada no mapa."
+    });
+  }
+
   function abrirDialogoEdicaoOcorrencia(id) {
     var o = (ZELA.ocorrencias || {})[id];
     if (!o) return;
@@ -1021,8 +1440,9 @@
     $form.find("[name='titulo']").val(o.titulo || "");
     $form.find("[name='descricao']").val(o.descricao || "");
     $form.find("[name='rua']").val(o.rua || "");
-    $form.find("[name='lat']").val(isFinite(o.lat) ? o.lat : "");
-    $form.find("[name='lng']").val(isFinite(o.lng) ? o.lng : "");
+    var temCoordenadas = temCoordenadasOcorrencia(o);
+    $form.find("[name='lat']").val(temCoordenadas ? o.lat : "");
+    $form.find("[name='lng']").val(temCoordenadas ? o.lng : "");
     $form.find("[name='categoria']").val(o.categoria || "");
 
     function mostrar() {
@@ -1039,6 +1459,10 @@
         }
         $select.val(o.categoria);
         if (!$dialogo[0].open) $dialogo[0].showModal();
+        prepararMapaEdicaoOcorrencia($dialogo, o);
+        window.setTimeout(function () {
+          $(document).trigger("zela:redimensionar");
+        }, 90);
       });
     }
     mostrar();
@@ -1055,6 +1479,10 @@
 
   function recarregarPagina() {
     var actual = parametros();
+    if (!actual.params.id) {
+      var $detalhe = $("#app [data-detalhe][data-detalhe-id]");
+      if ($detalhe.length) actual.params.id = $detalhe.attr("data-detalhe-id");
+    }
     carregar(actual.rota, actual.params, { rolar: false });
   }
 
@@ -1303,10 +1731,10 @@
       $form[0].reset();
       $form.prop("hidden", false);
       $form.find(".campo--erro").removeClass("campo--erro");
+      limparFotosReporte($form);
     }
     $dialogo.find("[data-reportar-sucesso]").prop("hidden", true);
     $dialogo.find("[data-reportar-protocolo]").text("Por atribuir");
-    $dialogo.find("[data-foto-preview]").prop("hidden", true).empty();
   });
 
   $(document).on("click", "[data-recarregar]", function () {
@@ -1461,6 +1889,118 @@
 
   /* Formulário de reporte */
   var LIMITE_FOTO = 5 * 1024 * 1024;
+  var LIMITE_TOTAL_FOTOS = 15 * 1024 * 1024;
+  var MAX_FOTOS = 4;
+
+  function formatoFotoValido(ficheiro) {
+    if (!ficheiro) return false;
+    var tipo = String(ficheiro.type || "").toLowerCase();
+    if (tipo) return tipo === "image/png" || tipo === "image/jpeg" || tipo === "image/jpg";
+    return /\.(png|jpe?g)$/i.test(String(ficheiro.name || ""));
+  }
+
+  function validarFotosReporte(fotos) {
+    if (!fotos || !fotos.length) return "";
+    if (fotos.length > MAX_FOTOS) {
+      return "Pode adicionar no máximo " + MAX_FOTOS + " fotografias.";
+    }
+    var total = 0;
+    for (var i = 0; i < fotos.length; i += 1) {
+      var ficheiro = fotos[i];
+      if (!formatoFotoValido(ficheiro)) {
+        return "As fotografias devem ser ficheiros JPG ou PNG.";
+      }
+      if (ficheiro.size > LIMITE_FOTO) {
+        return "Cada fotografia não pode exceder 5 MB.";
+      }
+      total += Number(ficheiro.size) || 0;
+    }
+    if (total > LIMITE_TOTAL_FOTOS) {
+      return "O conjunto de fotografias não pode exceder 15 MB.";
+    }
+    return "";
+  }
+
+  function fotosReporte($form) {
+    var guardadas = $form.data("fotosReporte");
+    if ($.isArray(guardadas)) return guardadas;
+    var input = $form.find("input[type='file'][name='fotos']")[0];
+    return input && input.files ? Array.prototype.slice.call(input.files) : [];
+  }
+
+  function revogarPreviewsReporte($form) {
+    var urls = $form.data("previewUrls");
+    if (!$.isArray(urls) || !window.URL || typeof window.URL.revokeObjectURL !== "function") return;
+    $.each(urls, function (_, url) {
+      try { window.URL.revokeObjectURL(url); } catch (erro) { /* ignorar */ }
+    });
+    $form.removeData("previewUrls");
+  }
+
+  function renderizarPreviewsReporte($form) {
+    var $preview = $form.find("[data-foto-preview]");
+    if (!$preview.length) return;
+    revogarPreviewsReporte($form);
+    var fotos = fotosReporte($form);
+    $preview.empty().prop("hidden", !fotos.length);
+    if (!fotos.length) return;
+
+    var urls = [];
+    $.each(fotos, function (indice, ficheiro) {
+      var url = window.URL && typeof window.URL.createObjectURL === "function" ?
+        window.URL.createObjectURL(ficheiro) : "";
+      if (url) urls.push(url);
+      var $item = $("<figure>").addClass("foto-preview__item");
+      if (url) {
+        $item.append($("<img>").attr({
+          src: url,
+          alt: "Pré-visualização da fotografia " + (indice + 1)
+        }));
+      }
+      $item.append($("<figcaption>").text(ficheiro.name || ("Fotografia " + (indice + 1))));
+      var $remover = $("<button>").attr({
+        type: "button",
+        class: "foto-preview__remover",
+        "data-remover-foto": indice,
+        "aria-label": "Remover fotografia " + (indice + 1)
+      });
+      $remover.append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-xmark"></use></svg>');
+      $item.append($remover);
+      $preview.append($item);
+    });
+    $form.data("previewUrls", urls);
+  }
+
+  function sincronizarInputFotos($form, fotos) {
+    var input = $form.find("input[type='file'][name='fotos']")[0];
+    if (!input) return;
+    try {
+      if (typeof window.DataTransfer === "function") {
+        var transferencia = new window.DataTransfer();
+        $.each(fotos, function (_, ficheiro) { transferencia.items.add(ficheiro); });
+        input.files = transferencia.files;
+      } else if (!fotos.length) {
+        input.value = "";
+      }
+    } catch (erro) {
+      if (!fotos.length) input.value = "";
+    }
+  }
+
+  function definirFotosReporte($form, fotos) {
+    $form.data("fotosReporte", fotos || []);
+    sincronizarInputFotos($form, fotos || []);
+    renderizarPreviewsReporte($form);
+  }
+
+  function limparFotosReporte($form) {
+    if (!$form || !$form.length) return;
+    revogarPreviewsReporte($form);
+    $form.removeData("fotosReporte");
+    var input = $form.find("input[type='file'][name='fotos']")[0];
+    if (input) input.value = "";
+    $form.find("[data-foto-preview]").prop("hidden", true).empty();
+  }
 
   function idCategoriaSeleccionada($select) {
     var valor = $select.val();
@@ -1534,10 +2074,10 @@
       return;
     }
 
-    var inputFoto = $form.find("[name='foto']")[0];
-    var fotografia = inputFoto && inputFoto.files && inputFoto.files[0] ? inputFoto.files[0] : null;
-    if (fotografia && fotografia.size > LIMITE_FOTO) {
-      toast("A fotografia não pode exceder 5 MB.", "erro");
+    var fotografias = fotosReporte($form);
+    var erroFotos = validarFotosReporte(fotografias);
+    if (erroFotos) {
+      toast(erroFotos, "erro");
       return;
     }
 
@@ -1581,17 +2121,18 @@
 
             var concluir = function () {
               finalizar();
+              limparFotosReporte($form);
               mostrarSucessoReporte($form, protocolo);
               sincronizarPaginaOcorrencias();
               toast("Ocorrência recebida.");
             };
 
-            if (!fotografia || typeof window.ZelaAPI.enviarImagens !== "function") {
+            if (!fotografias.length || typeof window.ZelaAPI.enviarImagens !== "function") {
               concluir();
               return;
             }
 
-            window.ZelaAPI.enviarImagens(protocolo, fotografia)
+            window.ZelaAPI.enviarImagens(protocolo, fotografias)
               .done(function (respostaImagem) {
                 if (respostaImagem && respostaImagem.occurrenceId) {
                   guardarOcorrenciaApi(respostaImagem);
@@ -1600,10 +2141,11 @@
               })
               .fail(function (xhr) {
                 finalizar();
+                limparFotosReporte($form);
                 mostrarSucessoReporte($form, protocolo);
                 sincronizarPaginaOcorrencias();
                 var motivo = window.ZelaAPI.mensagemErro ? window.ZelaAPI.mensagemErro(xhr) : "";
-                toast("Ocorrência registada, mas a fotografia não foi enviada." +
+                toast("Ocorrência registada, mas as fotografias não foram enviadas." +
                   (motivo ? " " + motivo : ""), "erro");
               });
           })
@@ -1621,18 +2163,28 @@
   });
 
   $(document).on("change", "[data-form-reportar] input[type='file']", function () {
-    var ficheiro = this.files && this.files[0];
-    var $preview = $(this).closest("form").find("[data-foto-preview]");
-    if (!ficheiro || !$preview.length) return;
-    if (ficheiro.size > LIMITE_FOTO) {
+    var $input = $(this);
+    var $form = $input.closest("form");
+    var ficheiros = this.files ? Array.prototype.slice.call(this.files) : [];
+    if (!ficheiros.length) return;
+    var erro = validarFotosReporte(ficheiros);
+    if (erro) {
       this.value = "";
-      $preview.prop("hidden", true).empty();
-      toast("A fotografia não pode exceder 5 MB.", "erro");
+      toast(erro, "erro");
       return;
     }
-    var url = window.URL.createObjectURL(ficheiro);
-    $preview.empty().append($("<img>").attr("src", url).attr("alt", "Pré-visualização da fotografia"));
-    $preview.prop("hidden", false);
+    definirFotosReporte($form, ficheiros);
+  });
+
+  $(document).on("click", "[data-remover-foto]", function (evento) {
+    evento.preventDefault();
+    var $botao = $(this);
+    var $form = $botao.closest("form");
+    var indice = Number($botao.attr("data-remover-foto"));
+    var fotos = fotosReporte($form).slice();
+    if (!isFinite(indice) || indice < 0 || indice >= fotos.length) return;
+    fotos.splice(indice, 1);
+    definirFotosReporte($form, fotos);
   });
 
   $(document).on("input change", ".campo [required]", function () {
@@ -1673,11 +2225,15 @@
     $botao.prop("disabled", true);
     window.ZelaAPI.atualizarOcorrencia(id, { status: status })
       .done(function (resposta) {
-        guardarOcorrenciaApi(resposta);
+        var actualizada = guardarOcorrenciaApi(resposta);
+        var estadoFinal = actualizada ? actualizada.estado : novo;
         preencherDetalhe(parametros().rota, { id: id });
         injetarAcoesDetalhe();
-        var e = ZELA.estados[novo] || ZELA.estados.reportada;
+        var $selectActual = $form.find("[data-select-estado]");
+        if ($selectActual.length && estadoFinal) $selectActual.val(estadoFinal);
+        var e = ZELA.estados[estadoFinal] || ZELA.estados.reportada;
         toast("Estado actualizado para " + e.nome + ".");
+        $(document).trigger("app:pagina", [{ rota: parametros().rota, params: { id: id }, app: app }]);
       })
       .fail(function (xhr) {
         var mensagem = window.ZelaAPI.mensagemErro ?
@@ -1713,11 +2269,15 @@
     };
     var categoryId = idCategoriaSeleccionada($form.find("[name='categoria']"));
     if (categoryId !== null) dados.categoryId = categoryId;
-    var latValor = $.trim($form.find("[name='lat']").val());
-    var lngValor = $.trim($form.find("[name='lng']").val());
+    var latValor = $.trim($form.find("[name='lat']").val() || "");
+    var lngValor = $.trim($form.find("[name='lng']").val() || "");
     if (latValor !== "" && lngValor !== "") {
-      dados.latitude = Number(latValor);
-      dados.longitude = Number(lngValor);
+      var latitude = Number(latValor);
+      var longitude = Number(lngValor);
+      if (isFinite(latitude) && isFinite(longitude)) {
+        dados.latitude = latitude;
+        dados.longitude = longitude;
+      }
     }
 
     var $botao = $form.find("button[type='submit']");
@@ -1900,8 +2460,58 @@
 
   $(document).on("submit", "[data-form-triagem]", function (evento) {
     evento.preventDefault();
-    toast("Ocorrência encaminhada para a entidade responsável.");
-    window.location.hash = "#/fila";
+    var $form = $(this);
+    var $detalhe = $form.closest("[data-detalhe]");
+    var id = $detalhe.attr("data-detalhe-id") || "";
+    if (!id) {
+      toast("Seleccione uma ocorrência para encaminhar.", "erro");
+      return;
+    }
+    if (!window.ZelaAPI || typeof window.ZelaAPI.encaminharOcorrencia !== "function") {
+      $form.find("[data-triagem-indisponivel]").prop("hidden", false);
+      toast("O encaminhamento ainda não está disponível no serviço.", "erro");
+      return;
+    }
+
+    var entidade = $form.find("[name='entidade']").val();
+    var derivacao = $form.find("[name='derivacao']").val();
+    var $campoEntidade = $form.find("[name='entidade']").closest(".campo");
+    var $campoDerivacao = $form.find("[name='derivacao']").closest(".campo");
+    $campoEntidade.removeClass("campo--erro");
+    $campoDerivacao.removeClass("campo--erro");
+    if (!entidade) {
+      $campoEntidade.addClass("campo--erro");
+      toast("Escolha a entidade responsável.", "erro");
+      return;
+    }
+    if (!derivacao) {
+      $campoDerivacao.addClass("campo--erro");
+      toast("Escolha a derivação responsável.", "erro");
+      return;
+    }
+
+    var $botao = $form.find('button[type="submit"]');
+    $botao.prop("disabled", true).attr("aria-busy", "true");
+    window.ZelaAPI.encaminharOcorrencia(id, {
+      responsibleEntityId: Number(entidade),
+      derivationId: derivacao,
+      priority: $form.find("[name='prioridade']").val(),
+      deadlineDays: Number($form.find("[name='prazo']").val()),
+      note: $.trim($form.find("[name='nota_triagem']").val())
+    })
+      .done(function (resposta) {
+        if (resposta) guardarOcorrenciaApi(resposta);
+        toast("Ocorrência encaminhada para a entidade responsável.");
+        window.location.hash = "#/fila";
+      })
+      .fail(function (xhr) {
+        var mensagem = window.ZelaAPI.mensagemErro ?
+          window.ZelaAPI.mensagemErro(xhr) : "Não foi possível encaminhar a ocorrência.";
+        toast(mensagem, "erro");
+      })
+      .always(function () {
+        $botao.prop("disabled", false).removeAttr("aria-busy");
+      });
   });
 
   /* Escopo da entidade */

@@ -56,14 +56,15 @@
       </label>
 
       <div class="campo">
-        <span class="campo__rotulo">Fotografia <span class="texto-fraco">(opcional)</span></span>
+        <span class="campo__rotulo">Fotografias <span class="texto-fraco">(opcional · até 4)</span></span>
         <label class="dropzone">
           <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-camera"></use></svg>
-          <strong>Escolher uma imagem</strong>
-          <span>JPG ou PNG, até 5 MB. Uma fotografia ajuda bastante.</span>
-          <input class="input" name="foto" type="file" accept="image/png,image/jpeg">
+          <strong>Escolher imagens</strong>
+          <span>JPG ou PNG, até 5 MB cada · máximo 4 imagens · 15 MB no total.</span>
+          <input class="input" name="fotos" type="file" accept="image/png,image/jpeg" multiple>
         </label>
         <div class="foto-preview" data-foto-preview hidden></div>
+        <span class="campo__ajuda">Pode juntar até 4 fotografias. A primeira será usada como miniatura.</span>
       </div>
 
       <label class="campo">

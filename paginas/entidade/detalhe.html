@@ -76,14 +76,13 @@
     <form class="actualizacao" data-form-estado>
       <div class="flex flex--entre">
         <h2>Actualizar estado</h2>
-        <span class="texto-fraco texto-micro">Actualizado a —</span>
+        <span class="texto-fraco texto-micro">Actualizado a <span data-campo="actualizacao">—</span></span>
       </div>
       <div class="campo-duplo">
         <label class="campo">
           <span class="campo__rotulo">Novo estado</span>
           <select class="select" data-select-estado>
             <option value="reportada">Reportada</option>
-            <option value="analise">Em análise</option>
             <option value="resolucao">Em resolução</option>
             <option value="resolvida">Resolvida</option>
             <option value="cancelada">Cancelada</option>
@@ -101,7 +100,7 @@
       </label>
       <div class="acoes">
         <button class="btn" type="submit">Guardar actualização</button>
-        <a class="btn btn--secundario" href="#/triagem">Reencaminhar</a>
+        <a class="btn btn--secundario" href="#/triagem" data-campo="link-reencaminhar">Reencaminhar</a>
       </div>
     </form>
 
