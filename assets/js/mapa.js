@@ -710,8 +710,8 @@
     var pontos = [];
 
     $.each(window.ZELA.ocorrencias, function (_, o) {
-      if ((o.entidade || "").toLowerCase() !== entidade) return;
-      if (derivacao && o.derivacao !== derivacao) return;
+      if (entidade && (o.entidade || "").toLowerCase() !== entidade) return;
+      if (derivacao && o.derivacao && o.derivacao !== derivacao) return;
       var item = itemDeDados(o);
       var marcador = adicionarMarcador(mapa, item, grupo, { mostrarEntidade: true, rota: "detalhe" });
       if (marcador) {

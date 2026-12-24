@@ -190,6 +190,48 @@
     return pedido("GET", "/categories");
   }
 
+  function listarOcorrencias() {
+    return pedido("GET", "/occurrences");
+  }
+
+  function obterOcorrencia(id) {
+    return pedido("GET", "/occurrences/" + encodeURIComponent(id));
+  }
+
+  function criarOcorrencia(dados) {
+    return pedido("POST", "/occurrences", dados);
+  }
+
+  function atualizarOcorrencia(id, dados) {
+    return pedido("PUT", "/occurrences/" + encodeURIComponent(id), dados);
+  }
+
+  function removerOcorrencia(id) {
+    return pedido("DELETE", "/occurrences/" + encodeURIComponent(id));
+  }
+
+  function enviarImagens(occurrenceId, imagens) {
+    var formData = new window.FormData();
+    var ficheiros = $.isArray(imagens) ? imagens : (imagens ? [imagens] : []);
+    $.each(ficheiros, function (_, ficheiro) {
+      formData.append("images", ficheiro);
+    });
+
+    var opcoes = {
+      url: API_BASE + "/occurrences/" + encodeURIComponent(occurrenceId) + "/images",
+      method: "POST",
+      dataType: "json",
+      processData: false,
+      contentType: false,
+      data: formData,
+      headers: {}
+    };
+    if (token()) {
+      opcoes.headers.Authorization = "Bearer " + token();
+    }
+    return $.ajax(opcoes);
+  }
+
   window.ZelaAPI = {
     base: API_BASE,
     token: token,
@@ -206,6 +248,12 @@
     logout: logout,
     utilizadorActual: utilizadorActual,
     categorias: categorias,
+    listarOcorrencias: listarOcorrencias,
+    obterOcorrencia: obterOcorrencia,
+    criarOcorrencia: criarOcorrencia,
+    atualizarOcorrencia: atualizarOcorrencia,
+    removerOcorrencia: removerOcorrencia,
+    enviarImagens: enviarImagens,
     mensagemErro: mensagemErro
   };
 })(window, jQuery);
