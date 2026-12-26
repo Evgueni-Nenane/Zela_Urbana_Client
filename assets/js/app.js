@@ -915,7 +915,9 @@
     $lb.find("[data-lightbox-legenda]").text("Fotografia " + (indice + 1) + " de " + total);
 
     var multiplas = total > 1;
+    $lb.toggleClass("lightbox--unica", !multiplas);
     $lb.find("[data-lightbox-anterior], [data-lightbox-seguinte]").prop("hidden", !multiplas);
+    $lb.find("[data-lightbox-contador], [data-lightbox-legenda]").prop("hidden", !multiplas);
     var $tira = $lb.find("[data-lightbox-tira]");
     $tira.empty().prop("hidden", !multiplas);
     if (multiplas) {
