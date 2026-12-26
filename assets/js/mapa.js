@@ -7,6 +7,29 @@
 
   var registos = [];
   var promessaCarto = null;
+  var cacheNominatim = {};
+  var NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse";
+
+  function extrairRuaNominatim(resposta) {
+    var endereco = (resposta && resposta.address) || {};
+    var campos = [
+      "road",
+      "street",
+      "avenue",
+      "pedestrian",
+      "footway",
+      "path",
+      "cycleway",
+      "service",
+      "residential",
+      "unclassified"
+    ];
+    for (var i = 0; i < campos.length; i += 1) {
+      var valor = endereco[campos[i]];
+      if (valor && $.trim(valor)) return $.trim(valor);
+    }
+    return "";
+  }
 
   var MOSAICOS = {
     url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
@@ -680,8 +703,30 @@
     var $campos = $form.length ? $form : $elemento.parent();
     var $lat = $campos.find("[name='lat']").first();
     var $lng = $campos.find("[name='lng']").first();
+    var $rua = $campos.find("[name='rua']").first();
+    var $ruaEstado = $campos.find("[data-rua-estado]").first();
     var $nota = $ambito.find("[data-form-coordenadas]").first();
     var $botaoLocalizacao = $ambito.find("[data-usar-localizacao]").first();
+    var pedidoRua = null;
+    var temporizadorRua = null;
+    var geracaoRua = 0;
+    var ultimaChaveRua = "";
+
+    var cancelarAnterior = $form.data("cancelar-geocodificacao");
+    if (typeof cancelarAnterior === "function") cancelarAnterior();
+
+    function cancelarGeocodificacao() {
+      if (temporizadorRua) {
+        window.clearTimeout(temporizadorRua);
+        temporizadorRua = null;
+      }
+      if (pedidoRua && typeof pedidoRua.abort === "function") {
+        pedidoRua.abort();
+        pedidoRua = null;
+      }
+      geracaoRua += 1;
+    }
+    $form.data("cancelar-geocodificacao", cancelarGeocodificacao);
 
     var latValor = $.trim($lat.val() || "");
     var lngValor = $.trim($lng.val() || "");
@@ -717,6 +762,63 @@
       $lng.val(latlng.lng.toFixed(6));
     }
 
+    function definirEstadoRua(texto) {
+      if ($ruaEstado.length) $ruaEstado.text(texto || "");
+    }
+
+    function aplicarRua(rua, chave) {
+      if (chave !== ultimaChaveRua) return;
+      if ($rua.length) $rua.val(rua || "");
+      if (rua) {
+        definirEstadoRua("Rua ou avenida identificada automaticamente a partir do ponto marcado.");
+      } else {
+        definirEstadoRua("Não foi possível identificar a rua neste ponto. Pode enviar a ocorrência sem indicar a rua.");
+      }
+    }
+
+    function actualizarRua(latlng) {
+      if (!$rua.length) return;
+      if (temporizadorRua) {
+        window.clearTimeout(temporizadorRua);
+        temporizadorRua = null;
+      }
+      if (pedidoRua && typeof pedidoRua.abort === "function") {
+        pedidoRua.abort();
+        pedidoRua = null;
+      }
+      var chave = latlng.lat.toFixed(5) + "," + latlng.lng.toFixed(5);
+      ultimaChaveRua = chave;
+      var geracao = ++geracaoRua;
+      if (Object.prototype.hasOwnProperty.call(cacheNominatim, chave)) {
+        aplicarRua(cacheNominatim[chave], chave);
+        return;
+      }
+      definirEstadoRua("A obter a rua ou avenida a partir do ponto marcado…");
+      temporizadorRua = window.setTimeout(function () {
+        temporizadorRua = null;
+        var url = NOMINATIM_URL +
+          "?format=jsonv2&lat=" + encodeURIComponent(latlng.lat.toFixed(6)) +
+          "&lon=" + encodeURIComponent(latlng.lng.toFixed(6)) +
+          "&addressdetails=1&accept-language=pt";
+        pedidoRua = $.ajax({
+          url: url,
+          method: "GET",
+          dataType: "json",
+          timeout: 8000
+        }).done(function (resposta) {
+          if (geracao !== geracaoRua) return;
+          var rua = extrairRuaNominatim(resposta);
+          if (rua) cacheNominatim[chave] = rua;
+          aplicarRua(rua, chave);
+        }).fail(function (xhr, estado) {
+          if (estado === "abort" || geracao !== geracaoRua) return;
+          aplicarRua("", chave);
+        }).always(function () {
+          if (geracao === geracaoRua) pedidoRua = null;
+        });
+      }, 300);
+    }
+
     function garantirMarcador(latlng) {
       if (marcador) return marcador;
       marcador = L.marker(latlng, { icon: icone, draggable: true }).addTo(mapa);
@@ -724,6 +826,7 @@
         var ponto = marcador.getLatLng();
         escreverCampos(ponto);
         actualizarNota(ponto);
+        actualizarRua(ponto);
       });
       return marcador;
     }
@@ -732,6 +835,7 @@
       garantirMarcador(latlng).setLatLng(latlng);
       escreverCampos(latlng);
       actualizarNota(latlng);
+      actualizarRua(latlng);
     }
 
     if (temInicial) {

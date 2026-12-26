@@ -185,9 +185,9 @@
             <span class="campo__erro">Escolha uma categoria.</span>
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Rua ou avenida</span>
-            <input class="input" name="rua" type="text" placeholder="Ex.: Rua ou avenida, junto ao número" required>
-            <span class="campo__erro">Indique a rua ou avenida.</span>
+            <span class="campo__rotulo">Rua ou avenida <span class="texto-fraco">(automático)</span></span>
+            <input class="input" name="rua" type="text" maxlength="150" placeholder="Preenchida pelo ponto no mapa" readonly aria-readonly="true">
+            <span class="campo__ajuda" data-rua-estado>A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.</span>
           </label>
         </div>
 

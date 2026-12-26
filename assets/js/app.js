@@ -1346,8 +1346,9 @@
               '<textarea class="textarea" name="descricao" rows="4"></textarea>' +
             '</label>' +
             '<label class="campo">' +
-              '<span class="campo__rotulo">Rua ou avenida</span>' +
-              '<input class="input" name="rua" type="text" maxlength="150">' +
+              '<span class="campo__rotulo">Rua ou avenida <span class="texto-fraco">(automático)</span></span>' +
+              '<input class="input" name="rua" type="text" maxlength="150" placeholder="Preenchida pelo ponto no mapa" readonly aria-readonly="true">' +
+              '<span class="campo__ajuda" data-rua-estado>A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.</span>' +
             '</label>' +
             '<label class="campo">' +
               '<span class="campo__rotulo">Categoria</span>' +
@@ -1375,6 +1376,11 @@
       '</dialog>'
     );
     $dialogo.appendTo("body");
+    $dialogo.on("close", function () {
+      var $form = $dialogo.find("[data-form-editar-ocorrencia]").first();
+      var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
+      if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+    });
     return $dialogo;
   }
 
@@ -1449,6 +1455,9 @@
     $form.find("[name='titulo']").val(o.titulo || "");
     $form.find("[name='descricao']").val(o.descricao || "");
     $form.find("[name='rua']").val(o.rua || "");
+    $form.find("[data-rua-estado]").text(o.rua ?
+      "Rua actual da ocorrência. Arraste o marcador ou clique noutro ponto para actualizar automaticamente." :
+      "A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.");
     var temCoordenadas = temCoordenadasOcorrencia(o);
     $form.find("[name='lat']").val(temCoordenadas ? o.lat : "");
     $form.find("[name='lng']").val(temCoordenadas ? o.lng : "");
@@ -1741,6 +1750,11 @@
       $form.prop("hidden", false);
       $form.find(".campo--erro").removeClass("campo--erro");
       limparFotosReporte($form);
+      $form.find("[data-rua-estado]").text("A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.");
+    }
+    if ($form.length) {
+      var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
+      if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
     }
     $dialogo.find("[data-reportar-sucesso]").prop("hidden", true);
     $dialogo.find("[data-reportar-protocolo]").text("Por atribuir");
@@ -2112,11 +2126,12 @@
         var dados = {
           title: $.trim($form.find("[name='titulo']").val()),
           description: $.trim($form.find("[name='descricao']").val()),
-          street: $.trim($form.find("[name='rua']").val()),
           categoryId: categoryId,
           latitude: latitude,
           longitude: longitude
         };
+        var rua = $.trim($form.find("[name='rua']").val());
+        if (rua) dados.street = rua;
 
         window.ZelaAPI.criarOcorrencia(dados)
           .done(function (resposta) {
@@ -2274,7 +2289,7 @@
     var dados = {
       title: $.trim($form.find("[name='titulo']").val()),
       description: $.trim($form.find("[name='descricao']").val()),
-      street: $.trim($form.find("[name='rua']").val())
+      street: $.trim($form.find("[name='rua']").val()) || null
     };
     var categoryId = idCategoriaSeleccionada($form.find("[name='categoria']"));
     if (categoryId !== null) dados.categoryId = categoryId;

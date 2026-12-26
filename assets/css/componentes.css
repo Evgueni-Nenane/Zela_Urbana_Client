@@ -763,6 +763,17 @@ button.chip {
   font-size: 0.8125rem;
 }
 
+.input[readonly] {
+  background: var(--superficie-2);
+  color: var(--tinta-2);
+  cursor: default;
+}
+
+.input[readonly]:focus {
+  border-color: var(--linha-forte);
+  box-shadow: none;
+}
+
 .campo__password {
   position: relative;
   display: block;
