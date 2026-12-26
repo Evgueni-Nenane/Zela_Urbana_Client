@@ -822,6 +822,7 @@
 
   function definirPagina(rota) {
     var grupo = (NAV[app] || {})[rota] || "";
+    $corpo.toggleClass("rota-mapa", rota === "mapa");
     $("[data-nav]").each(function () {
       var $item = $(this);
       if (grupo && $item.data("nav") === grupo) {

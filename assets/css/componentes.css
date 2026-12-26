@@ -2353,6 +2353,73 @@ button.chip {
   font-size: 0.7rem;
 }
 
+/* No desktop a página de mapa ocupa a janela sem obrigar a rolar. */
+@media (min-width: 901px) {
+  body.rota-mapa[data-app="publico"] #app > .container.seccao {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: calc(100vh - 73px);
+    height: calc(100dvh - 73px);
+    padding-block: var(--e-3) var(--e-4);
+  }
+
+  body.rota-mapa[data-app="cidadao"] .app-shell,
+  body.rota-mapa[data-app="entidade"] .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.rota-mapa[data-app="cidadao"] .app-principal,
+  body.rota-mapa[data-app="entidade"] .app-principal {
+    min-height: 0;
+  }
+
+  body.rota-mapa[data-app="cidadao"] .app-conteudo,
+  body.rota-mapa[data-app="entidade"] .app-conteudo {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--e-4) var(--e-6);
+    overflow: hidden;
+  }
+
+  body.rota-mapa[data-app="cidadao"] .app-conteudo > .container.seccao,
+  body.rota-mapa[data-app="entidade"] .app-conteudo > .container.seccao {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  body.rota-mapa .titulo-pagina {
+    margin-bottom: var(--e-3);
+  }
+
+  body.rota-mapa .mapa-pagina__vista {
+    display: none;
+  }
+
+  body.rota-mapa .mapa-pagina {
+    min-height: 0;
+    margin-top: var(--e-3);
+  }
+
+  body.rota-mapa .mapa-pagina__painel {
+    min-height: 0;
+  }
+
+  body.rota-mapa .mapa-pagina__lista {
+    max-height: none;
+  }
+
+  body.rota-mapa .mapa-pagina__mapa .mapa {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
 @media (max-width: 900px) {
   .mapa-pagina {
     display: block;
