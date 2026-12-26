@@ -1056,10 +1056,30 @@
         $campo.attr("href", "#/triagem?id=" + encodeURIComponent(o.id));
         return;
       }
+      if (chave === "district") {
+        $campo.text([o.district, o.districtType].filter(Boolean).join(" · ") || "—");
+        return;
+      }
       if (o[chave] !== undefined) {
         var valor = o[chave];
         $campo.text(valor === "" || valor === null ? "—" : valor);
       }
+    });
+
+    $detalhe.find("[data-localizacao-linha]").each(function () {
+      var $linha = $(this);
+      var $rotulo = $linha.find("[data-localizacao-rotulo]").first();
+      var $valor = $linha.find("[data-localizacao-valor]").first();
+      var bairro = $.trim(o.neighborhood || "");
+      var posto = $.trim(o.administrativePost || "");
+      if (bairro) {
+        $rotulo.text("Bairro");
+        $valor.text(bairro);
+      } else {
+        $rotulo.text("Posto administrativo");
+        $valor.text(posto || "—");
+      }
+      $linha.prop("hidden", false);
     });
 
     var $historico = $detalhe.find("[data-historico]");
@@ -1644,7 +1664,6 @@
       $gatilho.data("derivacao-entidade") ||
       $dialogo.find("[name='entidade-derivacao'] option").first().val() || ""
     );
-    $dialogo.find("[name='bairros']").prop("checked", false);
     $dialogo.find("[name='activa-derivacao']").prop("checked", true);
     $dialogo.find(".campo").removeClass("campo--erro");
     $dialogo.data("derivacao-original", nome);
@@ -1663,7 +1682,6 @@
       }
     }
     $dialogo.find("[name='area-escopo']").val($gatilho.data("derivacao-area") || "");
-    $dialogo.find("[name='bairros-escopo']").prop("checked", false);
     $dialogo.data("derivacao-nome", nome);
   }
 
