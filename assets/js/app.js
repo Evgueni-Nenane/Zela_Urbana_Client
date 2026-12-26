@@ -2280,7 +2280,7 @@
     var dados = {
       title: $.trim($form.find("[name='titulo']").val()),
       description: $.trim($form.find("[name='descricao']").val()),
-      street: $.trim($form.find("[name='rua']").val()) || null
+      street: $.trim($form.find("[name='rua']").val())
     };
     var categoryId = idCategoriaSeleccionada($form.find("[name='categoria']"));
     if (categoryId !== null) dados.categoryId = categoryId;
