@@ -80,7 +80,7 @@
       minZoom: 11,
       maxZoom: 19,
       zoomSnap: 1,
-      scrollWheelZoom: false
+      scrollWheelZoom: true
     }, opcoes || {}));
     registos.push({ mapa: mapa, elemento: elemento, marcadores: [], grupo: null });
     return mapa;
@@ -395,7 +395,7 @@
 
   function iniciarCidade($elemento) {
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
-    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
     var pontos = [];
@@ -416,7 +416,7 @@
 
   function iniciarAdmin($elemento) {
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
-    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
     var pontos = [];
@@ -441,7 +441,7 @@
     var $painel = $("[data-painel-cidadao]").first();
     if (!$painel.length) return;
 
-    var mapa = criarMapa($elemento[0], { center: [-25.958, 32.58], zoom: 13, scrollWheelZoom: false });
+    var mapa = criarMapa($elemento[0], { center: [-25.958, 32.58], zoom: 13 });
     mosaicos(mapa);
     var grupo = L.layerGroup().addTo(mapa);
     var entradas = [];
@@ -617,8 +617,8 @@
     var lng = Number($elemento.data("lng"));
     var temCoordenadas = isFinite(lat) && isFinite(lng);
     var mapa = criarMapa($elemento[0], temCoordenadas ?
-      { center: [lat, lng], zoom: 16, scrollWheelZoom: false } :
-      { zoom: 12, scrollWheelZoom: false });
+      { center: [lat, lng], zoom: 16 } :
+      { zoom: 12 });
     mosaicos(mapa);
     mapa.zoomControl.remove();
 
@@ -736,8 +736,7 @@
       isFinite(latInicial) && isFinite(lngInicial);
 
     var opcoesMapa = {
-      zoom: temInicial ? (opcoes.zoomInicial || 16) : (opcoes.zoom || 14),
-      scrollWheelZoom: false
+      zoom: temInicial ? (opcoes.zoomInicial || 16) : (opcoes.zoom || 14)
     };
     if (temInicial) opcoesMapa.center = [latInicial, lngInicial];
 
@@ -871,7 +870,6 @@
     var mapa = criarMapa($elemento[0], { zoom: 13 });
     mosaicos(mapa);
     mapa.dragging.disable();
-    mapa.scrollWheelZoom.disable();
     mapa.doubleClickZoom.disable();
     mapa.boxZoom.disable();
     mapa.keyboard.disable();
@@ -914,7 +912,7 @@
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
     var entidade = ($elemento.data("entidade") || "").toString().toLowerCase();
     var derivacao = ($elemento.data("derivacao") || "").toString();
-    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
     var pontos = [];
@@ -951,7 +949,7 @@
     var nome = opcoes.nome || "";
     var bairro = opcoes.bairro || "";
     var mapaAnterior = registos.length;
-    var mapa = criarMapa($elemento[0], { zoom: 12, scrollWheelZoom: false });
+    var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
     var pontos = [];
