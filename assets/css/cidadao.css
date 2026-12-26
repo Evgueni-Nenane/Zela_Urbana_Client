@@ -349,6 +349,7 @@
 }
 
 .cidadao-mapa__grade {
+  --altura-mapa-cidadao: clamp(420px, 54vh, 560px);
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
   align-items: stretch;
@@ -356,18 +357,30 @@
 }
 
 .mapa--cidadao {
-  height: 400px;
-  min-height: 340px;
+  height: var(--altura-mapa-cidadao);
+  min-height: 420px;
 }
 
 .cidadao-painel {
   display: grid;
   align-content: start;
   gap: var(--e-3);
+  min-width: 0;
+  max-height: var(--altura-mapa-cidadao);
   padding: var(--e-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--linha);
   border-radius: var(--raio);
   background: var(--superficie-2);
+}
+
+.cidadao-painel__descricao {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .cidadao-painel__topo {
@@ -464,6 +477,12 @@
 
   .mapa--cidadao {
     height: 380px;
+    min-height: 340px;
+  }
+
+  .cidadao-painel {
+    max-height: none;
+    overflow: visible;
   }
 }
 
