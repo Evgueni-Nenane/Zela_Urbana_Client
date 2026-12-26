@@ -9,6 +9,9 @@
   var promessaCarto = null;
   var cacheNominatim = {};
   var NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse";
+  var PLACEHOLDER_RUA = "Preenchida pelo ponto no mapa";
+  var PLACEHOLDER_RUA_CARREGANDO = "A identificar a rua ou avenida…";
+  var PLACEHOLDER_RUA_FALHA = "Não foi possível identificar a rua ou avenida";
 
   function extrairRuaNominatim(resposta) {
     var endereco = (resposta && resposta.address) || {};
@@ -704,13 +707,16 @@
     var $lat = $campos.find("[name='lat']").first();
     var $lng = $campos.find("[name='lng']").first();
     var $rua = $campos.find("[name='rua']").first();
-    var $ruaEstado = $campos.find("[data-rua-estado]").first();
     var $nota = $ambito.find("[data-form-coordenadas]").first();
     var $botaoLocalizacao = $ambito.find("[data-usar-localizacao]").first();
     var pedidoRua = null;
     var temporizadorRua = null;
     var geracaoRua = 0;
     var ultimaChaveRua = "";
+    var placeholderRuaInicial = opcoes.placeholderRua || PLACEHOLDER_RUA;
+    if ($rua.length) {
+      $rua.attr("placeholder", placeholderRuaInicial).removeClass("input--aviso");
+    }
 
     var cancelarAnterior = $form.data("cancelar-geocodificacao");
     if (typeof cancelarAnterior === "function") cancelarAnterior();
@@ -761,17 +767,19 @@
       $lng.val(latlng.lng.toFixed(6));
     }
 
-    function definirEstadoRua(texto) {
-      if ($ruaEstado.length) $ruaEstado.text(texto || "");
+    function definirPlaceholderRua(texto, falha) {
+      if (!$rua.length) return;
+      $rua.attr("placeholder", texto || PLACEHOLDER_RUA)
+        .toggleClass("input--aviso", Boolean(falha));
     }
 
     function aplicarRua(rua, chave) {
       if (chave !== ultimaChaveRua) return;
       if ($rua.length) $rua.val(rua || "");
       if (rua) {
-        definirEstadoRua("Rua ou avenida identificada automaticamente a partir do ponto marcado.");
+        definirPlaceholderRua(PLACEHOLDER_RUA, false);
       } else {
-        definirEstadoRua("Não foi possível identificar a rua neste ponto. Pode enviar a ocorrência sem indicar a rua.");
+        definirPlaceholderRua(PLACEHOLDER_RUA_FALHA, true);
       }
     }
 
@@ -792,7 +800,8 @@
         aplicarRua(cacheNominatim[chave], chave);
         return;
       }
-      definirEstadoRua("A obter a rua ou avenida a partir do ponto marcado…");
+      if ($rua.length) $rua.val("");
+      definirPlaceholderRua(PLACEHOLDER_RUA_CARREGANDO, false);
       temporizadorRua = window.setTimeout(function () {
         temporizadorRua = null;
         var url = NOMINATIM_URL +

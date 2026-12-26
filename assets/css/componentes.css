@@ -774,6 +774,17 @@ button.chip {
   box-shadow: none;
 }
 
+.input[readonly].input--aviso {
+  border-color: var(--ocre);
+  background: var(--superficie);
+}
+
+.input--aviso::placeholder {
+  color: var(--vermelho);
+  font-weight: 700;
+  opacity: 1;
+}
+
 .campo__password {
   position: relative;
   display: block;

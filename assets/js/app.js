@@ -1359,7 +1359,6 @@
             '<label class="campo">' +
               '<span class="campo__rotulo">Rua ou avenida <span class="texto-fraco">(automático)</span></span>' +
               '<input class="input" name="rua" type="text" maxlength="150" placeholder="Preenchida pelo ponto no mapa" readonly aria-readonly="true">' +
-              '<span class="campo__ajuda" data-rua-estado>A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.</span>' +
             '</label>' +
             '<label class="campo">' +
               '<span class="campo__rotulo">Categoria</span>' +
@@ -1448,6 +1447,7 @@
       estado: o && o.estado ? o.estado : "reportada",
       zoom: temCoordenadas ? 16 : 13,
       mostrarCoordenadas: false,
+      placeholderRua: o && o.rua ? "Preenchida pelo ponto no mapa" : "Rua não identificada — marque o ponto no mapa",
       notaInicial: textoInicial,
       notaVazia: "Esta ocorrência ainda não tem localização. Clique no mapa para indicar o local.",
       notaMarcada: "Localização seleccionada no mapa."
@@ -1465,10 +1465,9 @@
     $dialogo.data("ocorrencia-id", id);
     $form.find("[name='titulo']").val(o.titulo || "");
     $form.find("[name='descricao']").val(o.descricao || "");
-    $form.find("[name='rua']").val(o.rua || "");
-    $form.find("[data-rua-estado]").text(o.rua ?
-      "Rua actual da ocorrência. Arraste o marcador ou clique noutro ponto para actualizar automaticamente." :
-      "A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.");
+    $form.find("[name='rua']").val(o.rua || "")
+      .attr("placeholder", o.rua ? "Preenchida pelo ponto no mapa" : "Rua não identificada — marque o ponto no mapa")
+      .removeClass("input--aviso");
     var temCoordenadas = temCoordenadasOcorrencia(o);
     $form.find("[name='lat']").val(temCoordenadas ? o.lat : "");
     $form.find("[name='lng']").val(temCoordenadas ? o.lng : "");
@@ -1741,7 +1740,7 @@
       $form.prop("hidden", false);
       $form.find(".campo--erro").removeClass("campo--erro");
       limparFotosReporte($form);
-      $form.find("[data-rua-estado]").text("A rua ou avenida é identificada automaticamente a partir do ponto marcado no mapa.");
+      $form.find("[name='rua']").attr("placeholder", "Preenchida pelo ponto no mapa").removeClass("input--aviso");
     }
     if ($form.length) {
       var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
