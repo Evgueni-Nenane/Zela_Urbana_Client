@@ -440,10 +440,6 @@
   justify-content: center;
 }
 
-.cidadao-painel__acoes [data-painel-arquivar] {
-  flex: 0 0 auto;
-}
-
 .cidadao-painel__vazio {
   display: grid;
   gap: 6px;

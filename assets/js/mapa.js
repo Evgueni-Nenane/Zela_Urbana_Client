@@ -514,7 +514,7 @@
     function selecionar(id, mover) {
       var entrada = null;
       $.each(entradas, function (_, e) {
-        if (e.id === id && !e.arquivada) entrada = e;
+        if (e.id === id) entrada = e;
       });
       if (!entrada) return;
       ativo = entrada;
@@ -526,37 +526,9 @@
     }
 
     function actualizarContagem() {
-      var restantes = $.grep(entradas, function (e) { return !e.arquivada; }).length;
       $("[data-cidadao-contagem-mapa]").text(
-        restantes + (restantes === 1 ? " ocorrência activa" : " ocorrências activas")
+        entradas.length + (entradas.length === 1 ? " ocorrência activa" : " ocorrências activas")
       );
-    }
-
-    function arquivar(entrada) {
-      if (!entrada || entrada.arquivada) return;
-      entrada.arquivada = true;
-      grupo.removeLayer(entrada.marcador);
-      $(entrada.elemento)
-        .prop("hidden", true)
-        .removeClass("ocorrencia-cidadao--selecionada")
-        .removeAttr("aria-current");
-      actualizarContagem();
-      $(document).trigger("zela:aviso", [
-        "Ocorrência " + entrada.id + " arquivada. O histórico continua disponível na sua conta.",
-        "ok"
-      ]);
-
-      var proxima = null;
-      $.each(entradas, function (_, e) {
-        if (!proxima && !e.arquivada) proxima = e;
-      });
-
-      if (proxima) {
-        selecionar(proxima.id, true);
-      } else {
-        ativo = null;
-        mostrarVazio();
-      }
     }
 
     $("[data-cidadao-item]").each(function () {
@@ -583,8 +555,7 @@
         id: item.id,
         item: item,
         elemento: this,
-        marcador: marcador,
-        arquivada: false
+        marcador: marcador
       });
       pontos.push([item.lat, item.lng]);
     });
@@ -599,10 +570,6 @@
         "A manter o acompanhamento de " + ativo.item.id + ". Vai ser avisado quando o estado mudar.",
         "ok"
       ]);
-    });
-
-    $painel.on("click", "[data-painel-arquivar]", function () {
-      arquivar(ativo);
     });
 
     actualizarContagem();
