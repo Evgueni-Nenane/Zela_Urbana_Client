@@ -2365,6 +2365,7 @@ button.chip {
 
   body.rota-mapa[data-app="cidadao"] .app-shell,
   body.rota-mapa[data-app="entidade"] .app-shell {
+    grid-template-rows: minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
