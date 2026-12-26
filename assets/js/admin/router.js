@@ -1,0 +1,35 @@
+/* Zela Urbana · administração (router)
+   Despacho das rotas do painel administrativo para os módulos de página. */
+(function (window, $) {
+  "use strict";
+
+  var ZELA = window.ZELA;
+  var admin = ZELA.admin;
+
+  function rotaActual() {
+    return (window.location.hash || "").replace(/^#\/?/, "").split("?")[0] || "painel";
+  }
+
+  function iniciarRota() {
+    if (!admin.sessaoPronta) return;
+    var rota = rotaActual();
+    if (rota === "painel") {
+      admin.painel.iniciar();
+    } else if (rota === "utilizadores") {
+      admin.utilizadores.iniciar();
+    } else if (rota === "categorias") {
+      admin.categorias.iniciar();
+    } else if (rota === "cidadaos") {
+      admin.cidadaos.iniciar();
+    } else if (rota === "entidades") {
+      admin.entidades.iniciar();
+    } else if (rota === "permissoes" || rota === "perfis") {
+      admin.perfis.iniciar();
+    }
+  }
+
+  admin.router = {
+    rotaActual: rotaActual,
+    iniciarRota: iniciarRota
+  };
+})(window, jQuery);

@@ -1,6 +1,7 @@
-/* Zela Urbana · cliente da API
-   Centraliza o endereço da API, o token de sessão e o tratamento de erros.
-   O token é guardado em sessionStorage e enviado em Authorization: Bearer. */
+/* Zela Urbana · cliente da API (núcleo)
+   Endereço da API, sessão em sessionStorage, pedidos HTTP autenticados,
+   mensagens de erro e carregamento de imagens protegidas. Os módulos em
+   api/ acrescentam os pedidos de autenticação, ocorrências e catálogo. */
 (function (window, $) {
   "use strict";
 
@@ -105,116 +106,6 @@
     return "Algo não correu como esperado. Tente novamente.";
   }
 
-  function login(email, password) {
-    return $.ajax({
-      url: API_BASE + "/auth/login",
-      method: "POST",
-      contentType: "application/json; charset=UTF-8",
-      dataType: "json",
-      data: JSON.stringify({ email: email, password: password })
-    }).then(function (resposta) {
-      guardarSessao(resposta);
-      return resposta;
-    });
-  }
-
-  function registar(dados) {
-    return $.ajax({
-      url: API_BASE + "/auth/register",
-      method: "POST",
-      contentType: "application/json; charset=UTF-8",
-      dataType: "json",
-      data: JSON.stringify(dados)
-    }).then(function (resposta) {
-      guardarSessao(resposta);
-      return resposta;
-    });
-  }
-
-  function recuperacao_email(email) {
-    return $.ajax({
-      url: API_BASE + "/auth/recover",
-      method: "POST",
-      contentType: "application/json; charset=UTF-8",
-      data: JSON.stringify({email: email})
-    }).then(function (resposta) {
-      return resposta;
-    });
-  }
-
-  function verificar_codigo(email, codigo) {
-    return $.ajax({
-      url: API_BASE + "/auth/recover/verify",
-      method: "POST",
-      contentType: "application/json; charset=UTF-8",
-      data: JSON.stringify({ email: email, code: codigo })
-    });
-  }
-
-  function redefinir_palavra_passe(email, codigo, novaPassword) {
-    return $.ajax({
-      url: API_BASE + "/auth/recover/reset-password",
-      method: "POST",
-      contentType: "application/json; charset=UTF-8",
-      data: JSON.stringify({ email: email, code: codigo, newPassword: novaPassword })
-    });
-  }
-
-  function logout() {
-    if (!sessaoActiva()) {
-      limparSessao();
-      return $.Deferred().resolve().promise();
-    }
-
-    var tokenActual = token();
-    limparSessao();
-
-    return $.ajax({
-      url: API_BASE + "/auth/logout",
-      method: "POST",
-      dataType: "json",
-      headers: { Authorization: "Bearer " + tokenActual }
-    });
-  }
-
-  function utilizadorActual() {
-    if (!sessaoActiva()) {
-      return $.Deferred().reject({ status: 401 }).promise();
-    }
-    return pedido("GET", "/auth/me").then(function (user) {
-      escrever(USER_KEY, JSON.stringify(user));
-      return user;
-    });
-  }
-
-  function categorias() {
-    return pedido("GET", "/categories");
-  }
-
-  function listarOcorrencias() {
-    return pedido("GET", "/occurrences");
-  }
-
-  function entidadesResponsaveis() {
-    return pedido("GET", "/responsible-entities");
-  }
-
-  function obterOcorrencia(id) {
-    return pedido("GET", "/occurrences/" + encodeURIComponent(id));
-  }
-
-  function criarOcorrencia(dados) {
-    return pedido("POST", "/occurrences", dados);
-  }
-
-  function atualizarOcorrencia(id, dados) {
-    return pedido("PUT", "/occurrences/" + encodeURIComponent(id), dados);
-  }
-
-  function removerOcorrencia(id) {
-    return pedido("DELETE", "/occurrences/" + encodeURIComponent(id));
-  }
-
   function imagem(url) {
     var $resultado = $.Deferred();
     if (!url) {
@@ -247,28 +138,6 @@
     return imagensCache[url];
   }
 
-  function enviarImagens(occurrenceId, imagens) {
-    var formData = new window.FormData();
-    var ficheiros = $.isArray(imagens) ? imagens : (imagens ? [imagens] : []);
-    $.each(ficheiros, function (_, ficheiro) {
-      formData.append("images", ficheiro);
-    });
-
-    var opcoes = {
-      url: API_BASE + "/occurrences/" + encodeURIComponent(occurrenceId) + "/images",
-      method: "POST",
-      dataType: "json",
-      processData: false,
-      contentType: false,
-      data: formData,
-      headers: {}
-    };
-    if (token()) {
-      opcoes.headers.Authorization = "Bearer " + token();
-    }
-    return $.ajax(opcoes);
-  }
-
   window.ZelaAPI = {
     base: API_BASE,
     token: token,
@@ -277,22 +146,7 @@
     guardarSessao: guardarSessao,
     limparSessao: limparSessao,
     pedido: pedido,
-    login: login,
-    registar: registar,
-    recuperacao_email: recuperacao_email,
-    verificar_codigo: verificar_codigo,
-    redefinir_palavra_passe: redefinir_palavra_passe,
-    logout: logout,
-    utilizadorActual: utilizadorActual,
-    categorias: categorias,
-    listarOcorrencias: listarOcorrencias,
-    entidadesResponsaveis: entidadesResponsaveis,
-    obterOcorrencia: obterOcorrencia,
-    criarOcorrencia: criarOcorrencia,
-    atualizarOcorrencia: atualizarOcorrencia,
-    removerOcorrencia: removerOcorrencia,
-    imagem: imagem,
-    enviarImagens: enviarImagens,
-    mensagemErro: mensagemErro
+    mensagemErro: mensagemErro,
+    imagem: imagem
   };
 })(window, jQuery);

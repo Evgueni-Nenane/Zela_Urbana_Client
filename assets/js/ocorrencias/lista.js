@@ -1,0 +1,272 @@
+/* Zela Urbana · listas de ocorrências
+   Renderização das listas no mapa público, na área do cidadão e na fila da
+   entidade, mais a sincronização geral da página de ocorrências. */
+(function (window, $) {
+  "use strict";
+
+  var ZELA = window.ZELA = window.ZELA || {};
+  var util = ZELA.util;
+  var dados = ZELA.dadosOcorrencias;
+
+  function elementoMetaOcorrencia(icone, texto) {
+    return $("<span>")
+      .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + "fa-" + icone + '"></use></svg>')
+      .append(document.createTextNode(texto));
+  }
+
+  function iconeCategoriaOcorrencia(o) {
+    var registada = ZELA.categorias[o.categoria] || {};
+    var icones = ZELA.ICONES_CATEGORIA || {};
+    return registada.icone ||
+      icones[util.normalizarTexto(o.categoriaNome)] ||
+      icones[o.categoria] ||
+      "location-dot";
+  }
+
+  function estadoVazioOcorrencias(titulo, texto, mostrarReportar) {
+    var $vazio = $("<div>").addClass("vazio");
+    $vazio.append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>');
+    $vazio.append($("<h2>").text(titulo));
+    $vazio.append($("<p>").text(texto));
+    if (mostrarReportar) {
+      $("<a>").addClass("btn").attr("href", "#/inicio").attr("data-abrir", "dialogo-reportar")
+        .text("Reportar problema").appendTo($vazio);
+    }
+    return $vazio;
+  }
+
+  function criarItemMapaOcorrencia(o) {
+    var rota = ZELA.app === "cidadao" ? "acompanhar" : (ZELA.app === "entidade" ? "detalhe" : "ocorrencia");
+    var href = "#/" + rota + "?id=" + encodeURIComponent(o.id);
+    var temFoto = Boolean(o.fotografias && o.fotografias[0]);
+    var $item = $("<article>").addClass("ocorrencia-item").attr({
+      "data-ocorrencia-item": "",
+      "data-protocolo": o.id,
+      "data-titulo": o.titulo,
+      "data-categoria": o.categoria,
+      "data-categoria-nome": o.categoriaNome,
+      "data-estado": o.estado,
+      "data-estado-nome": o.estadoNome,
+      "data-lat": isFinite(o.lat) ? o.lat : "",
+      "data-lng": isFinite(o.lng) ? o.lng : "",
+      "data-descricao": o.descricao,
+      "data-rua": o.rua,
+      "data-bairro": o.bairro,
+      "data-foto-url": temFoto ? o.fotografias[0] : ""
+    });
+    if (temFoto) {
+      $item.addClass("ocorrencia-item--com-foto");
+      var $fotoMapa = $("<img>").attr({ alt: "", loading: "lazy" });
+      util.carregarImagemAutenticada($fotoMapa, o.fotografias[0]);
+      $("<button>").attr({
+        type: "button",
+        class: "ocorrencia-item__foto",
+        "data-abrir-lightbox": "",
+        "data-protocolo": o.id,
+        "data-indice": 0,
+        "aria-label": "Ampliar fotografia da ocorrência " + (o.titulo || o.id)
+      }).append($fotoMapa).appendTo($item);
+    }
+    var $corpo = $("<div>").addClass("ocorrencia-item__corpo").appendTo($item);
+    $("<a>").addClass("ocorrencia-item__titulo").attr("href", href).attr("data-ocorrencia", "")
+      .text(o.titulo || "Ocorrência sem título").appendTo($corpo);
+    $("<p>").addClass("ocorrencia-item__meta")
+      .append(elementoMetaOcorrencia(iconeCategoriaOcorrencia(o), o.categoriaNome))
+      .append(elementoMetaOcorrencia("location-dot", o.bairro || "—"))
+      .appendTo($corpo);
+    $("<div>").addClass("ocorrencia-item__rodape")
+      .append($(ZELA.ui.selo(o.estado)))
+      .appendTo($corpo);
+    return $item;
+  }
+
+  function renderizarListaMapa() {
+    var $lista = $(".mapa-pagina__lista");
+    if (!$lista.length) return;
+    var lista = dados.ordenadas();
+    var rota = ZELA.app === "cidadao" ? "acompanhar" : (ZELA.app === "entidade" ? "detalhe" : "ocorrencia");
+    $lista.empty();
+    if (!lista.length) {
+      $lista.append($("<div>").addClass("vazio")
+        .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>')
+        .append($("<h2>").text("Sem ocorrências para mostrar"))
+        .append($("<p>").text("As ocorrências registadas aparecerão aqui e no mapa.")));
+    } else {
+      $.each(lista, function (_, o) { $lista.append(criarItemMapaOcorrencia(o, rota)); });
+    }
+    $("[data-contagem-mapa]").text(lista.length + (lista.length === 1 ? " ocorrência" : " ocorrências"));
+  }
+
+  function renderizarMinhasOcorrencias() {
+    var $lista = $(".ocorrencias-cidadao");
+    if (!$lista.length) return;
+    var lista = dados.ordenadas();
+    var total = lista.length;
+    var acompanhamento = 0;
+    var resolvidas = 0;
+    var triagem = 0;
+    $.each(lista, function (_, o) {
+      if (o.estado === "resolvida") resolvidas += 1;
+      else if (o.estado === "reportada") triagem += 1;
+      else if (o.estado === "analise" || o.estado === "resolucao") acompanhamento += 1;
+    });
+    var $resumo = $(".cidadao-resumo > div strong");
+    $resumo.eq(0).text(total);
+    $resumo.eq(1).text(acompanhamento);
+    $resumo.eq(2).text(resolvidas);
+    $resumo.eq(3).text(triagem);
+
+    $lista.empty();
+    if (!lista.length) {
+      $lista.append(estadoVazioOcorrencias(
+        "Ainda não registou ocorrências",
+        "As ocorrências que registar aparecerão aqui e no mapa pessoal.",
+        true
+      ));
+      return;
+    }
+
+    var passos = ["Registada", "Triagem", "Resolução", "Encerrada"];
+    var indiceActual = { reportada: 1, analise: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
+    $.each(lista, function (_, o) {
+      var href = "#/acompanhar?id=" + encodeURIComponent(o.id);
+      var $cartao = $("<article>")
+        .addClass("ocorrencia-cidadao ocorrencia-cidadao--" + o.estado)
+        .attr({
+          "data-cidadao-item": "",
+          "data-protocolo": o.id,
+          "data-titulo": o.titulo,
+          "data-categoria": o.categoria,
+          "data-categoria-nome": o.categoriaNome,
+          "data-estado": o.estado,
+          "data-estado-nome": o.estadoNome,
+          "data-lat": isFinite(o.lat) ? o.lat : "",
+          "data-lng": isFinite(o.lng) ? o.lng : "",
+          "data-rua": o.rua,
+          "data-bairro": o.bairro,
+          "data-data": o.data,
+          "data-prazo": o.prazo,
+          "data-entidade": o.entidade,
+          "data-derivacao": o.derivacao,
+          "data-descricao": o.descricao
+        });
+      var $topo = $("<div>").addClass("ocorrencia-cidadao__topo");
+      var $identidade = $("<div>");
+      $("<a>").addClass("ocorrencia-cidadao__titulo").attr("href", href)
+        .text(o.titulo || "Ocorrência sem título").appendTo($identidade);
+      $("<span>").addClass("ocorrencia-cidadao__protocolo").text(o.id).appendTo($identidade);
+      $topo.append($identidade).append($(ZELA.ui.selo(o.estado)));
+      $cartao.append($topo);
+      $cartao.append($("<div>").addClass("ocorrencia-cidadao__meta")
+        .append(elementoMetaOcorrencia(iconeCategoriaOcorrencia(o), o.categoriaNome))
+        .append(elementoMetaOcorrencia("road", o.rua || "—"))
+        .append(elementoMetaOcorrencia("calendar-days", o.data)));
+
+      var $trilho = $("<div>").addClass("trilho-estados").attr("aria-label", "Progresso da ocorrência");
+      var actual = indiceActual[o.estado];
+      if (actual === undefined) actual = 1;
+      $.each(passos, function (indice, passo) {
+        var classe = "trilho-estados__passo";
+        if (indice < actual) classe += " feito";
+        else if (indice === actual) classe += " atual";
+        $("<span>").addClass(classe).text(passo).appendTo($trilho);
+      });
+      $cartao.append($trilho);
+
+      $("<div>").addClass("ocorrencia-cidadao__rodape")
+        .append($("<span>").addClass("texto-fraco texto-pequeno").text("Actualizada em " + o.actualizacao))
+        .append($("<a>").attr("href", href)
+          .text(o.estado === "resolvida" ? "Ver histórico" : "Acompanhar ocorrência")
+          .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-arrow-right"></use></svg>'))
+        .appendTo($cartao);
+      $lista.append($cartao);
+    });
+  }
+
+  function renderizarFilaEntidade(rota) {
+    var $corpos = $(".fila-cartao tbody");
+    if (!$corpos.length) return;
+    var todas = dados.ordenadas();
+    $("[data-contagem-fila]").text(todas.length + (todas.length === 1 ? " ocorrência" : " ocorrências"));
+    $(".escopo__nota").text(todas.length + (todas.length === 1 ? " ocorrência" : " ocorrências"));
+    $corpos.each(function () {
+      var $tbody = $(this);
+      var lista = rota === "fila" ? todas : todas.slice(0, 5);
+      $tbody.empty();
+      if (!lista.length) {
+        $tbody.append($("<tr>").append($("<td>").attr("colspan", 6).addClass("texto-suave")
+          .text("Sem ocorrências para mostrar.")));
+        return;
+      }
+      $.each(lista, function (_, o) {
+        var $linha = $("<tr>").attr({
+          "data-linha-fila": "",
+          "data-categoria": o.categoria,
+          "data-estado": o.estado
+        });
+        var $identidade = $("<span>").addClass("fila-identidade");
+        if (o.fotografias && o.fotografias[0]) {
+          var $miniatura = $("<img>").addClass("fila-miniatura")
+            .attr({ alt: "", loading: "lazy" });
+          util.carregarImagemAutenticada($miniatura, o.fotografias[0]);
+          $("<button>").attr({
+            type: "button",
+            class: "fila-miniatura-botao",
+            "data-abrir-lightbox": "",
+            "data-protocolo": o.id,
+            "data-indice": 0,
+            "aria-label": "Ampliar fotografia da ocorrência " + o.id
+          }).append($miniatura).appendTo($identidade);
+        }
+        var $texto = $("<span>").addClass("fila-identidade__texto")
+          .append($("<span>").addClass("mono").text(o.id))
+          .append($("<span>").addClass("sub").text(o.titulo || "—"));
+        $identidade.append($texto);
+        $linha.append($("<td>").attr("data-label", "Ocorrência").append($identidade));
+        $linha.append($("<td>").attr("data-label", "Bairro").text(o.bairro || "—"));
+        $linha.append($("<td>").attr("data-label", "Estado").append($(ZELA.ui.selo(o.estado))));
+        $linha.append($("<td>").addClass("num").attr("data-label", "Dias")
+          .append($("<strong>").text(o.diasAberto)));
+        $linha.append($("<td>").attr("data-label", "Prazo").text(o.prazo || "—"));
+        $linha.append($("<td>").append(
+          $("<span>").addClass("flex")
+            .append($("<a>").addClass("btn btn--pequeno btn--texto")
+              .attr("href", "#/triagem?id=" + encodeURIComponent(o.id)).text("Triagem"))
+            .append($("<a>").addClass("btn btn--pequeno btn--secundario")
+              .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir"))
+        ));
+        $tbody.append($linha);
+      });
+    });
+  }
+
+  function renderizarPaginaOcorrencias(rota, params) {
+    renderizarListaMapa();
+    renderizarMinhasOcorrencias();
+    renderizarFilaEntidade(rota);
+    if (ZELA.app === "publico" && rota === "inicio") {
+      var total = dados.ordenadas().length;
+      $(".hero__rodape-mapa span").first().text(
+        total + (total === 1 ? " ocorrência visível no mapa" : " ocorrências visíveis no mapa")
+      );
+    }
+    if (ZELA.detalhe && ZELA.detalhe.preencher) ZELA.detalhe.preencher(rota, params);
+    if (ZELA.detalhe && ZELA.detalhe.mostrarVazio) ZELA.detalhe.mostrarVazio(rota, params);
+    if (ZELA.triagem && ZELA.triagem.preparar) ZELA.triagem.preparar();
+    if (ZELA.detalhe && ZELA.detalhe.injetarAcoes) ZELA.detalhe.injetarAcoes();
+  }
+
+  function sincronizarPaginaOcorrencias() {
+    var actual = util.parametros();
+    renderizarPaginaOcorrencias(actual.rota, actual.params);
+    $(document).trigger("app:pagina", [{ rota: actual.rota, params: actual.params, app: ZELA.app }]);
+  }
+
+  ZELA.listaOcorrencias = {
+    renderizarPagina: renderizarPaginaOcorrencias,
+    sincronizarPagina: sincronizarPaginaOcorrencias,
+    renderizarListaMapa: renderizarListaMapa,
+    renderizarMinhas: renderizarMinhasOcorrencias,
+    renderizarFila: renderizarFilaEntidade
+  };
+})(window, jQuery);
