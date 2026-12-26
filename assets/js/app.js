@@ -251,22 +251,22 @@
       return resolvida || null;
     });
     var actualizacao = formatarDataOcorrencia(ultima, true);
-    var bairroNome = dados.neighborhoodName || "";
-    var postoAdministrativo = dados.administrativePostName || "";
-    var tipoDistrito = String(dados.districtType || "").toUpperCase();
+    var neighborhood = dados.neighborhoodName || "";
+    var administrativePost = dados.administrativePostName || "";
+    var districtType = String(dados.districtType || "").toUpperCase();
     return {
       id: dados.occurrenceId || "",
       occurrenceId: dados.occurrenceId || "",
       titulo: dados.title || "",
       descricao: dados.description || "",
       rua: dados.street || "",
-      bairro: bairroNome || postoAdministrativo,
-      bairroNome: bairroNome,
-      postoAdministrativo: postoAdministrativo,
-      distrito: dados.districtName || "",
-      tipoDistrito: tipoDistrito === "MUNICIPAL_DISTRICT" ? "Municipal" :
-        (tipoDistrito === "DISTRICT" ? "Não municipal" : ""),
-      provincia: dados.provinceName || "",
+      bairro: neighborhood || administrativePost,
+      neighborhood: neighborhood,
+      administrativePost: administrativePost,
+      district: dados.districtName || "",
+      districtType: districtType === "MUNICIPAL_DISTRICT" ? "Municipal" :
+        (districtType === "DISTRICT" ? "Não municipal" : ""),
+      province: dados.provinceName || "",
       categoria: categoria,
       categoriaNome: categoriaNome || "—",
       categoryId: dados.categoryId,
