@@ -1,40 +1,40 @@
 <!-- </body> -->
 <div class="container seccao">
-  <div class="titulo-pagina">
-    <div>
+  <div class="mapa-cabecalho">
+    <div class="mapa-cabecalho__titulo">
       <p class="rotulo">Mapa público</p>
       <h1>O que está a acontecer em Maputo</h1>
-      <p>Filtre por categoria ou estado, seleccione um marcador e abra a ocorrência para consultar a localização e o histórico público.</p>
     </div>
-    <a class="btn btn--secundario" href="#/inicio" data-abrir="dialogo-reportar">
+
+    <div class="barra-filtros barra-filtros--mapa" aria-label="Filtros do mapa">
+      <label class="filtro">
+        <span>Categoria</span>
+        <select data-filtro-categoria>
+          <option value="todas">Todas</option>
+          <option value="iluminacao">Iluminação</option>
+          <option value="agua">Água</option>
+          <option value="drenagem">Drenagem</option>
+          <option value="vias">Vias</option>
+          <option value="residuos">Resíduos</option>
+        </select>
+      </label>
+      <label class="filtro">
+        <span>Estado</span>
+        <select data-filtro-estado>
+          <option value="todos">Todos</option>
+          <option value="reportada">Reportada</option>
+          <option value="resolucao">Em resolução</option>
+          <option value="resolvida">Resolvida</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </label>
+      <p class="contagem" data-contagem-mapa aria-live="polite">0 ocorrências</p>
+    </div>
+
+    <a class="btn btn--pequeno btn--secundario mapa-cabecalho__acao" href="#/inicio" data-abrir="dialogo-reportar">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
       Reportar problema
     </a>
-  </div>
-
-  <div class="barra-filtros" aria-label="Filtros do mapa">
-    <label class="filtro">
-      <span>Categoria</span>
-      <select data-filtro-categoria>
-        <option value="todas">Todas as categorias</option>
-        <option value="iluminacao">Iluminação</option>
-        <option value="agua">Água</option>
-        <option value="drenagem">Drenagem</option>
-        <option value="vias">Vias</option>
-        <option value="residuos">Resíduos</option>
-      </select>
-    </label>
-    <label class="filtro">
-      <span>Estado</span>
-      <select data-filtro-estado>
-        <option value="todos">Todos os estados</option>
-        <option value="reportada">Reportada</option>
-        <option value="resolucao">Em resolução</option>
-        <option value="resolvida">Resolvida</option>
-        <option value="cancelada">Cancelada</option>
-      </select>
-    </label>
-    <p class="contagem" data-contagem-mapa aria-live="polite">0 ocorrências</p>
   </div>
 
   <div class="mapa-pagina__vista margem-topo" role="group" aria-label="Vista do mapa">

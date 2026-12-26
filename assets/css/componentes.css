@@ -2368,7 +2368,7 @@ button.chip {
 @media (min-width: 901px) {
   body.rota-mapa[data-app="publico"] #app > .container.seccao {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: calc(100vh - 73px);
     height: calc(100dvh - 73px);
     padding-block: var(--e-3) var(--e-4);
@@ -2399,14 +2399,10 @@ button.chip {
   body.rota-mapa[data-app="cidadao"] .app-conteudo > .container.seccao,
   body.rota-mapa[data-app="entidade"] .app-conteudo > .container.seccao {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     flex: 1;
     min-height: 0;
     padding-block: 0;
-  }
-
-  body.rota-mapa .titulo-pagina {
-    margin-bottom: var(--e-3);
   }
 
   body.rota-mapa .mapa-pagina__vista {
@@ -2415,7 +2411,7 @@ button.chip {
 
   body.rota-mapa .mapa-pagina {
     min-height: 0;
-    margin-top: var(--e-3);
+    margin-top: 0;
   }
 
   body.rota-mapa .mapa-pagina__painel {
@@ -2932,4 +2928,90 @@ img.foto-indisponivel {
   border-top: 1px solid var(--linha);
   color: var(--tinta-3);
   font-size: 0.7rem;
+}
+
+/* Página de mapa: cabeçalho e filtros compactos, mapa em destaque */
+.mapa-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3);
+  margin-bottom: var(--e-3);
+}
+
+.mapa-cabecalho__titulo {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mapa-cabecalho__titulo .rotulo {
+  font-size: 0.625rem;
+}
+
+.mapa-cabecalho__titulo h1 {
+  font-size: clamp(1.15rem, 4vw, 1.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.mapa-cabecalho__acao {
+  flex: none;
+}
+
+.mapa-cabecalho .barra-filtros--mapa {
+  flex: 1 1 260px;
+}
+
+@media (min-width: 901px) {
+  .mapa-cabecalho {
+    align-items: center;
+    gap: var(--e-4);
+    margin-bottom: var(--e-3);
+  }
+
+  .mapa-cabecalho__titulo {
+    flex: 1 1 220px;
+  }
+
+  .mapa-cabecalho__titulo h1 {
+    font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+  }
+
+  .mapa-cabecalho__titulo .rotulo {
+    font-size: 0.6rem;
+  }
+
+  .mapa-cabecalho .barra-filtros--mapa {
+    flex: 0 1 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .barra-filtros--mapa .filtro {
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .barra-filtros--mapa .filtro > span {
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+  }
+
+  .barra-filtros--mapa .filtro select {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+
+  .barra-filtros--mapa .contagem {
+    align-self: center;
+    margin-left: 0;
+    font-size: 0.75rem;
+  }
 }
