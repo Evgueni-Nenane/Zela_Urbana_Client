@@ -2273,24 +2273,6 @@ button.chip {
   margin-top: 3px;
 }
 
-.ocorrencia-item__data {
-  color: var(--tinta-3);
-  font-size: 0.7rem;
-}
-
-.ocorrencia-item__detalhe {
-  justify-self: start;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 2px 0;
-  font-size: 0.78rem;
-}
-
-.ocorrencia-item__detalhe .icone {
-  width: 12px;
-  height: 12px;
-}
-
 /* Popups dos mapas */
 .mapa-popup {
   min-width: 190px;
@@ -2427,6 +2409,18 @@ button.chip {
     height: 66vh;
     min-height: 430px;
     border-radius: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .ocorrencia-item--com-foto {
+    grid-template-columns: 68px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .ocorrencia-item__foto {
+    width: 68px;
+    height: 68px;
   }
 }
 

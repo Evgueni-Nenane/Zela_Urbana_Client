@@ -457,19 +457,10 @@
       .text(o.titulo || "Ocorrência sem título").appendTo($corpo);
     $("<p>").addClass("ocorrencia-item__meta")
       .append(elementoMetaOcorrencia(iconeCategoriaOcorrencia(o), o.categoriaNome))
-      .append(elementoMetaOcorrencia("road", o.rua || "—"))
-      .append(elementoMetaOcorrencia("calendar-days", o.data))
+      .append(elementoMetaOcorrencia("location-dot", o.bairro || "—"))
       .appendTo($corpo);
-    $("<p>").addClass("ocorrencia-item__descricao").text(o.descricao).appendTo($corpo);
     $("<div>").addClass("ocorrencia-item__rodape")
       .append($(selo(o.estado)))
-      .append($("<span>").addClass("ocorrencia-item__data").text(o.data))
-      .appendTo($corpo);
-    $("<a>").addClass("btn btn--texto btn--pequeno ocorrencia-item__detalhe")
-      .attr("href", href)
-      .attr("data-detalhe-publico", o.id)
-      .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg>')
-      .append("<span>Ver detalhes</span>")
       .appendTo($corpo);
     return $item;
   }
@@ -647,7 +638,6 @@
     preencherDetalhe(rota, params);
     mostrarDetalheVazio(rota, params);
     prepararTriagem();
-    criarBotoesDetalhe();
     injetarAcoesDetalhe();
   }
 
@@ -1523,23 +1513,6 @@
     $("#app [data-protocolo-copia]").attr("data-copiar", "#app [data-protocolo-novo]");
   }
 
-  /* Cada ocorrência da lista abre a página pública de detalhe. */
-  function criarBotoesDetalhe() {
-    $("[data-ocorrencia-item]").each(function () {
-      var $item = $(this);
-      if ($item.find("[data-detalhe-publico]").length) return;
-      var id = $item.attr("data-protocolo") || $item.data("protocolo") || "";
-      if (!id) return;
-      var rota = app === "cidadao" ? "acompanhar" : (app === "entidade" ? "detalhe" : "ocorrencia");
-      $('<a class="btn btn--texto btn--pequeno ocorrencia-item__detalhe"></a>')
-        .attr("href", "#/" + rota + "?id=" + encodeURIComponent(id))
-        .attr("data-detalhe-publico", id)
-        .append('<svg class="icone" aria-hidden="true"><use href="' + sprite() + 'fa-magnifying-glass"></use></svg>')
-        .append("<span>Ver detalhes</span>")
-        .appendTo($item);
-    });
-  }
-
   function carregar(rota, params, opcoes) {
     var destino = (params && params.destino) || "";
     if (app === "publico" && PAGINAS_AUTH[rota]) {
@@ -1590,7 +1563,6 @@
       definirPagina(rota);
       preencherDetalhe(rota, params);
       preencherProtocolo();
-      criarBotoesDetalhe();
       preencherSelectsCategoria();
       if (utilizadorSessao) preencherSessao(utilizadorSessao);
 
