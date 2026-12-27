@@ -1,0 +1,43 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function carregarDominio() {
+  const ficheiro = path.join(__dirname, "..", "assets", "js", "nucleo", "dominio.js");
+  const contexto = {};
+  vm.runInNewContext(fs.readFileSync(ficheiro, "utf8"), {
+    window: contexto
+  });
+  return contexto.ZELA.dominio;
+}
+
+test("catálogo de domínio define as 12 capacidades sem sobreposição", () => {
+  const dominio = carregarDominio();
+  const todas = dominio.permissoesGlobais.concat(dominio.permissoesEntidade);
+  assert.equal(todas.length, 12);
+  assert.equal(new Set(todas).size, 12);
+});
+
+test("catálogo de domínio mantém os rótulos esperados", () => {
+  const dominio = carregarDominio();
+  assert.equal(dominio.rotularEstado("PENDING"), "Reportada");
+  assert.equal(dominio.rotularEstado("IN_PROGRESS"), "Em resolução");
+  assert.equal(dominio.rotularEstado("RESOLVED"), "Resolvida");
+  assert.equal(dominio.rotularEstado("REJECTED"), "Cancelada");
+  assert.equal(dominio.rotularAtribuicao("ACCEPTED"), "Aceite");
+  assert.equal(dominio.rotularMotivoRecusa("LACK_EQUIPMENT"), "Falta de equipamento");
+  assert.equal(dominio.rotularRouting("AMBIGUOUS_DERIVATION"), "Derivação ambígua");
+  assert.equal(dominio.rotularNivelEscopo("NEIGHBORHOOD"), "Bairro");
+});
+
+test("catálogo de domínio resolve capacidades e valores desconhecidos", () => {
+  const dominio = carregarDominio();
+  assert.equal(dominio.temAlgumaPermissao(["MANAGE_USERS"], dominio.permissoesGlobais), true);
+  assert.equal(dominio.temAlgumaPermissao(["TRIAGE_OCCURRENCE"], dominio.permissoesGlobais), false);
+  assert.equal(dominio.rotularMotivoRecusa("OUTRO"), "OUTRO");
+  assert.equal(dominio.rotularEstado(""), "—");
+});
