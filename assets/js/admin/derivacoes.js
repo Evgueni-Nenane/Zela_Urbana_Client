@@ -197,7 +197,7 @@
       var entidade = encontrarEntidade(estado.filtroEntidade);
       $filtro.prop("hidden", false).html(
         $("<span>").text("A mostrar derivações de " + (entidade ? entidade.name : "entidade #" + estado.filtroEntidade) + ". ")
-      ).append($("<a>").attr("href", "#/derivacoes").text("Ver todas as entidades"));
+      ).append($("<a>").attr("href", ZELA.util.hrefRota(modoEntidade() ? "estrutura" : "derivacoes")).text("Ver todas as entidades"));
     } else {
       $filtro.prop("hidden", true).empty();
     }
@@ -222,9 +222,9 @@
             : "Crie primeiro uma entidade responsável para configurar derivações e equipas."))
       );
       if (modoEntidade()) {
-        $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", "#/painel").text("Voltar ao painel"));
+        $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", ZELA.util.hrefRota("painel")).text("Voltar ao painel"));
       } else {
-        $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", "#/entidades").text("Ir para entidades"));
+        $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", ZELA.util.hrefRota("entidades")).text("Ir para entidades"));
       }
       $grupos.append($vazio);
       atualizarResumo();

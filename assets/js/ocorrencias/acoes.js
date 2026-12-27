@@ -310,7 +310,7 @@
           "Atribuição aceite. A ocorrência segue para triagem." :
           "Recusa registada. A ocorrência será redistribuída.");
         if (!dados.accepted && ZELA.app === "entidade") {
-          window.location.hash = "#/fila";
+          window.location.hash = util.hrefRota("fila");
         } else {
           recarregarDetalhe();
         }
@@ -409,8 +409,8 @@
         var rotaActual = util.parametros().rota;
         if (rotaActual === "detalhe" || rotaActual === "acompanhar" ||
             rotaActual === "ocorrencia" || rotaActual === "triagem") {
-          window.location.hash = ZELA.app === "entidade" ? "#/fila" :
-            (ZELA.app === "cidadao" ? "#/inicio" : "#/mapa");
+          window.location.hash = util.hrefRota(ZELA.app === "entidade" ? "fila" :
+            (ZELA.app === "cidadao" ? "inicio" : "mapa"));
         } else {
           ZELA.router.recarregar();
         }

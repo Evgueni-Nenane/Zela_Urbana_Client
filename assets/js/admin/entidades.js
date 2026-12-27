@@ -74,9 +74,9 @@
       $acoes.append(admin.botao("Editar", "data-editar-entidade", entidade.id, "btn btn--pequeno btn--secundario"));
       $acoes.append(admin.botao("Âmbitos", "data-escopos-entidade", entidade.id, "btn btn--pequeno btn--texto"));
       $acoes.append($("<a>").addClass("btn btn--pequeno btn--texto")
-        .attr("href", "#/derivacoes?entidade=" + entidade.id).text("Derivações"));
+        .attr("href", ZELA.util.hrefRota("derivacoes", { entidade: entidade.id })).text("Derivações"));
       $acoes.append($("<a>").addClass("btn btn--pequeno btn--texto")
-        .attr("href", "#/permissoes?entidade=" + entidade.id).text("Perfis"));
+        .attr("href", ZELA.util.hrefRota("permissoes", { entidade: entidade.id })).text("Perfis"));
       $linha.append($("<td>").attr("data-label", "Ações").append($acoes));
 
       $tbody.append($linha);
@@ -355,7 +355,7 @@
               .append($("<strong>").text(entidade.name || "—"))
               .append($("<span>").text("Sem derivações configuradas")));
             $item.append($("<a>").addClass("btn btn--pequeno")
-              .attr("href", "#/derivacoes?entidade=" + entidade.id)
+              .attr("href", ZELA.util.hrefRota("derivacoes", { entidade: entidade.id }))
               .text("Configurar derivações"));
             $lista.append($item);
           });

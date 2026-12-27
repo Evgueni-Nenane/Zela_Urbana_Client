@@ -29,7 +29,7 @@
     $vazio.append($("<h2>").text(titulo));
     $vazio.append($("<p>").text(texto));
     if (mostrarReportar) {
-      $("<a>").addClass("btn").attr("href", "#/inicio").attr("data-abrir", "dialogo-reportar")
+      $("<a>").addClass("btn").attr("href", util.hrefRota("inicio")).attr("data-abrir", "dialogo-reportar")
         .text("Reportar problema").appendTo($vazio);
     }
     return $vazio;
@@ -37,7 +37,7 @@
 
   function criarItemMapaOcorrencia(o) {
     var rota = ZELA.app === "cidadao" ? "acompanhar" : (ZELA.app === "entidade" ? "detalhe" : "ocorrencia");
-    var href = "#/" + rota + "?id=" + encodeURIComponent(o.id);
+    var href = util.hrefRota(rota, { id: o.id });
     var temFoto = Boolean(o.fotografias && o.fotografias[0]);
     var $item = $("<article>").addClass("ocorrencia-item").attr({
       "data-ocorrencia-item": "",
@@ -129,7 +129,7 @@
     var passos = ["Registada", "Triagem", "Resolução", "Encerrada"];
     var indiceActual = { reportada: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
     $.each(lista, function (_, o) {
-      var href = "#/acompanhar?id=" + encodeURIComponent(o.id);
+      var href = util.hrefRota("acompanhar", { id: o.id });
       var $cartao = $("<article>")
         .addClass("ocorrencia-cidadao ocorrencia-cidadao--" + o.estado)
         .attr({
@@ -241,10 +241,10 @@
         var $acoes = $("<span>").addClass("flex");
         if (podeTriar) {
           $acoes.append($("<a>").addClass("btn btn--pequeno btn--texto")
-            .attr("href", "#/triagem?id=" + encodeURIComponent(o.id)).text("Triagem"));
+            .attr("href", util.hrefRota("triagem", { id: o.id })).text("Triagem"));
         }
         $acoes.append($("<a>").addClass("btn btn--pequeno btn--secundario")
-          .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir"));
+          .attr("href", util.hrefRota("detalhe", { id: o.id })).text("Abrir"));
         $linha.append($("<td>").append($acoes));
         $tbody.append($linha);
       });

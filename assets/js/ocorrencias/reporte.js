@@ -137,7 +137,7 @@
     } catch (erro) {
       /* a confirmação fica sem protocolo se a sessão não estiver disponível */
     }
-    window.location.hash = "#/confirmacao";
+    window.location.hash = util.hrefRota("confirmacao");
   }
 
   function preencherProtocolo() {

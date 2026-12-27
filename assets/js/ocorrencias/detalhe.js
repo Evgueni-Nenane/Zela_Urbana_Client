@@ -105,15 +105,15 @@
         return;
       }
       if (chave === "link-acompanhar" || chave === "link-actualizar") {
-        $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
+        $campo.attr("href", util.hrefRota("acompanhar", { id: o.id }));
         return;
       }
       if (chave === "link-reencaminhar") {
-        $campo.attr("href", "#/triagem?id=" + encodeURIComponent(o.id));
+        $campo.attr("href", util.hrefRota("triagem", { id: o.id }));
         return;
       }
       if (chave === "link-ficha") {
-        $campo.attr("href", "#/detalhe?id=" + encodeURIComponent(o.id));
+        $campo.attr("href", util.hrefRota("detalhe", { id: o.id }));
         return;
       }
       $campo.text(valorCampo(o, chave));
@@ -229,7 +229,7 @@
     var semId = !id;
     var titulo = "Ocorrência não encontrada";
     var texto = "O protocolo indicado não existe ou não está acessível à sua conta.";
-    var href = ZELA.app === "entidade" ? "#/fila" : (ZELA.app === "cidadao" ? "#/inicio" : "#/mapa");
+    var href = util.hrefRota(ZELA.app === "entidade" ? "fila" : (ZELA.app === "cidadao" ? "inicio" : "mapa"));
     var acao = ZELA.app === "entidade" ? "Voltar à fila" : (ZELA.app === "cidadao" ? "Voltar às minhas ocorrências" : "Voltar ao mapa");
 
     if (rota === "acompanhar" && semId) {

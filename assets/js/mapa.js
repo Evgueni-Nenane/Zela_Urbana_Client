@@ -2,8 +2,15 @@
    Leaflet é carregado localmente. Os mapas vivem dentro de fragmentos que
    entram por AJAX, por isso cada página nova destrói os anteriores e volta a
    criar apenas os que existem no documento. */
-(function ($) {
+(function (window, $) {
   "use strict";
+
+  function hrefRota(rota, params) {
+    if (window.ZELA && window.ZELA.util && window.ZELA.util.hrefRota) {
+      return window.ZELA.util.hrefRota(rota, params);
+    }
+    return "#/" + rota;
+  }
 
   var registos = [];
   var promessaCarto = null;
@@ -176,7 +183,8 @@
   }
 
   function ligacaoMapa() {
-    return '<a class="btn btn--texto" href="#/mapa">Ver no mapa público</a>';
+    var rota = (window.ZELA && window.ZELA.app === "admin") ? "painel" : "mapa";
+    return '<a class="btn btn--texto" href="' + hrefRota(rota) + '">Ver no mapa público</a>';
   }
 
   function popup(item, opcoes) {
@@ -205,8 +213,7 @@
     var rota = opcoes.rota || "ocorrencia";
     if (!opcoes.semLink) {
       ligacao = item.id
-        ? '<p><a class="btn btn--texto" href="#/' + rota + '?id=' +
-          encodeURIComponent(item.id) + '">Abrir ocorrência</a></p>'
+        ? '<p><a class="btn btn--texto" href="' + hrefRota(rota, { id: item.id }) + '">Abrir ocorrência</a></p>'
         : "<p>" + ligacaoMapa() + "</p>";
     }
     var meta = $.map([item.categoriaNome, item.rua, item.bairro], function (parte) {
@@ -356,7 +363,7 @@
 
     mapa.on("click", function (evento) {
       if ($(evento.originalEvent.target).closest(".leaflet-marker-icon, .leaflet-popup").length) return;
-      window.location.hash = "#/mapa";
+      window.location.hash = hrefRota("mapa");
     });
 
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
@@ -480,7 +487,7 @@
       );
 
       var $link = $painel.find("[data-painel-link]");
-      $link.attr("href", "#/acompanhar?id=" + encodeURIComponent(item.id));
+      $link.attr("href", hrefRota("acompanhar", { id: item.id }));
       $link.text(item.estado === "resolvida" ? "Ver histórico" : "Acompanhar ocorrência");
 
       var encerrada = item.estado === "resolvida" || item.estado === "cancelada";
@@ -870,7 +877,7 @@
       if (marcador) {
         pontos.push([item.lat, item.lng]);
         marcador.on("click", function () {
-          if (item.id) window.location.hash = "#/detalhe?id=" + encodeURIComponent(item.id);
+          if (item.id) window.location.hash = hrefRota("detalhe", { id: item.id });
         });
       }
     });
@@ -879,7 +886,7 @@
       mapa.fitBounds(pontos, { padding: [28, 28], maxZoom: 14 });
     }
 
-    mapa.on("click", function () { window.location.hash = "#/fila"; });
+    mapa.on("click", function () { window.location.hash = hrefRota("fila"); });
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
   }
 
@@ -896,7 +903,7 @@
       if (marcador) {
         pontos.push([item.lat, item.lng]);
         marcador.on("click", function () {
-          if (item.id) window.location.hash = "#/detalhe?id=" + encodeURIComponent(item.id);
+          if (item.id) window.location.hash = hrefRota("detalhe", { id: item.id });
         });
       }
     });
@@ -1055,4 +1062,4 @@
     if (!disponivel() || !$elemento || !$elemento.length) return;
     iniciarMarcadorFormulario($elemento, opcoes);
   };
-})(jQuery);
+})(window, jQuery);

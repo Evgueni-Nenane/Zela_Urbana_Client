@@ -165,7 +165,7 @@
       $filtro.prop("hidden", false).empty()
         .append($("<span>").text("A mostrar perfis de " +
           (ent ? ent.name : "entidade #" + estado.filtroEntidade) + ". "))
-        .append($("<a>").attr("href", "#/permissoes").text("Ver todos os perfis"));
+        .append($("<a>").attr("href", ZELA.util.hrefRota("permissoes")).text("Ver todos os perfis"));
     } else {
       $filtro.prop("hidden", true).empty();
     }

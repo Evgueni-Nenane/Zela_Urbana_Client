@@ -289,7 +289,7 @@
         if (params) params.id = escolhida.id;
         try {
           if (window.history && typeof window.history.replaceState === "function") {
-            window.history.replaceState(null, "", "#/" + rota + "?id=" + encodeURIComponent(escolhida.id));
+            window.history.replaceState(null, "", util.hrefRota(rota, { id: escolhida.id }));
           }
         } catch (erro) {
           /* o endereço mantém-se; a ocorrência escolhida continua visível */
