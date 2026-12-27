@@ -6,6 +6,7 @@
 
   if (typeof window.Chart === "undefined") return;
 
+  var dominio = window.ZELA && window.ZELA.dominio;
   var graficos = [];
   var definido = false;
   var familiaFonte = "system-ui, sans-serif";
@@ -361,7 +362,9 @@
   }
 
   function criarDonutEstados($el, dados) {
-    var nomes = ["Reportada", "Em resolução", "Resolvida", "Cancelada"];
+    var nomes = ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"].map(function (status) {
+      return dominio.rotularEstado(status);
+    });
     var cores = [CORES.reportada, CORES.resolucao, CORES.resolvida, CORES.cancelada];
     guardar(new Chart($el[0], {
       type: "doughnut",
@@ -529,10 +532,10 @@
     var series = valores($el);
     if (!labels.length || !series.length) return;
     var estados = [
-      { label: "Reportada", cor: CORES.reportada },
-      { label: "Em resolução", cor: CORES.resolucao },
-      { label: "Resolvida", cor: CORES.resolvida },
-      { label: "Cancelada", cor: CORES.cancelada }
+      { label: dominio.rotularEstado("PENDING"), cor: CORES.reportada },
+      { label: dominio.rotularEstado("IN_PROGRESS"), cor: CORES.resolucao },
+      { label: dominio.rotularEstado("RESOLVED"), cor: CORES.resolvida },
+      { label: dominio.rotularEstado("REJECTED"), cor: CORES.cancelada }
     ];
     var datasets = [];
     $.each(estados, function (indice, estado) {
