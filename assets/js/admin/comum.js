@@ -5,6 +5,7 @@
 
   var ZELA = window.ZELA = window.ZELA || {};
   var admin = ZELA.admin = ZELA.admin || {};
+  var dominio = ZELA.dominio;
 
   admin.api = function () { return window.ZelaAPI; };
 
@@ -42,55 +43,6 @@
       .text(texto);
   };
 
-  admin.PERMISSOES_GLOBAIS = [
-    "MANAGE_USERS", "MANAGE_CATEGORIES", "MANAGE_ENTITIES",
-    "MANAGE_GLOBAL_ROLES", "MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE",
-    "VIEW_ALL_OCCURRENCES"
-  ];
-  admin.PERMISSOES_ENTIDADE = [
-    "RESPOND_ASSIGNED_OCCURRENCE", "TRIAGE_OCCURRENCE",
-    "UPDATE_OCCURRENCE_STATUS", "VIEW_TEAM_OCCURRENCES",
-    "VIEW_DERIVATION_OCCURRENCES"
-  ];
-  admin.LABEL_PERMISSOES = {
-    MANAGE_USERS: "Gerir utilizadores",
-    MANAGE_CATEGORIES: "Gerir categorias",
-    MANAGE_ENTITIES: "Gerir entidades e estrutura",
-    MANAGE_GLOBAL_ROLES: "Gerir perfis globais",
-    MANAGE_OCCURRENCES: "Gerir ocorrências",
-    DISTRIBUTE_OCCURRENCE: "Distribuir ocorrências",
-    VIEW_ALL_OCCURRENCES: "Consultar todas as ocorrências",
-    RESPOND_ASSIGNED_OCCURRENCE: "Responder a atribuições",
-    TRIAGE_OCCURRENCE: "Fazer triagem na derivação",
-    UPDATE_OCCURRENCE_STATUS: "Actualizar estado da equipa",
-    VIEW_TEAM_OCCURRENCES: "Consultar ocorrências da equipa",
-    VIEW_DERIVATION_OCCURRENCES: "Consultar ocorrências da derivação"
-  };
-  admin.LABEL_ESTADOS_API = {
-    PENDING: "Reportada",
-    IN_PROGRESS: "Em resolução",
-    RESOLVED: "Resolvida",
-    REJECTED: "Cancelada"
-  };
-  admin.LABEL_MOTIVOS_RECUSA = {
-    INSUFFICIENT_HUMAN_RESOURCES: "Recursos humanos insuficientes",
-    LACK_EQUIPMENT: "Falta de equipamento",
-    TECHNICAL_LIMITATION: "Limitação técnica",
-    INCOMPATIBLE_COMPETENCIES: "Competências incompatíveis",
-    TERRITORIAL_IMPOSSIBILITY: "Impossibilidade territorial",
-    OTHER: "Outro motivo"
-  };
-  admin.LABEL_ROUTING = {
-    NO_COMPATIBLE_DERIVATION: "Sem derivação compatível",
-    AMBIGUOUS_DERIVATION: "Derivação ambígua"
-  };
-  admin.LABEL_NIVEIS_ESCOPO = {
-    PROVINCE: "Província",
-    DISTRICT: "Distrito",
-    ADMINISTRATIVE_POST: "Posto administrativo",
-    NEIGHBORHOOD: "Bairro"
-  };
-
   admin.utilizadorSessaoActual = function () {
     return admin.utilizadorSessao ||
       (admin.api() && admin.api().utilizador ? admin.api().utilizador() : null);
@@ -116,23 +68,20 @@
   };
 
   admin.temAlgumaPermissao = function (lista, user) {
-    var permissoes = admin.permissoes(user);
-    return $.grep(lista || [], function (nome) {
-      return permissoes.indexOf(nome) !== -1;
-    }).length > 0;
+    return dominio.temAlgumaPermissao(admin.permissoes(user), lista);
   };
 
   admin.temAcessoAdmin = function (user) {
-    return admin.temAlgumaPermissao(admin.PERMISSOES_GLOBAIS, user);
+    return admin.temAlgumaPermissao(dominio.permissoesGlobais, user);
   };
 
   admin.perfilUtilizador = function (user) {
     if (!user) return "Cidadão";
-    if (admin.temAlgumaPermissao(admin.PERMISSOES_GLOBAIS, user)) {
+    if (admin.temAlgumaPermissao(dominio.permissoesGlobais, user)) {
       return String(user.role || "").toUpperCase() === "ADMIN" ?
         "Administrador global" : (user.role || "Administrador");
     }
-    if (admin.temAlgumaPermissao(admin.PERMISSOES_ENTIDADE, user) ||
+    if (admin.temAlgumaPermissao(dominio.permissoesEntidade, user) ||
         user.responsibleId || user.derivationId || user.teamId) {
       return user.role || "Utilizador de entidade";
     }
@@ -150,24 +99,24 @@
   };
 
   admin.rotuloPermissao = function (nome) {
-    return admin.LABEL_PERMISSOES[nome] || nome;
+    return dominio.rotularPermissao(nome);
   };
 
   admin.rotuloEstado = function (status) {
-    return admin.LABEL_ESTADOS_API[String(status || "").toUpperCase()] || status || "—";
+    return dominio.rotularEstado(status);
   };
 
   admin.rotuloMotivoRecusa = function (motivo) {
-    return admin.LABEL_MOTIVOS_RECUSA[motivo] || motivo || "—";
+    return dominio.rotularMotivoRecusa(motivo);
   };
 
   admin.rotuloRouting = function (issue) {
-    return admin.LABEL_ROUTING[issue] || issue || "—";
+    return dominio.rotularRouting(issue);
   };
 
   admin.escopoTexto = function (scope) {
     if (!scope) return "—";
-    var nivel = admin.LABEL_NIVEIS_ESCOPO[scope.level] || scope.level || "Âmbito";
+    var nivel = dominio.rotularNivelEscopo(scope.level);
     var partes = [];
     if (scope.provinceName) partes.push(scope.provinceName);
     if (scope.districtName) partes.push(scope.districtName);

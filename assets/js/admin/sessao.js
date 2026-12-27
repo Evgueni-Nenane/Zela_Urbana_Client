@@ -5,6 +5,7 @@
   "use strict";
 
   var ZELA = window.ZELA;
+  var dominio = ZELA.dominio;
   var admin = ZELA.admin;
   var API = admin.api();
   var protecaoEmCurso = 0;
@@ -37,9 +38,8 @@
 
   function redireccionarSemAcesso(user) {
     var permissoes = (user && user.permissions) || [];
-    var temEntidade = $.grep(admin.PERMISSOES_ENTIDADE, function (p) {
-      return permissoes.indexOf(p) !== -1;
-    }).length > 0 || (user && (user.responsibleId || user.derivationId || user.teamId));
+    var temEntidade = dominio.temAlgumaPermissao(permissoes, dominio.permissoesEntidade) ||
+      (user && (user.responsibleId || user.derivationId || user.teamId));
     return temEntidade ? "../entidade/index.html#/painel" : "../cidadao/index.html#/inicio";
   }
 

@@ -28,22 +28,8 @@
     $("a[href='entrar.html']").attr("href", "entrar.html?destino=reportar");
   }
 
-  var PERMISSOES_GLOBAIS = [
-    "MANAGE_USERS", "MANAGE_CATEGORIES", "MANAGE_ENTITIES",
-    "MANAGE_GLOBAL_ROLES", "MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE",
-    "VIEW_ALL_OCCURRENCES"
-  ];
-  var PERMISSOES_ENTIDADE = [
-    "RESPOND_ASSIGNED_OCCURRENCE", "TRIAGE_OCCURRENCE",
-    "UPDATE_OCCURRENCE_STATUS", "VIEW_TEAM_OCCURRENCES",
-    "VIEW_DERIVATION_OCCURRENCES"
-  ];
-
-  function temAlgumaPermissao(permissoes, lista) {
-    for (var i = 0; i < lista.length; i += 1) {
-      if (permissoes.indexOf(lista[i]) !== -1) return true;
-    }
-    return false;
+  function dominio() {
+    return window.ZELA.dominio;
   }
 
   function destinoAposLogin(utilizador) {
@@ -51,11 +37,12 @@
     if (destino === "reportar") {
       return "index.html#/reportar";
     }
+    var catalogo = dominio();
     var permissoes = (utilizador && utilizador.permissions) || [];
-    if (temAlgumaPermissao(permissoes, PERMISSOES_GLOBAIS)) {
+    if (catalogo.temAlgumaPermissao(permissoes, catalogo.permissoesGlobais)) {
       return "admin/index.html#/painel";
     }
-    if (temAlgumaPermissao(permissoes, PERMISSOES_ENTIDADE) ||
+    if (catalogo.temAlgumaPermissao(permissoes, catalogo.permissoesEntidade) ||
         (utilizador && (utilizador.responsibleId || utilizador.derivationId || utilizador.teamId))) {
       return "entidade/index.html#/painel";
     }

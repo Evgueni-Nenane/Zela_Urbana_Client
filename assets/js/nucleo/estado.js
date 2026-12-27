@@ -5,15 +5,16 @@
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
+  var rotulos = (ZELA.dominio && ZELA.dominio.rotulosEstadosApi) || {};
   ZELA.ocorrencias = ZELA.ocorrencias || {};
   ZELA.estados = ZELA.estados || {};
   ZELA.categorias = ZELA.categorias || {};
 
   $.each({
-    reportada: { nome: "Reportada", classe: "reportada", icone: "flag" },
-    resolucao: { nome: "Em resolução", classe: "resolucao", icone: "wrench" },
-    resolvida: { nome: "Resolvida", classe: "resolvida", icone: "circle-check" },
-    cancelada: { nome: "Cancelada", classe: "cancelada", icone: "ban" }
+    reportada: { nome: rotulos.PENDING || "Reportada", classe: "reportada", icone: "flag" },
+    resolucao: { nome: rotulos.IN_PROGRESS || "Em resolução", classe: "resolucao", icone: "wrench" },
+    resolvida: { nome: rotulos.RESOLVED || "Resolvida", classe: "resolvida", icone: "circle-check" },
+    cancelada: { nome: rotulos.REJECTED || "Cancelada", classe: "cancelada", icone: "ban" }
   }, function (chave, estado) {
     if (!ZELA.estados[chave]) ZELA.estados[chave] = estado;
   });

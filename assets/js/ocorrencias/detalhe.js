@@ -8,11 +8,6 @@
   var util = ZELA.util;
   var ui = ZELA.ui;
 
-  var ROTULOS_ROUTING = {
-    NO_COMPATIBLE_DERIVATION: "Sem derivação compatível",
-    AMBIGUOUS_DERIVATION: "Derivação ambígua"
-  };
-
   function podeGerir() {
     return Boolean(ZELA.sessao && ZELA.sessao.temPermissao &&
       ZELA.sessao.temPermissao("MANAGE_OCCURRENCES"));
@@ -35,7 +30,7 @@
     if (chave === "derivacao") return o.derivacao || "—";
     if (chave === "equipa") return o.equipa || "—";
     if (chave === "routing" || chave === "routingIssue") {
-      return ROTULOS_ROUTING[o.routingIssue] || o.routingIssue || "—";
+      return ZELA.dominio.rotularRouting(o.routingIssue);
     }
     if (chave === "district") return [o.district, o.districtType].filter(Boolean).join(" · ") || "—";
     if (chave === "bairro") return o.bairro || "—";

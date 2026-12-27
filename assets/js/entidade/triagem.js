@@ -5,15 +5,8 @@
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
+  var dominio = ZELA.dominio;
   var ui = ZELA.ui;
-  var MOTIVOS_RECUSA = {
-    INSUFFICIENT_HUMAN_RESOURCES: "Recursos humanos insuficientes",
-    LACK_EQUIPMENT: "Falta de equipamento",
-    TECHNICAL_LIMITATION: "Limitação técnica",
-    INCOMPATIBLE_COMPETENCIES: "Competências incompatíveis",
-    TERRITORIAL_IMPOSSIBILITY: "Impossibilidade territorial",
-    OTHER: "Outro motivo"
-  };
 
   function listarHtml($alvo, itens, vazio, formatar) {
     if (!$alvo.length) return;
@@ -33,13 +26,7 @@
     var $alvo = $("[data-triagem-atribuicoes]");
     if (!$alvo.length) return;
     listarHtml($alvo, lista, "Sem atribuições registadas.", function ($linha, item) {
-      var estado = String(item.status || "").toUpperCase();
-      var rotulo = {
-        PENDING: "Pendente",
-        ACCEPTED: "Aceite",
-        REFUSED: "Recusada",
-        CANCELLED: "Cancelada"
-      }[estado] || estado;
+      var rotulo = dominio.rotularAtribuicao(item.status);
       $linha.append($("<dt>").text(
         (item.responsibleEntityName || "Entidade") + " · " + rotulo
       ));
@@ -48,7 +35,7 @@
       if (item.assignedAt) partes.push(ZELA.util.formatarDataOcorrencia(item.assignedAt, true));
       if (item.respondedByName) partes.push("Respondida por " + item.respondedByName);
       if (item.refusalReason) {
-        partes.push("Motivo: " + (MOTIVOS_RECUSA[item.refusalReason] || item.refusalReason));
+        partes.push("Motivo: " + dominio.rotularMotivoRecusa(item.refusalReason));
       }
       if (item.refusalDetails) partes.push(item.refusalDetails);
       $linha.append($("<dd>").text(partes.join(" · ") || "—"));

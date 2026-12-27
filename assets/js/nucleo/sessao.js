@@ -5,6 +5,7 @@
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
+  var dominio = ZELA.dominio;
   var util = ZELA.util;
   var utilizadorSessao = null;
   var tentativasSessao = 0;
@@ -17,14 +18,8 @@
     if (!user) return;
     var nome = $.trim((user.name || "") + " " + (user.lastname || "")) || user.email || "Utilizador";
     var permissoes = user.permissions || [];
-    var globais = ["MANAGE_USERS", "MANAGE_CATEGORIES", "MANAGE_ENTITIES",
-      "MANAGE_GLOBAL_ROLES", "MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE",
-      "VIEW_ALL_OCCURRENCES"];
-    var operacionais = ["RESPOND_ASSIGNED_OCCURRENCE", "TRIAGE_OCCURRENCE",
-      "UPDATE_OCCURRENCE_STATUS", "VIEW_TEAM_OCCURRENCES",
-      "VIEW_DERIVATION_OCCURRENCES"];
-    var temGlobal = $.grep(globais, function (p) { return permissoes.indexOf(p) !== -1; }).length > 0;
-    var temOperacional = $.grep(operacionais, function (p) { return permissoes.indexOf(p) !== -1; }).length > 0;
+    var temGlobal = dominio.temAlgumaPermissao(permissoes, dominio.permissoesGlobais);
+    var temOperacional = dominio.temAlgumaPermissao(permissoes, dominio.permissoesEntidade);
     var perfilNome = temGlobal ? (user.role || "Administrador") :
       (temOperacional || user.responsibleId ? (user.role || "Utilizador de entidade") : "Cidadão");
     var entidade = $.grep([
@@ -126,11 +121,7 @@
   }
 
   function temAlgumaPermissao(lista) {
-    var minhas = permissoes();
-    for (var i = 0; i < (lista || []).length; i += 1) {
-      if (minhas.indexOf(lista[i]) !== -1) return true;
-    }
-    return false;
+    return dominio.temAlgumaPermissao(permissoes(), lista);
   }
 
   ZELA.sessao = {
