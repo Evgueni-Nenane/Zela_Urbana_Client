@@ -7,11 +7,11 @@
   var admin = ZELA.admin;
 
   function rotaActual() {
-    return (window.location.hash || "").replace(/^#\/?/, "").split("?")[0] || "painel";
+    return ZELA.util.parametros().rota || "painel";
   }
 
   function iniciarRota() {
-    if (!admin.sessaoPronta) return;
+    if (!admin.sessaoPronta || ZELA.app !== "admin") return;
     var rota = rotaActual();
     if (rota === "painel") {
       admin.painel.iniciar();

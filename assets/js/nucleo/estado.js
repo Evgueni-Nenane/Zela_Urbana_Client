@@ -30,7 +30,8 @@
   });
 
   var $corpo = $("body");
-  ZELA.app = $corpo.data("app") || "publico";
+  ZELA.shell = $corpo.data("shell") === "app";
+  ZELA.app = $corpo.data("app") || (ZELA.shell ? "" : "publico");
   ZELA.base = $corpo.data("base") || "./";
   ZELA.inicial = $corpo.data("rota-inicial") || "inicio";
   ZELA.corpo = $corpo;

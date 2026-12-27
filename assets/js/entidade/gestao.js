@@ -37,6 +37,9 @@
 
   function aplicarNavegacao(ehChefe) {
     $("[data-so-chefe]").prop("hidden", !ehChefe);
+    if (ZELA.areas && ZELA.areas.definirEhChefe) {
+      ZELA.areas.definirEhChefe(ehChefe);
+    }
   }
 
   function obterUtilizador() {
@@ -91,7 +94,9 @@
         .append($("<p>").text(
           "A estrutura, os perfis e os utilizadores da entidade só podem ser geridos pelo seu chefe."
         ))
-        .append($("<a>").addClass("btn btn--secundario").attr("href", "#/painel").text("Voltar ao painel"))
+        .append($("<a>").addClass("btn btn--secundario")
+          .attr("href", ZELA.util && ZELA.util.hrefRota ? ZELA.util.hrefRota("painel") : "#/entidade/painel")
+          .text("Voltar ao painel"))
     );
   }
 

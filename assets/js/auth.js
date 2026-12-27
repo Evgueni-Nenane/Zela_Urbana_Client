@@ -39,12 +39,12 @@
     }
     var catalogo = dominio();
     if (catalogo.temAcessoAdmin(utilizador)) {
-      return "admin/index.html#/painel";
+      return "app/index.html#/admin/painel";
     }
     if (catalogo.temVinculoEntidade(utilizador)) {
-      return "entidade/index.html#/painel";
+      return "app/index.html#/entidade/painel";
     }
-    return "cidadao/index.html#/inicio";
+    return "app/index.html#/cidadao/inicio";
   }
 
   function destinoAposMail() {

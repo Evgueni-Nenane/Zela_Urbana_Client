@@ -87,6 +87,8 @@
       });
   }
 
+  var AREAS_PREFIXADAS = { admin: true, entidade: true, cidadao: true };
+
   function parametros() {
     var partes = (window.location.hash || "").replace(/^#\/?/, "").split("?");
     var dados = {};
@@ -98,7 +100,32 @@
         }
       });
     }
-    return { rota: partes[0] || ZELA.inicial, params: dados };
+    var segmentos = (partes[0] || "").split("/").filter(Boolean);
+    var area = "";
+    if (segmentos.length && AREAS_PREFIXADAS[segmentos[0]]) {
+      area = segmentos.shift();
+    }
+    var rota = segmentos.join("/");
+    if (!rota) {
+      var definicoes = ZELA.areas && ZELA.areas.definicoes;
+      rota = area && definicoes && definicoes[area] ?
+        definicoes[area].inicial : ZELA.inicial;
+    }
+    return { area: area, rota: rota, params: dados };
+  }
+
+  function hrefRota(rota, params) {
+    var prefixo = ZELA.app && ZELA.app !== "publico" ? ZELA.app + "/" : "";
+    var destino = "#/" + prefixo + (rota || ZELA.inicial);
+    if (params) {
+      var pares = [];
+      $.each(params, function (chave, valor) {
+        if (valor === undefined || valor === null || valor === "") return;
+        pares.push(encodeURIComponent(chave) + "=" + encodeURIComponent(String(valor)));
+      });
+      if (pares.length) destino += "?" + pares.join("&");
+    }
+    return destino;
   }
 
   ZELA.util = {
@@ -110,7 +137,8 @@
     formatarDataOcorrencia: formatarDataOcorrencia,
     resolverUrlImagem: resolverUrlImagem,
     carregarImagemAutenticada: carregarImagemAutenticada,
-    parametros: parametros
+    parametros: parametros,
+    hrefRota: hrefRota
   };
   ZELA.carregarImagem = carregarImagemAutenticada;
 })(window, jQuery);

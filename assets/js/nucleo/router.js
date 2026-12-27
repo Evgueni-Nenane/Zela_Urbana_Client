@@ -1,6 +1,7 @@
 /* Zela Urbana · router por hash
-   Definição das rotas de cada shell, carregamento AJAX dos fragmentos de
-   página e sincronização do estado de navegação. */
+   Definição das rotas de cada shell, resolução de rotas canónicas por área,
+   carregamento AJAX dos fragmentos de página e sincronização do estado de
+   navegação. */
 (function (window, $) {
   "use strict";
 
@@ -92,6 +93,51 @@
     recuperar: "recuperar.html"
   };
 
+  function inicialDaArea(area) {
+    var def = ZELA.areas && ZELA.areas.definicoes[area];
+    return (def && def.inicial) || ZELA.inicial || "inicio";
+  }
+
+  function consultaDoHash() {
+    var hash = window.location.hash || "";
+    var indice = hash.indexOf("?");
+    return indice === -1 ? "" : hash.slice(indice);
+  }
+
+  function canonicalizar(area, rota, consulta) {
+    if (!ZELA.shell) return;
+    var destino = "#/" + area + "/" + rota + (consulta || "");
+    if (window.location.hash === destino) return;
+    try {
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search + destino
+        );
+        return;
+      }
+    } catch (erro) {
+      /* fallback abaixo */
+    }
+    window.location.hash = destino;
+  }
+
+  function areaTemRota(area, rota) {
+    return Boolean(ROTAS[area] && ROTAS[area][rota]);
+  }
+
+  function resolverAreaAlias(rota, user) {
+    var candidatas = ["admin", "entidade", "cidadao"];
+    for (var i = 0; i < candidatas.length; i += 1) {
+      var area = candidatas[i];
+      if (!areaTemRota(area, rota)) continue;
+      if (!ZELA.areas || !ZELA.areas.podeAceder(area, user)) continue;
+      return area;
+    }
+    return ZELA.areas ? ZELA.areas.areaInicial(user) : "cidadao";
+  }
+
   function definirPagina(rota) {
     var grupo = (NAV[ZELA.app] || {})[rota] || "";
     ZELA.corpo.toggleClass("rota-mapa", rota === "mapa");
@@ -116,10 +162,13 @@
     var definicoes = ROTAS[ZELA.app] || {};
     var def = definicoes[rota];
     if (!def) {
-      def = definicoes[ZELA.inicial];
+      var inicial = inicialDaArea(ZELA.app);
+      def = definicoes[inicial];
+      rota = inicial;
+      if (!def) return;
       ZELA.ui.toast("Essa página não existe. Voltámos ao início.", "erro");
+      canonicalizar(ZELA.app, rota, "");
     }
-    if (!def) return;
 
     if (ZELA.app === "publico" && rota === "reportar" && !ZELA.sessao.activa()) {
       ZELA.ui.toast("Para registar uma ocorrência, entre ou crie conta.", "erro");
@@ -181,9 +230,57 @@
     carregar(actual.rota, actual.params, { rolar: false });
   }
 
+  function processarHash(opcoes) {
+    var alvo = util.parametros();
+    var user = ZELA.sessao.utilizador();
+    var consulta = consultaDoHash();
+    var areaPedida = alvo.area;
+
+    if (areaPedida && !ZELA.areas.podeAceder(areaPedida, user)) {
+      var destino = ZELA.areas.destinoInicial(user);
+      ZELA.areas.aplicarShell(destino.area, user);
+      canonicalizar(destino.area, destino.rota, "");
+      carregar(destino.rota, {}, opcoes);
+      return;
+    }
+
+    var area = areaPedida || resolverAreaAlias(alvo.rota, user);
+    var rota = areaTemRota(area, alvo.rota) ? alvo.rota : inicialDaArea(area);
+    ZELA.areas.aplicarShell(area, user);
+    canonicalizar(area, rota, rota === alvo.rota ? consulta : "");
+    carregar(rota, rota === alvo.rota ? alvo.params : {}, opcoes);
+  }
+
+  function iniciarShell(user) {
+    var hash = window.location.hash || "";
+    if (hash.indexOf("#/") !== 0) {
+      var destino = ZELA.areas.destinoInicial(user);
+      ZELA.areas.aplicarShell(destino.area, user);
+      canonicalizar(destino.area, destino.rota, "");
+      carregar(destino.rota, {});
+      return;
+    }
+    processarHash();
+  }
+
+  function actualizarSessao(user) {
+    if (!ZELA.shell || !user) return;
+    if (!ZELA.app || !ZELA.areas.podeAceder(ZELA.app, user)) {
+      var destino = ZELA.areas.destinoInicial(user);
+      ZELA.areas.aplicarShell(destino.area, user);
+      canonicalizar(destino.area, destino.rota, "");
+      carregar(destino.rota, {});
+      return;
+    }
+    ZELA.areas.aplicarShell(ZELA.app, user);
+  }
+
   ZELA.router = {
     carregar: carregar,
     recarregar: recarregarPagina,
-    definirPagina: definirPagina
+    definirPagina: definirPagina,
+    processarHash: processarHash,
+    iniciarShell: iniciarShell,
+    actualizarSessao: actualizarSessao
   };
 })(window, jQuery);

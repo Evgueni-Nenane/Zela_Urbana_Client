@@ -14,16 +14,22 @@
     return Boolean(window.ZelaAPI && window.ZelaAPI.sessaoActiva());
   }
 
+  function perfilUtilizador(user) {
+    if (!user) return "Cidadão";
+    if (dominio.temAcessoAdmin(user)) {
+      return String(user.role || "").toUpperCase() === "ADMIN" ?
+        "Administrador global" : (user.role || "Administrador");
+    }
+    if (dominio.temVinculoEntidade(user)) {
+      return user.role || "Utilizador de entidade";
+    }
+    return "Cidadão";
+  }
+
   function preencherSessao(user) {
     if (!user) return;
     var nome = $.trim((user.name || "") + " " + (user.lastname || "")) || user.email || "Utilizador";
-    var temGlobal = dominio.temAcessoAdmin(user);
-    var temOperacional = dominio.temAlgumaPermissao(
-      user.permissions || [],
-      dominio.permissoesEntidade
-    );
-    var perfilNome = temGlobal ? (user.role || "Administrador") :
-      (temOperacional || user.responsibleId ? (user.role || "Utilizador de entidade") : "Cidadão");
+    var perfilNome = perfilUtilizador(user);
     var entidade = $.grep([
       user.responsibleName,
       user.derivationName,
@@ -41,56 +47,15 @@
     $("[data-sessao-saudacao]").text(saudacao);
   }
 
-  function mostrarUtilizadorEmCache() {
-    if (ZELA.app !== "cidadao" && ZELA.app !== "entidade") return false;
-    if (!window.ZelaAPI || typeof window.ZelaAPI.utilizador !== "function") return false;
-    var cache = window.ZelaAPI.utilizador();
-    if (!cache) return false;
-    utilizadorSessao = cache;
-    preencherSessao(cache);
-    return true;
-  }
-
-  function carregarSessaoDinamica() {
-    if (ZELA.app !== "cidadao" && ZELA.app !== "entidade") {
-      ZELA.categoriasApi.carregar();
-      return;
-    }
-    if (!sessaoActiva()) {
-      window.location.replace(ZELA.base + "entrar.html");
-      return;
-    }
-    mostrarUtilizadorEmCache();
-    tentativasSessao += 1;
-    window.ZelaAPI.utilizadorActual()
-      .done(function (user) {
-        tentativasSessao = 0;
-        utilizadorSessao = user;
-        preencherSessao(user);
-        ZELA.categoriasApi.carregar();
-      })
-      .fail(function (xhr) {
-        var status = xhr && xhr.status;
-        if (status === 401 || status === 403) {
-          if (window.ZelaAPI) window.ZelaAPI.limparSessao();
-          window.location.replace(ZELA.base + "entrar.html");
-          return;
-        }
-        /* Falha transitória (rede/5xx): mantém a sessão em cache e tenta novamente. */
-        if (tentativasSessao < 3) {
-          window.setTimeout(carregarSessaoDinamica, tentativasSessao * 2000);
-        }
-      });
+  function paginaProtegida() {
+    return Boolean(ZELA.shell) ||
+      ZELA.app === "cidadao" || ZELA.app === "entidade" || ZELA.app === "admin";
   }
 
   function limparSessao() {
     if (window.ZelaAPI) {
       window.ZelaAPI.limparSessao();
     }
-  }
-
-  function paginaProtegida() {
-    return ZELA.app === "cidadao" || ZELA.app === "entidade" || ZELA.app === "admin";
   }
 
   function sairDaConta() {
@@ -124,6 +89,74 @@
 
   function temAlgumaPermissao(lista) {
     return dominio.temAlgumaPermissao(permissoes(), lista);
+  }
+
+  function carregarSessaoDinamica() {
+    var $pronto = $.Deferred();
+
+    if (!paginaProtegida()) {
+      ZELA.categoriasApi.carregar();
+      $pronto.resolve(null);
+      return $pronto.promise();
+    }
+
+    if (!sessaoActiva()) {
+      window.location.replace(ZELA.base + "entrar.html");
+      return $pronto.promise();
+    }
+
+    ZELA.categoriasApi.carregar();
+
+    var resolvido = false;
+    var cache = typeof window.ZelaAPI.utilizador === "function" ? window.ZelaAPI.utilizador() : null;
+    if (cache) {
+      utilizadorSessao = cache;
+      preencherSessao(cache);
+      $(document).trigger("zela:sessao", [cache]);
+      resolvido = true;
+      $pronto.resolve(cache);
+    }
+
+    function tentar() {
+      tentativasSessao += 1;
+      window.ZelaAPI.utilizadorActual()
+        .done(function (user) {
+          tentativasSessao = 0;
+          utilizadorSessao = user;
+          preencherSessao(user);
+          $(document).trigger("zela:sessao", [user]);
+          if (resolvido && ZELA.shell && ZELA.router &&
+              typeof ZELA.router.actualizarSessao === "function") {
+            ZELA.router.actualizarSessao(user);
+          }
+          if (!resolvido) {
+            resolvido = true;
+            $pronto.resolve(user);
+          }
+        })
+        .fail(function (xhr) {
+          var status = xhr && xhr.status;
+          if (status === 401 || status === 403) {
+            tentativasSessao = 0;
+            limparSessao();
+            window.location.replace(ZELA.base + "entrar.html");
+            return;
+          }
+          /* Falha transitória (rede/5xx): mantém a sessão em cache e tenta novamente. */
+          if (tentativasSessao < 3) {
+            window.setTimeout(tentar, tentativasSessao * 2000);
+            return;
+          }
+          tentativasSessao = 0;
+          if (!resolvido) {
+            limparSessao();
+            window.location.replace(ZELA.base + "entrar.html");
+          }
+        });
+    }
+
+    tentar();
+    return $pronto.promise();
   }
 
   ZELA.sessao = {
