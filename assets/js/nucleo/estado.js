@@ -11,11 +11,9 @@
 
   $.each({
     reportada: { nome: "Reportada", classe: "reportada", icone: "flag" },
-    analise: { nome: "Em análise", classe: "analise", icone: "magnifying-glass" },
     resolucao: { nome: "Em resolução", classe: "resolucao", icone: "wrench" },
     resolvida: { nome: "Resolvida", classe: "resolvida", icone: "circle-check" },
-    cancelada: { nome: "Cancelada", classe: "cancelada", icone: "ban" },
-    fora: { nome: "Fora do prazo", classe: "fora", icone: "triangle-exclamation" }
+    cancelada: { nome: "Cancelada", classe: "cancelada", icone: "ban" }
   }, function (chave, estado) {
     if (!ZELA.estados[chave]) ZELA.estados[chave] = estado;
   });
@@ -61,7 +59,6 @@
   };
   ZELA.ESTADO_UI_PARA_API = {
     reportada: "PENDING",
-    analise: "IN_PROGRESS",
     resolucao: "IN_PROGRESS",
     resolvida: "RESOLVED",
     cancelada: "REJECTED"

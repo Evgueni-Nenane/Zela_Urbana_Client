@@ -1,12 +1,76 @@
 /* Zela Urbana · detalhe da ocorrência
-   Preenchimento da ficha de detalhe, estado vazio e acções de edição/remoção
-   injectadas no detalhe para utilizadores autenticados. */
+   Preenchimento da ficha de detalhe, histórico real, estado vazio e acções
+   de edição/remoção reservadas a quem pode gerir ocorrências. */
 (function (window, $) {
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
   var util = ZELA.util;
   var ui = ZELA.ui;
+
+  var ROTULOS_ROUTING = {
+    NO_COMPATIBLE_DERIVATION: "Sem derivação compatível",
+    AMBIGUOUS_DERIVATION: "Derivação ambígua"
+  };
+
+  function podeGerir() {
+    return Boolean(ZELA.sessao && ZELA.sessao.temPermissao &&
+      ZELA.sessao.temPermissao("MANAGE_OCCURRENCES"));
+  }
+
+  function podeActualizarEstado() {
+    if (podeGerir()) return true;
+    if (!ZELA.sessao || !ZELA.sessao.temPermissao) return false;
+    var user = ZELA.sessao.utilizador() || {};
+    return ZELA.sessao.temPermissao("UPDATE_OCCURRENCE_STATUS") && Boolean(user.teamId);
+  }
+
+  function podeTriar() {
+    return Boolean(ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
+      ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE", "TRIAGE_OCCURRENCE"]));
+  }
+
+  function valorCampo(o, chave) {
+    if (chave === "entidade") return o.entidade || "—";
+    if (chave === "derivacao") return o.derivacao || "—";
+    if (chave === "equipa") return o.equipa || "—";
+    if (chave === "routing" || chave === "routingIssue") {
+      return ROTULOS_ROUTING[o.routingIssue] || o.routingIssue || "—";
+    }
+    if (chave === "district") return [o.district, o.districtType].filter(Boolean).join(" · ") || "—";
+    if (chave === "bairro") return o.bairro || "—";
+    if (chave === "actualizacao") return o.actualizacao || "—";
+    if (chave === "data") return o.data || "—";
+    if (chave === "diasAberto") return o.diasAberto === undefined || o.diasAberto === null ? "—" : o.diasAberto;
+    if (chave === "estadoNome") return o.estadoNome || "—";
+    var valor = o[chave];
+    return valor === undefined || valor === null || valor === "" ? "—" : valor;
+  }
+
+  function desenharHistorico($historico, o) {
+    if (!$historico.length) return;
+    var interno = ZELA.app === "entidade" || ZELA.app === "admin";
+    if (!o.historicoCarregado) {
+      $historico.html('<p class="texto-suave texto-pequeno">A carregar histórico…</p>');
+      return;
+    }
+    if (!o.historico || !o.historico.length) {
+      $historico.html('<p class="texto-suave texto-pequeno">Sem alterações de estado registadas.</p>');
+      return;
+    }
+    var html = $.map(o.historico, function (passo, indice) {
+      var e = ZELA.estados[passo.estado] || ZELA.estados.reportada;
+      var classe = indice === o.historico.length - 1 ? " timeline__item--atual" : "";
+      var partes = [];
+      if (interno && passo.nota) partes.push("<p>" + $("<div>").text(passo.nota).html() + "</p>");
+      var referencia = passo.data + (interno && passo.autor ? " · " + passo.autor : "");
+      return '<div class="timeline__item' + classe + '">' +
+        "<strong>" + e.nome + "</strong>" +
+        partes.join("") +
+        '<span class="timeline__data">' + $("<div>").text(referencia).html() + "</span></div>";
+    }).join("");
+    $historico.html(html);
+  }
 
   function preencherDetalhe(rota, params) {
     var $detalhe = $("#app [data-detalhe]");
@@ -45,11 +109,7 @@
           latCampo.toFixed(4) + ", " + lngCampo.toFixed(4) : "—");
         return;
       }
-      if (chave === "link-acompanhar") {
-        $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
-        return;
-      }
-      if (chave === "link-actualizar") {
+      if (chave === "link-acompanhar" || chave === "link-actualizar") {
         $campo.attr("href", "#/acompanhar?id=" + encodeURIComponent(o.id));
         return;
       }
@@ -57,14 +117,11 @@
         $campo.attr("href", "#/triagem?id=" + encodeURIComponent(o.id));
         return;
       }
-      if (chave === "district") {
-        $campo.text([o.district, o.districtType].filter(Boolean).join(" · ") || "—");
+      if (chave === "link-ficha") {
+        $campo.attr("href", "#/detalhe?id=" + encodeURIComponent(o.id));
         return;
       }
-      if (o[chave] !== undefined) {
-        var valor = o[chave];
-        $campo.text(valor === "" || valor === null ? "—" : valor);
-      }
+      $campo.text(valorCampo(o, chave));
     });
 
     $detalhe.find("[data-localizacao-linha]").each(function () {
@@ -83,49 +140,10 @@
       $linha.prop("hidden", false);
     });
 
-    var $historico = $detalhe.find("[data-historico]");
-    if ($historico.length && o.historico && o.historico.length) {
-      var notasPublicas = {
-        reportada: "Ocorrência registada.",
-        analise: "Ocorrência em análise pela equipa responsável.",
-        resolucao: "Intervenção em curso no local.",
-        resolvida: "Ocorrência resolvida e encerrada.",
-        cancelada: "Ocorrência cancelada após verificação."
-      };
-      var html = $.map(o.historico, function (passo, indice) {
-        var e = ZELA.estados[passo.estado] || ZELA.estados.reportada;
-        var classe = indice === o.historico.length - 1 ? " timeline__item--atual" : "";
-        var nota = (ZELA.app === "publico" || ZELA.app === "cidadao") ?
-          (notasPublicas[passo.estado] || "Estado actualizado.") : passo.nota;
-        return '<div class="timeline__item' + classe + '">' +
-          "<strong>" + e.nome + "</strong>" +
-          "<p>" + nota + "</p>" +
-          '<span class="timeline__data">' + passo.data + "</span></div>";
-      }).join("");
-      $historico.html(html);
-    } else if ($historico.length) {
-      $historico.html('<p class="texto-suave texto-pequeno">Sem histórico disponível.</p>');
-    }
-
-    var $foraPrazo = $detalhe.find("[data-prazo-badge]");
-    if ($foraPrazo.length) {
-      var partesPrazo = String(o.prazo || "").split("/");
-      var limite = new Date(partesPrazo[2], Number(partesPrazo[1]) - 1, partesPrazo[0]);
-      var referencia = new Date();
-      var atrasada = isFinite(limite.getTime()) && o.estado !== "resolvida" &&
-        o.estado !== "cancelada" && limite < referencia;
-      $foraPrazo.prop("hidden", !atrasada);
-    }
-
-    var $prazoInput = $detalhe.find("[data-prazo-input]");
-    if ($prazoInput.length) {
-      $prazoInput.val(o.prazo && o.prazo !== "—" ? o.prazo : "");
-    }
+    desenharHistorico($detalhe.find("[data-historico]"), o);
 
     var $selectEstado = $detalhe.find("[data-select-estado]");
-    if ($selectEstado.length) {
-      $selectEstado.val(o.estado);
-    }
+    if ($selectEstado.length) $selectEstado.val(o.estado);
 
     var $mapa = $detalhe.find("[data-mapa-detalhe]");
     if ($mapa.length) {
@@ -149,9 +167,7 @@
     }
 
     var $protocolo = $("#app [data-protocolo-detalhe]");
-    if ($protocolo.length) {
-      $protocolo.text(o.id);
-    }
+    if ($protocolo.length) $protocolo.text(o.id);
 
     var $galeria = $detalhe.find("[data-galeria-detalhe]");
     if ($galeria.length) {
@@ -161,10 +177,7 @@
         $galeria.append($("<p>").addClass("galeria__vazio").text("Sem fotografias enviadas."));
       } else {
         $.each(fotos, function (indice, url) {
-          var $fotoGaleria = $("<img>").attr({
-            alt: "",
-            loading: "lazy"
-          });
+          var $fotoGaleria = $("<img>").attr({ alt: "", loading: "lazy" });
           util.carregarImagemAutenticada($fotoGaleria, url);
           var $botao = $("<button>").attr({
             type: "button",
@@ -182,6 +195,30 @@
       var contagem = fotos.length === 1 ? "1 fotografia" : fotos.length + " fotografias";
       $detalhe.find("[data-galeria-contagem]").text(fotos.length ? contagem : "Sem fotografias");
     }
+
+    $detalhe.find("[data-form-resposta]").prop("hidden", true);
+    aplicarPermissoesDetalhe($detalhe, o);
+  }
+
+  function aplicarPermissoesDetalhe($detalhe, o) {
+    $detalhe.find("[data-form-estado]").each(function () {
+      $(this).prop("hidden", !podeActualizarEstado());
+    });
+    $detalhe.find("[data-link-reencaminhar]").each(function () {
+      $(this).prop("hidden", !podeTriar());
+    });
+    $detalhe.find("[data-acao-exige-permissao]").each(function () {
+      var permissao = $(this).attr("data-acao-exige-permissao");
+      var permitido = ZELA.sessao && ZELA.sessao.temPermissao &&
+        ZELA.sessao.temPermissao(permissao);
+      $(this).prop("hidden", !permitido);
+    });
+    if (!o) return;
+    $detalhe.find("[data-form-resposta]").each(function () {
+      if (!ZELA.sessao || !ZELA.sessao.temPermissao) {
+        $(this).prop("hidden", true);
+      }
+    });
   }
 
   function mostrarDetalheVazio(rota, params) {
@@ -196,21 +233,21 @@
     $("[data-vazio-detalhe]").remove();
     var semId = !id;
     var titulo = "Ocorrência não encontrada";
-    var texto = "O protocolo indicado não existe ou já não está disponível.";
+    var texto = "O protocolo indicado não existe ou não está acessível à sua conta.";
     var href = ZELA.app === "entidade" ? "#/fila" : (ZELA.app === "cidadao" ? "#/inicio" : "#/mapa");
     var acao = ZELA.app === "entidade" ? "Voltar à fila" : (ZELA.app === "cidadao" ? "Voltar às minhas ocorrências" : "Voltar ao mapa");
 
     if (rota === "acompanhar" && semId) {
       titulo = "Ainda não há ocorrências para acompanhar";
-      texto = "Registe um problema ou abra uma ocorrência na sua área para consultar o estado e o histórico.";
+      texto = "Registe um problema para consultar aqui o estado e o histórico.";
       acao = "Ver as minhas ocorrências";
     } else if (rota === "triagem" && semId) {
       titulo = "Sem ocorrências para triagem";
-      texto = "As ocorrências registadas aparecerão aqui para confirmação da categoria e encaminhamento.";
+      texto = "As ocorrências registadas aparecerão aqui para distribuição e triagem.";
       acao = "Voltar à fila";
     } else if ((rota === "detalhe" || rota === "triagem") && semId) {
       titulo = "Sem ocorrências na fila";
-      texto = "Quando existirem ocorrências registadas, a ficha operacional aparecerá aqui.";
+      texto = "Quando existirem ocorrências visíveis para a conta, a ficha operacional aparecerá aqui.";
       acao = "Voltar à fila";
     } else if (rota === "ocorrencia" && semId) {
       titulo = "Sem ocorrências públicas";
@@ -227,7 +264,8 @@
   }
 
   function injetarAcoesDetalhe() {
-    if (!ZELA.sessao.activa() || (ZELA.app !== "entidade" && ZELA.app !== "cidadao")) return;
+    if (!ZELA.sessao.activa() || !podeGerir()) return;
+    if (ZELA.app !== "entidade" && ZELA.app !== "admin") return;
     var $detalhe = $("#app [data-detalhe]");
     if (!$detalhe.length) return;
     var id = $detalhe.attr("data-detalhe-id") || "";

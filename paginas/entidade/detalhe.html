@@ -64,8 +64,8 @@
         <strong class="margem-topo" data-campo="derivacao">—</strong>
       </div>
       <div class="cartao">
-        <span class="rotulo">Prazo previsto</span>
-        <strong class="margem-topo" data-campo="prazo">—</strong>
+        <span class="rotulo">Equipa</span>
+        <strong class="margem-topo" data-campo="equipa">—</strong>
       </div>
       <div class="cartao">
         <span class="rotulo">Dias em aberto</span>
@@ -73,7 +73,43 @@
       </div>
     </div>
 
-    <form class="actualizacao" data-form-estado>
+    <form class="cartao actualizacao formulario" data-form-resposta hidden>
+      <div class="cartao__topo">
+        <div>
+          <span class="rotulo">Atribuição pendente</span>
+          <h2 class="cartao__titulo">Responder à atribuição</h2>
+          <p class="cartao__nota">Entidade atribuída: <strong data-form-resposta-entidade>—</strong></p>
+        </div>
+      </div>
+      <div class="acoes margem-topo">
+        <button class="btn" type="button" data-resposta-aceitar>Aceitar atribuição</button>
+      </div>
+      <div class="campo-duplo margem-topo">
+        <label class="campo">
+          <span class="campo__rotulo">Motivo da recusa</span>
+          <select class="select" name="motivo-recusa">
+            <option value="">Escolher motivo</option>
+            <option value="INSUFFICIENT_HUMAN_RESOURCES">Recursos humanos insuficientes</option>
+            <option value="LACK_EQUIPMENT">Falta de equipamento</option>
+            <option value="TECHNICAL_LIMITATION">Limitação técnica</option>
+            <option value="INCOMPATIBLE_COMPETENCIES">Competências incompatíveis</option>
+            <option value="TERRITORIAL_IMPOSSIBILITY">Impossibilidade territorial</option>
+            <option value="OTHER">Outro motivo</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Detalhes da recusa</span>
+          <textarea class="textarea" name="detalhes-recusa" rows="2" maxlength="1000" placeholder="Explique o motivo da recusa."></textarea>
+        </label>
+      </div>
+      <p class="aviso aviso--erro" data-erro-resposta hidden></p>
+      <div class="acoes">
+        <button class="btn btn--secundario" type="button" data-resposta-recusar>Recusar atribuição</button>
+      </div>
+      <p class="campo__ajuda">Ao aceitar, a ocorrência segue para triagem de equipa. Ao recusar, é redistribuída automaticamente.</p>
+    </form>
+
+    <form class="actualizacao formulario" data-form-estado>
       <div class="flex flex--entre">
         <h2>Actualizar estado</h2>
         <span class="texto-fraco texto-micro">Actualizado a <span data-campo="actualizacao">—</span></span>
@@ -89,18 +125,14 @@
           </select>
         </label>
         <label class="campo">
-          <span class="campo__rotulo">Prazo</span>
-          <input class="input" type="text" value="" aria-label="Prazo previsto">
+          <span class="campo__rotulo">Motivo da alteração</span>
+          <input class="input" name="motivo" type="text" maxlength="255" placeholder="Actualização de estado">
         </label>
       </div>
-      <label class="campo">
-        <span class="campo__rotulo">Nota interna</span>
-        <textarea class="textarea" rows="3" placeholder="Descreva a intervenção ou o motivo da alteração."></textarea>
-        <span class="campo__ajuda">Esta nota não é visível para o cidadão.</span>
-      </label>
+      <p class="campo__ajuda">O motivo fica registado no histórico interno. Se ficar vazio, é usado "Actualização de estado".</p>
       <div class="acoes">
         <button class="btn" type="submit">Guardar actualização</button>
-        <a class="btn btn--secundario" href="#/triagem" data-campo="link-reencaminhar">Reencaminhar</a>
+        <a class="btn btn--secundario" href="#/triagem" data-campo="link-reencaminhar" data-link-reencaminhar>Reencaminhar</a>
       </div>
     </form>
 
@@ -108,7 +140,7 @@
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Histórico operacional</h2>
-          <p class="cartao__nota">Visível apenas para utilizadores da entidade.</p>
+          <p class="cartao__nota">Visível apenas para utilizadores com acesso à ocorrência.</p>
         </div>
       </div>
       <div class="timeline" data-historico></div>
@@ -125,15 +157,26 @@
     </div>
 
     <div class="cartao">
-      <h2 class="cartao__titulo">Cidadão</h2>
-      <div class="app-lateral__utilizador margem-topo">
-        <span class="avatar" aria-hidden="true">—</span>
-        <span>
-          <strong>—</strong>
-          <span>—</span>
-        </span>
-      </div>
-      <p class="cartao__nota margem-topo">O cidadão pode acompanhar a ocorrência, mas não vê notas internas nem dados de outras derivações.</p>
+      <h2 class="cartao__titulo">Encaminhamento</h2>
+      <dl class="margem-topo">
+        <div class="detalhe-linha">
+          <dt>Entidade</dt>
+          <dd data-campo="entidade">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Derivação</dt>
+          <dd data-campo="derivacao">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Equipa</dt>
+          <dd data-campo="equipa">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Observação de encaminhamento</dt>
+          <dd data-campo="routing">—</dd>
+        </div>
+      </dl>
+      <p class="cartao__nota margem-topo">A entidade responde à atribuição antes de a ocorrência seguir para triagem de equipa.</p>
     </div>
 
     <div class="cartao">
@@ -170,16 +213,16 @@
           <dd data-campo="estado">—</dd>
         </div>
         <div class="detalhe-linha">
-          <dt>Prioridade</dt>
-          <dd>—</dd>
+          <dt>Dias em aberto</dt>
+          <dd data-campo="diasAberto">—</dd>
         </div>
       </dl>
     </div>
 
     <div class="cartao cartao--papel">
-      <h2 class="cartao__titulo">Atenção</h2>
-      <p class="cartao__nota margem-topo">Consulte o histórico e registe uma nota sempre que houver uma alteração.</p>
-      <a class="btn btn--secundario btn--bloco margem-topo" href="#/fila">Voltar à fila prioritária</a>
+      <h2 class="cartao__titulo">Acesso</h2>
+      <p class="cartao__nota margem-topo">As acções disponíveis dependem das permissões da conta. O histórico de estados fica registado com data e autor.</p>
+      <a class="btn btn--secundario btn--bloco margem-topo" href="#/fila">Voltar à fila</a>
     </div>
   </aside>
 </div>

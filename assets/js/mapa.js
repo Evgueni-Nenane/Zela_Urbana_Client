@@ -52,11 +52,9 @@
 
   var ICONE_ESTADO = {
     reportada: "flag",
-    analise: "magnifying-glass",
     resolucao: "wrench",
     resolvida: "circle-check",
-    cancelada: "ban",
-    fora: "triangle-exclamation"
+    cancelada: "ban"
   };
 
   function sprites() {
@@ -132,9 +130,11 @@
     var trocado = false;
 
     function alternativa() {
-      if (trocado || !mapa._container) return;
+      if (trocado || !mapa._container || !mapa._panes) return;
+      var pane = mapa.getPane && mapa.getPane("tilePane");
+      if (!pane || !pane.parentNode) return;
       trocado = true;
-      mapa.removeLayer(carto);
+      if (mapa.hasLayer(carto)) mapa.removeLayer(carto);
       L.tileLayer(MOSAICOS.recurso, {
         maxZoom: 19,
         attribution: MOSAICOS.atribuicaoRecurso
@@ -158,18 +158,17 @@
     });
   }
 
-  function htmlMarcador(categoria, estado, atraso) {
+  function htmlMarcador(categoria, estado) {
     var icone = ICONE_CATEGORIA[categoria] || ICONE_ESTADO[estado] || "location-dot";
     var classes = "marcador marcador--" + (estado || "reportada");
-    if (atraso) classes += " marcador--fora";
     return '<span class="' + classes + '"><svg class="icone" aria-hidden="true"><use href="' +
       sprites() + "fa-" + icone + '"></use></svg></span>';
   }
 
-  function iconeMarcador(categoria, estado, atraso) {
+  function iconeMarcador(categoria, estado) {
     return L.divIcon({
       className: "",
-      html: htmlMarcador(categoria, estado, atraso),
+      html: htmlMarcador(categoria, estado),
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       popupAnchor: [0, -14]
@@ -276,7 +275,7 @@
       rua: $item.data("rua") || "",
       bairro: $item.data("bairro") || "",
       data: $item.data("data") || "",
-      prazo: $item.data("prazo") || "",
+      actualizacao: $item.data("actualizacao") || "",
       entidade: $item.data("entidade") || "",
       derivacao: $item.data("derivacao") || "",
       descricao: $item.data("descricao") || "",
@@ -289,7 +288,7 @@
     opcoes = opcoes || {};
     if (!isFinite(item.lat) || !isFinite(item.lng)) return null;
     var marcador = L.marker([item.lat, item.lng], {
-      icon: iconeMarcador(item.categoria, item.estado, opcoes.atraso),
+      icon: iconeMarcador(item.categoria, item.estado),
       title: item.titulo,
       keyboard: true
     }).bindPopup(popup(item, opcoes));
@@ -475,7 +474,7 @@
       $painel.find("[data-painel-categoria]").text(item.categoriaNome || "—");
       $painel.find("[data-painel-local]").text([item.rua, item.bairro].filter(Boolean).join(" · ") || "—");
       $painel.find("[data-painel-data]").text(item.data || "—");
-      $painel.find("[data-painel-prazo]").text(item.prazo || "—");
+      $painel.find("[data-painel-actualizacao]").text(item.actualizacao || item.data || "—");
       $painel.find("[data-painel-entidade]").text(
         [item.entidade, item.derivacao].filter(Boolean).join(" · ") || "—"
       );
@@ -867,7 +866,7 @@
         lat: Number($ponto.data("lat")),
         lng: Number($ponto.data("lng"))
       };
-      var marcador = adicionarMarcador(mapa, item, grupo, { atraso: true, semLink: true });
+      var marcador = adicionarMarcador(mapa, item, grupo, { semLink: true });
       if (marcador) {
         pontos.push([item.lat, item.lng]);
         marcador.on("click", function () {
@@ -886,16 +885,12 @@
 
   function iniciarEntidade($elemento) {
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
-    var entidade = ($elemento.data("entidade") || "").toString().toLowerCase();
-    var derivacao = ($elemento.data("derivacao") || "").toString();
     var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
     var pontos = [];
 
     $.each(window.ZELA.ocorrencias, function (_, o) {
-      if (entidade && (o.entidade || "").toLowerCase() !== entidade) return;
-      if (derivacao && o.derivacao && o.derivacao !== derivacao) return;
       var item = itemDeDados(o);
       var marcador = adicionarMarcador(mapa, item, grupo, { mostrarEntidade: true, rota: "detalhe" });
       if (marcador) {

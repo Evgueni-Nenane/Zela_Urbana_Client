@@ -117,7 +117,7 @@
     carregar: carregarCategoriasApi,
     preencherSelects: preencherSelectsCategoria,
     preencherFiltros: preencherFiltrosCategoria,
-    idSeleccionada: idCategoriaSeleccionada,
+    idSelecionada: idCategoriaSeleccionada,
     lista: function () { return categoriasApi; }
   };
 })(window, jQuery);

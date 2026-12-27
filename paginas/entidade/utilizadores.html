@@ -1,0 +1,202 @@
+<!-- </body> -->
+<div class="admin-topo">
+  <div>
+    <p class="rotulo">Entidade · acesso</p>
+    <h1>Utilizadores</h1>
+    <p>Crie e acompanhe as contas da entidade, os perfis e a colocação nas derivações e equipas.</p>
+  </div>
+  <button class="btn" type="button" data-novo-utilizador hidden>
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+    Novo utilizador
+  </button>
+</div>
+
+<div class="fita">
+  <span><strong data-total-utilizadores>0</strong> utilizadores registados</span>
+  <span><strong data-ativos-utilizadores>0</strong> activos</span>
+  <span><strong data-inativos-utilizadores>0</strong> inactivos</span>
+</div>
+
+<div class="barra-filtros">
+  <label class="filtro filtro--cresce">
+    <span>Pesquisar</span>
+    <input class="input" type="search" placeholder="Nome, email, perfil ou contacto" data-pesquisa-utilizadores>
+  </label>
+  <p class="contagem" data-contagem-utilizadores aria-live="polite">0 de 0 utilizadores</p>
+</div>
+
+<article class="cartao cartao--plano">
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--compacta">
+      <thead>
+        <tr>
+          <th>Utilizador</th>
+          <th>Perfil</th>
+          <th>Entidade</th>
+          <th>Derivação</th>
+          <th>Equipa</th>
+          <th>Contacto</th>
+          <th>Estado</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody data-lista-utilizadores>
+        <tr>
+          <td colspan="8" class="texto-suave">A carregar utilizadores…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<div class="cartao cartao--papel">
+  <p class="texto-pequeno texto-suave"><strong>Nota:</strong> só o chefe da entidade pode criar ou alterar contas. A remoção de uma conta é definitiva e o sistema impede remover o utilizador com que está autenticado.</p>
+</div>
+
+<dialog class="dialogo" id="dialogo-utilizador" aria-labelledby="titulo-utilizador">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Conta de acesso</span>
+        <h2 id="titulo-utilizador">Novo utilizador</h2>
+        <p class="texto-pequeno texto-suave">Os campos assinalados com * são obrigatórios.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-utilizador>
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Nome *</span>
+          <input class="input" name="name" type="text" placeholder="Nome próprio" required>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Apelido *</span>
+          <input class="input" name="lastname" type="text" placeholder="Apelido" required>
+        </label>
+      </div>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Email *</span>
+          <input class="input" name="email" type="email" placeholder="nome@entidade.co.mz" required>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Contacto *</span>
+          <input class="input" name="contact" type="tel" inputmode="numeric" maxlength="10" placeholder="840000000" required>
+        </label>
+      </div>
+
+      <label class="campo" data-campo-password>
+        <span class="campo__rotulo">Palavra-passe *</span>
+        <input class="input" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <span class="campo__ajuda">Defina uma palavra-passe segura. Só é pedida ao criar a conta.</span>
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo">Perfil *</span>
+        <select class="select" name="roleId" required>
+          <option value="">Selecione um perfil</option>
+        </select>
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo" data-rotulo-responsavel>Entidade responsável</span>
+        <select class="select" name="responsibleId" disabled>
+          <option value="">Sem entidade</option>
+        </select>
+        <span class="campo__ajuda" data-ajuda-responsavel>Seleccione primeiro o perfil.</span>
+      </label>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Derivação</span>
+          <select class="select" name="derivationId" disabled>
+            <option value="">Sem derivação</option>
+          </select>
+          <span class="campo__ajuda">Opcional. A derivação tem de pertencer à entidade do utilizador.</span>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Equipa</span>
+          <select class="select" name="teamId" disabled>
+            <option value="">Sem equipa</option>
+          </select>
+          <span class="campo__ajuda">Opcional. A equipa pertence à derivação selecionada.</span>
+        </label>
+      </div>
+
+      <label class="interruptor">
+        <span>
+          <strong>Conta activa</strong>
+          <small>Contas inactivas não conseguem entrar na plataforma.</small>
+        </span>
+        <input type="checkbox" name="active" checked>
+      </label>
+
+      <p class="aviso aviso--erro" data-erro-utilizador hidden></p>
+
+      <div class="acoes">
+        <button class="btn" type="submit">Guardar utilizador</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-password" aria-labelledby="titulo-password">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Segurança</span>
+        <h2 id="titulo-password">Redefinir palavra-passe</h2>
+        <p class="texto-pequeno texto-suave">Nova palavra-passe para <strong data-password-nome>utilizador</strong>.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-password>
+      <label class="campo">
+        <span class="campo__rotulo">Nova palavra-passe *</span>
+        <input class="input" name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+      </label>
+
+      <p class="aviso aviso--erro" data-erro-password hidden></p>
+
+      <div class="acoes">
+        <button class="btn" type="submit">Redefinir</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-remover-utilizador" aria-labelledby="titulo-remover-utilizador">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Conta de acesso</span>
+        <h2 id="titulo-remover-utilizador">Remover utilizador</h2>
+        <p class="texto-pequeno texto-suave">Esta acção é definitiva.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <div class="aviso aviso--erro">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
+      <span>A conta de <strong data-nome-remover-utilizador>este utilizador</strong> será eliminada e deixará de conseguir autenticar-se.</span>
+    </div>
+
+    <p class="aviso aviso--erro" data-erro-remocao-utilizador hidden></p>
+
+    <div class="acoes">
+      <button class="btn" type="button" data-confirmar-remocao-utilizador>Remover utilizador</button>
+      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+    </div>
+  </div>
+</dialog>

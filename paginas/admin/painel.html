@@ -22,7 +22,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-entidades>—</strong>
-    <span class="kpi__meta">Com ocorrências atribuídas</span>
+    <span class="kpi__meta" data-kpi-entidades-meta>Total registado</span>
   </article>
   <article class="kpi kpi--ocre">
     <div class="kpi__topo">
@@ -30,7 +30,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-categorias>—</strong>
-    <span class="kpi__meta">Disponíveis para ocorrências</span>
+    <span class="kpi__meta" data-kpi-categorias-meta>Disponíveis para ocorrências</span>
   </article>
   <article class="kpi">
     <div class="kpi__topo">
@@ -38,7 +38,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-cidadaos>—</strong>
-    <span class="kpi__meta">Perfil cidadão</span>
+    <span class="kpi__meta" data-kpi-cidadaos-meta>Contas sem vínculo institucional</span>
   </article>
 </div>
 
@@ -50,9 +50,9 @@
     </div>
     <div class="mapa-legenda" aria-label="Legenda de estados">
       <span><i class="ponto-estado ponto-estado--reportada"></i>Reportada</span>
-      <span><i class="ponto-estado ponto-estado--analise"></i>Em análise</span>
       <span><i class="ponto-estado ponto-estado--resolucao"></i>Em resolução</span>
       <span><i class="ponto-estado ponto-estado--resolvida"></i>Resolvida</span>
+      <span><i class="ponto-estado ponto-estado--cancelada"></i>Cancelada</span>
     </div>
   </div>
 
@@ -64,11 +64,11 @@
         <span class="rotulo">Leitura do mapa</span>
         <div class="admin-mapa__numeros">
           <div>
-            <strong>—</strong>
+            <strong data-mapa-contagem>—</strong>
             <span>ocorrências no mapa</span>
           </div>
           <div>
-            <strong>—</strong>
+            <strong data-mapa-entidades>—</strong>
             <span>entidades responsáveis</span>
           </div>
         </div>
@@ -76,7 +76,7 @@
 
       <div class="admin-mapa__bloco">
         <h3>Distribuição por entidade</h3>
-        <ul class="admin-mapa__lista">
+        <ul class="admin-mapa__lista" data-mapa-distribuicao>
           <li>
             <span class="texto-suave">Sem dados por entidade.</span>
           </li>
@@ -85,7 +85,7 @@
 
       <div class="admin-mapa__bloco admin-mapa__bloco--nota">
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <p>O mapa reúne ocorrências públicas e registos internos. Última actualização: —.</p>
+        <p data-mapa-nota>O mapa reúne as ocorrências visíveis para a conta.</p>
       </div>
     </aside>
   </div>
@@ -96,7 +96,7 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por estado e entidade</h2>
-        <p class="cartao__nota">Sem dados disponíveis.</p>
+        <p class="cartao__nota" data-nota-grafico-entidades>Sem dados disponíveis.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
@@ -108,7 +108,7 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Estado global</h2>
-        <p class="cartao__nota">Sem dados disponíveis.</p>
+        <p class="cartao__nota" data-nota-grafico-estados>Sem dados disponíveis.</p>
       </div>
     </div>
     <div class="grafico">
@@ -121,7 +121,7 @@
   <div class="auditoria-cartao__topo">
     <div>
       <h2>Registos recentes da auditoria</h2>
-      <p>Acções recentes sobre ocorrências, entidades e permissões.</p>
+      <p>A auditoria ainda não é exposta por endpoint do backend; não existem registos carregados.</p>
     </div>
     <label class="auditoria-filtro">
       <span class="rotulo">Nível</span>

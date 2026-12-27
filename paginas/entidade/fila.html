@@ -8,11 +8,13 @@
   <div class="escopo">
     <span class="escopo__etiqueta">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
-      Derivação activa
+      Âmbito
     </span>
     <select data-escopo-select aria-label="Escolher derivação">
-      <option value="painel" selected>Derivação activa</option>
-      <option value="painel-todas">Todas as derivações</option>
+      <option value="">Todas as derivações</option>
+    </select>
+    <select data-escopo-equipa-select aria-label="Escolher equipa">
+      <option value="">Todas as equipas</option>
     </select>
     <span class="escopo__nota">0 ocorrências</span>
   </div>
@@ -23,11 +25,6 @@
     <span>Categoria</span>
     <select data-filtro-fila="categoria">
       <option value="todas">Todas as categorias</option>
-      <option value="iluminacao">Iluminação</option>
-      <option value="agua">Água</option>
-      <option value="drenagem">Drenagem</option>
-      <option value="vias">Vias</option>
-      <option value="residuos">Resíduos</option>
     </select>
   </label>
   <label class="filtro filtro--cresce">
@@ -46,8 +43,8 @@
 <article class="cartao fila-cartao">
   <div class="fila-cartao__topo">
     <div>
-      <h2>Fila prioritária</h2>
-      <p>Inclui ocorrências fora do prazo e em risco de atraso.</p>
+      <h2>Fila operacional</h2>
+      <p>Ocorrências visíveis para a conta, ordenadas pelos dias em aberto.</p>
     </div>
     <a class="btn btn--pequeno btn--secundario" href="#/triagem">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
@@ -61,9 +58,9 @@
         <tr>
           <th>Protocolo / ocorrência</th>
           <th>Bairro</th>
+          <th>Entidade / derivação</th>
           <th>Estado</th>
           <th class="num">Dias</th>
-          <th>Prazo</th>
           <th></th>
         </tr>
       </thead>

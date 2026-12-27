@@ -108,7 +108,7 @@
     $.each(lista, function (_, o) {
       if (o.estado === "resolvida") resolvidas += 1;
       else if (o.estado === "reportada") triagem += 1;
-      else if (o.estado === "analise" || o.estado === "resolucao") acompanhamento += 1;
+      else if (o.estado === "resolucao") acompanhamento += 1;
     });
     var $resumo = $(".cidadao-resumo > div strong");
     $resumo.eq(0).text(total);
@@ -127,7 +127,7 @@
     }
 
     var passos = ["Registada", "Triagem", "Resolução", "Encerrada"];
-    var indiceActual = { reportada: 1, analise: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
+    var indiceActual = { reportada: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
     $.each(lista, function (_, o) {
       var href = "#/acompanhar?id=" + encodeURIComponent(o.id);
       var $cartao = $("<article>")
@@ -145,9 +145,8 @@
           "data-rua": o.rua,
           "data-bairro": o.bairro,
           "data-data": o.data,
-          "data-prazo": o.prazo,
+          "data-actualizacao": o.actualizacao,
           "data-entidade": o.entidade,
-          "data-derivacao": o.derivacao,
           "data-descricao": o.descricao
         });
       var $topo = $("<div>").addClass("ocorrencia-cidadao__topo");
@@ -187,11 +186,21 @@
     var $corpos = $(".fila-cartao tbody");
     if (!$corpos.length) return;
     var todas = dados.ordenadas();
-    $("[data-contagem-fila]").text(todas.length + (todas.length === 1 ? " ocorrência" : " ocorrências"));
-    $(".escopo__nota").text(todas.length + (todas.length === 1 ? " ocorrência" : " ocorrências"));
+    var ordenadasFila = todas.slice().sort(function (a, b) {
+      var diasA = Number(a.diasAberto);
+      var diasB = Number(b.diasAberto);
+      if (!isFinite(diasA)) diasA = 0;
+      if (!isFinite(diasB)) diasB = 0;
+      if (diasB !== diasA) return diasB - diasA;
+      return String(a.id).localeCompare(String(b.id));
+    });
+    $("[data-contagem-fila]").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
+    $(".escopo__nota").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
+    var podeTriar = ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
+      ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE", "TRIAGE_OCCURRENCE"]);
     $corpos.each(function () {
       var $tbody = $(this);
-      var lista = rota === "fila" ? todas : todas.slice(0, 5);
+      var lista = rota === "fila" ? ordenadasFila : ordenadasFila.slice(0, 5);
       $tbody.empty();
       if (!lista.length) {
         $tbody.append($("<tr>").append($("<td>").attr("colspan", 6).addClass("texto-suave")
@@ -224,17 +233,19 @@
         $identidade.append($texto);
         $linha.append($("<td>").attr("data-label", "Ocorrência").append($identidade));
         $linha.append($("<td>").attr("data-label", "Bairro").text(o.bairro || "—"));
+        $linha.append($("<td>").attr("data-label", "Entidade / derivação")
+          .text([o.entidade, o.derivacao].filter(Boolean).join(" · ") || "—"));
         $linha.append($("<td>").attr("data-label", "Estado").append($(ZELA.ui.selo(o.estado))));
         $linha.append($("<td>").addClass("num").attr("data-label", "Dias")
           .append($("<strong>").text(o.diasAberto)));
-        $linha.append($("<td>").attr("data-label", "Prazo").text(o.prazo || "—"));
-        $linha.append($("<td>").append(
-          $("<span>").addClass("flex")
-            .append($("<a>").addClass("btn btn--pequeno btn--texto")
-              .attr("href", "#/triagem?id=" + encodeURIComponent(o.id)).text("Triagem"))
-            .append($("<a>").addClass("btn btn--pequeno btn--secundario")
-              .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir"))
-        ));
+        var $acoes = $("<span>").addClass("flex");
+        if (podeTriar) {
+          $acoes.append($("<a>").addClass("btn btn--pequeno btn--texto")
+            .attr("href", "#/triagem?id=" + encodeURIComponent(o.id)).text("Triagem"));
+        }
+        $acoes.append($("<a>").addClass("btn btn--pequeno btn--secundario")
+          .attr("href", "#/detalhe?id=" + encodeURIComponent(o.id)).text("Abrir"));
+        $linha.append($("<td>").append($acoes));
         $tbody.append($linha);
       });
     });
@@ -252,6 +263,8 @@
     }
     if (ZELA.detalhe && ZELA.detalhe.preencher) ZELA.detalhe.preencher(rota, params);
     if (ZELA.detalhe && ZELA.detalhe.mostrarVazio) ZELA.detalhe.mostrarVazio(rota, params);
+    if (ZELA.publicoAgregados && ZELA.publicoAgregados.preparar) ZELA.publicoAgregados.preparar(rota, params);
+    if (ZELA.entidadePainel && ZELA.entidadePainel.preparar) ZELA.entidadePainel.preparar(rota, params);
     if (ZELA.triagem && ZELA.triagem.preparar) ZELA.triagem.preparar();
     if (ZELA.detalhe && ZELA.detalhe.injetarAcoes) ZELA.detalhe.injetarAcoes();
   }

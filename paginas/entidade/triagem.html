@@ -1,9 +1,9 @@
 <!-- </body> -->
 <div class="entidade-topo">
   <div>
-    <p class="rotulo">Triagem e encaminhamento</p>
-    <h1>Encaminhar ocorrência</h1>
-    <p>Confirme a categoria, escolha a entidade e a derivação responsáveis e defina o prazo.</p>
+    <p class="rotulo">Distribuição e triagem</p>
+    <h1>Tratar ocorrência</h1>
+    <p>Consulte os dados reais da ocorrência, atribua a entidade ou a equipa responsável e acompanhe o histórico.</p>
   </div>
   <a class="btn btn--secundario" href="#/fila">
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
@@ -11,7 +11,7 @@
   </a>
 </div>
 
-<div class="triagem-grade" data-detalhe>
+<div class="triagem-grade" data-detalhe data-pagina-triagem>
   <div class="triagem-ficha">
     <div class="cartao">
       <div class="triagem-ficha__topo">
@@ -30,7 +30,7 @@
       <section class="margem-topo" aria-labelledby="fotos-triagem">
         <div class="cartao__topo">
           <div>
-            <h2 class="cartao__titulo" id="fotos-triagem">Fotografias do cidadão</h2>
+            <h2 class="cartao__titulo" id="fotos-triagem">Fotografias</h2>
             <p class="cartao__nota" data-galeria-contagem>Sem fotografias</p>
           </div>
         </div>
@@ -38,9 +38,31 @@
       </section>
     </div>
 
-    <div class="triagem-sugestao">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span><strong>Sugestão do sistema:</strong> Ainda não existem sugestões automáticas configuradas. Confirme a categoria, a entidade e a derivação manualmente.</span>
+    <div class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Atribuição actual</h2>
+          <p class="cartao__nota">Entidade, derivação e equipa actualmente associadas à ocorrência.</p>
+        </div>
+      </div>
+      <dl class="margem-topo">
+        <div class="detalhe-linha">
+          <dt>Entidade responsável</dt>
+          <dd data-campo="entidade">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Derivação</dt>
+          <dd data-campo="derivacao">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Equipa</dt>
+          <dd data-campo="equipa">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Observação de encaminhamento</dt>
+          <dd data-campo="routing">—</dd>
+        </div>
+      </dl>
     </div>
 
     <div class="cartao">
@@ -53,97 +75,80 @@
       <div class="mapa mapa--detalhe" data-mapa-detalhe role="application" aria-label="Mapa da ocorrência em triagem"></div>
     </div>
 
-    <div class="fita">
-      <span><strong>Registada</strong> · <span data-campo="data">—</span></span>
-      <span><strong>Canal</strong> · —</span>
-      <span><strong>Cidadão</strong> · —</span>
+    <div class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Histórico de atribuições</h2>
+          <p class="cartao__nota">Registo das atribuições a entidades e do resultado de cada resposta.</p>
+        </div>
+      </div>
+      <dl class="margem-topo" data-triagem-atribuicoes></dl>
+      <h3 class="cartao__titulo margem-topo">Atribuições de equipa</h3>
+      <dl class="margem-topo" data-triagem-atribuicoes-equipa></dl>
+    </div>
+
+    <div class="cartao">
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Histórico de estados</h2>
+          <p class="cartao__nota">Cada alteração de estado fica registada com data e utilizador.</p>
+        </div>
+      </div>
+      <div class="timeline margem-topo" data-historico></div>
     </div>
   </div>
 
-  <form class="triagem-formulario" data-form-triagem>
-    <h2>Dados do encaminhamento</h2>
+  <div class="triagem-formulario">
+    <div class="cartao cartao--papel" data-cartao-distribuicao>
+      <h2 class="cartao__titulo">Distribuir ocorrência</h2>
+      <p class="cartao__nota margem-topo">Escolha uma entidade elegível para a categoria e localização da ocorrência, ou execute a distribuição automática.</p>
 
-    <div class="cartao cartao--papel">
-      <h3 class="cartao__titulo">Antes de encaminhar, confirme</h3>
-      <ul class="pilha--pequena margem-topo texto-pequeno">
-        <li class="flex flex--topo">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
-          <span>A categoria corresponde ao problema descrito e às fotografias.</span>
-        </li>
-        <li class="flex flex--topo">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
-          <span>A localização está dentro da área de actuação da derivação escolhida.</span>
-        </li>
-        <li class="flex flex--topo">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
-          <span>A prioridade reflecte o risco: urgente apenas para risco imediato para pessoas.</span>
-        </li>
-        <li class="flex flex--topo">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
-          <span>A nota de triagem explica o que a equipa precisa de saber no terreno.</span>
-        </li>
-      </ul>
+      <form class="formulario margem-topo" data-form-escolher-entidade>
+        <label class="campo">
+          <span class="campo__rotulo">Entidade responsável</span>
+          <select class="select" name="responsibleEntityId" required>
+            <option value="">A carregar entidades…</option>
+          </select>
+          <span class="campo__ajuda" data-ajuda-entidades></span>
+        </label>
+        <div class="acoes">
+          <button class="btn" type="submit">Atribuir entidade</button>
+        </div>
+      </form>
+
+      <div class="acoes margem-topo">
+        <button class="btn btn--secundario btn--bloco" type="button" data-acao-redistribuir>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrows-rotate"></use></svg>
+          Redistribuição automática
+        </button>
+      </div>
     </div>
 
-    <label class="campo">
-      <span class="campo__rotulo">Entidade responsável</span>
-      <select class="select" name="entidade" data-select-entidade-triagem required>
-        <option value="">A carregar entidades…</option>
-      </select>
-      <span class="campo__ajuda" data-ajuda-entidade-triagem></span>
-      <span class="campo__erro">Escolha a entidade responsável.</span>
-    </label>
+    <div class="cartao cartao--papel" data-cartao-equipa>
+      <h2 class="cartao__titulo">Triagem para equipa</h2>
+      <p class="cartao__nota margem-topo">A ocorrência tem de pertencer à sua derivação. Escolha a equipa que vai intervir.</p>
 
-    <label class="campo">
-      <span class="campo__rotulo">Derivação</span>
-      <select class="select" name="derivacao" data-select-derivacao-triagem required>
-        <option value="">A carregar derivações…</option>
-      </select>
-      <span class="campo__ajuda" data-ajuda-derivacao-triagem></span>
-      <span class="campo__erro">Escolha a derivação responsável.</span>
-    </label>
-
-    <div class="campo-duplo">
-      <label class="campo">
-        <span class="campo__rotulo">Prioridade</span>
-        <select class="select" name="prioridade">
-          <option value="normal">Normal</option>
-          <option value="alta">Alta</option>
-          <option value="urgente">Urgente</option>
-        </select>
-      </label>
-      <label class="campo">
-        <span class="campo__rotulo">Prazo</span>
-        <select class="select" name="prazo">
-          <option value="3">3 dias úteis</option>
-          <option value="5">5 dias úteis</option>
-          <option value="10">10 dias úteis</option>
-        </select>
-      </label>
-    </div>
-
-    <label class="campo">
-      <span class="campo__rotulo">Nota de triagem <span class="texto-fraco">(opcional)</span></span>
-      <textarea class="textarea" name="nota_triagem" rows="4" placeholder="Informação útil para a equipa que vai receber a ocorrência."></textarea>
-      <span class="campo__ajuda">A nota fica visível apenas para as entidades envolvidas.</span>
-    </label>
-
-    <div class="aviso aviso--erro" data-triagem-indisponivel hidden>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span>O encaminhamento com entidade e derivação ainda não está disponível neste serviço. Os dados da ocorrência e as fotografias continuam disponíveis para consulta.</span>
+      <form class="formulario margem-topo" data-form-escolher-equipa>
+        <label class="campo">
+          <span class="campo__rotulo">Equipa</span>
+          <select class="select" name="teamId" required>
+            <option value="">A carregar equipas…</option>
+          </select>
+          <span class="campo__ajuda" data-ajuda-equipas></span>
+        </label>
+        <div class="acoes">
+          <button class="btn" type="submit">Atribuir equipa</button>
+        </div>
+      </form>
     </div>
 
     <div class="aviso">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
-      <span>Ao encaminhar, a ocorrência passa a estar acessível apenas à entidade e à derivação escolhidas.</span>
+      <span>A entidade responde à atribuição antes de a ocorrência seguir para triagem de equipa. As acções disponíveis dependem das permissões da conta.</span>
     </div>
 
     <div class="acoes">
-      <button class="btn btn--bloco" type="submit">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
-        Encaminhar ocorrência
-      </button>
-      <a class="btn btn--texto" href="#/fila">Guardar para mais tarde</a>
+      <a class="btn btn--secundario" href="#/detalhe" data-campo="link-ficha" hidden>Abrir ficha operacional</a>
     </div>
-  </form>
+  </div>
 </div>

@@ -16,10 +16,22 @@
   function preencherSessao(user) {
     if (!user) return;
     var nome = $.trim((user.name || "") + " " + (user.lastname || "")) || user.email || "Utilizador";
-    var perfil = String(user.role || "").toUpperCase();
-    var perfilNome = perfil === "ADMIN" ? "Administrador" :
-      (perfil === "OFFICER" ? "Utilizador de entidade" : "Cidadão");
-    var entidade = user.responsibleName || "—";
+    var permissoes = user.permissions || [];
+    var globais = ["MANAGE_USERS", "MANAGE_CATEGORIES", "MANAGE_ENTITIES",
+      "MANAGE_GLOBAL_ROLES", "MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE",
+      "VIEW_ALL_OCCURRENCES"];
+    var operacionais = ["RESPOND_ASSIGNED_OCCURRENCE", "TRIAGE_OCCURRENCE",
+      "UPDATE_OCCURRENCE_STATUS", "VIEW_TEAM_OCCURRENCES",
+      "VIEW_DERIVATION_OCCURRENCES"];
+    var temGlobal = $.grep(globais, function (p) { return permissoes.indexOf(p) !== -1; }).length > 0;
+    var temOperacional = $.grep(operacionais, function (p) { return permissoes.indexOf(p) !== -1; }).length > 0;
+    var perfilNome = temGlobal ? (user.role || "Administrador") :
+      (temOperacional || user.responsibleId ? (user.role || "Utilizador de entidade") : "Cidadão");
+    var entidade = $.grep([
+      user.responsibleName,
+      user.derivationName,
+      user.teamName
+    ], function (parte) { return Boolean(parte); }).join(" · ") || "—";
     var hora = new Date().getHours();
     var saudacao = hora < 12 ? "Bom dia" : (hora < 19 ? "Boa tarde" : "Boa noite");
 
@@ -96,13 +108,41 @@
     }
   }
 
+  function utilizadorSessaoActual() {
+    if (utilizadorSessao) return utilizadorSessao;
+    if (window.ZelaAPI && typeof window.ZelaAPI.utilizador === "function") {
+      return window.ZelaAPI.utilizador();
+    }
+    return null;
+  }
+
+  function permissoes() {
+    var user = utilizadorSessaoActual();
+    return (user && user.permissions) || [];
+  }
+
+  function temPermissao(permissao) {
+    return permissoes().indexOf(permissao) !== -1;
+  }
+
+  function temAlgumaPermissao(lista) {
+    var minhas = permissoes();
+    for (var i = 0; i < (lista || []).length; i += 1) {
+      if (minhas.indexOf(lista[i]) !== -1) return true;
+    }
+    return false;
+  }
+
   ZELA.sessao = {
     activa: sessaoActiva,
     preencher: preencherSessao,
     carregarDinamica: carregarSessaoDinamica,
     sair: sairDaConta,
     paginaProtegida: paginaProtegida,
-    utilizador: function () { return utilizadorSessao; }
+    utilizador: utilizadorSessaoActual,
+    permissoes: permissoes,
+    temPermissao: temPermissao,
+    temAlgumaPermissao: temAlgumaPermissao
   };
 
   $(document).on("click", "a[href*='destino=reportar']", function (evento) {

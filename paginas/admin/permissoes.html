@@ -1,21 +1,34 @@
 <!-- </body> -->
 <div class="admin-topo">
   <div>
-    <p class="rotulo">Acesso · perfis e regras</p>
+    <p class="rotulo">Acesso · perfis e permissões</p>
     <h1>Perfis e permissões</h1>
-    <p>Perfis e modelo de referência de permissões. O escopo real é atribuído por utilizador.</p>
+    <p>Os perfis reúnem permissões reais do sistema. O alcance territorial depende do vínculo do utilizador à entidade, derivação ou equipa.</p>
   </div>
+  <button class="btn" type="button" data-novo-perfil hidden>
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+    Novo perfil
+  </button>
 </div>
 
 <div class="fita">
-  <span><strong data-total-perfis>—</strong> perfis</span>
-  <span><strong data-total-utilizadores-perfil>—</strong> utilizadores com perfil</span>
+  <span><strong data-total-perfis>0</strong> perfis</span>
+  <span><strong data-total-perfis-globais>0</strong> globais</span>
+  <span><strong data-total-perfis-entidade>0</strong> de entidade</span>
+  <span><strong data-total-permissoes>0</strong> permissões</span>
 </div>
+
+<p class="aviso" data-aviso-leitura-perfis hidden>
+  <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
+  <span>Os perfis de entidade são geridos pelo chefe da entidade e ficam aqui apenas em leitura.</span>
+</p>
+
+<p class="aviso" data-filtro-entidade-perfis hidden></p>
 
 <div class="cartao__topo">
   <div>
     <h2 class="cartao__titulo">Perfis</h2>
-    <p class="cartao__nota">Perfis e respectiva distribuição de utilizadores.</p>
+    <p class="cartao__nota">Perfis de sistema não podem ser alterados nem removidos. Perfis de entidade só aceitam permissões atribuíveis a entidades.</p>
   </div>
 </div>
 
@@ -25,138 +38,92 @@
 
 <div class="cartao__topo">
   <div>
-    <h2 class="cartao__titulo">Matriz de permissões (referência)</h2>
-    <p class="cartao__nota">Modelo funcional de permissões por área.</p>
+    <h2 class="cartao__titulo">Catálogo de permissões</h2>
+    <p class="cartao__nota">Permissões devolvidas pelo backend para o utilizador autenticado.</p>
   </div>
 </div>
 
-<div class="permissoes-grade">
-  <article class="cartao">
-    <div class="cartao__topo">
-      <div>
-        <h2 class="cartao__titulo">Ocorrências</h2>
-        <p class="cartao__nota">Da consulta ao encerramento. A permissão não amplia o escopo do utilizador.</p>
-      </div>
-      <span class="selo selo--neutro">9 permissões</span>
-    </div>
-    <div class="permissao-lista">
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clipboard-list"></use></svg>Consultar ocorrências da derivação</span>
-        <b>Todos os perfis</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>Consultar todas as derivações da entidade</span>
-        <b>Adm · Gestor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>Registar ocorrência interna</span>
-        <b>Adm · Gestor · Triagem</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-pen-to-square"></use></svg>Actualizar estado</span>
-        <b>Adm · Gestor · Coord · Triagem · Campo</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>Reatribuir entre derivações</span>
-        <b>Adm · Gestor · Coord</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg>Definir prazo e prioridade</span>
-        <b>Adm · Gestor · Coord</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>Encerrar ocorrência</span>
-        <b>Adm · Gestor · Coord · Campo</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>Cancelar ocorrência</span>
-        <b>Adm · Gestor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-download"></use></svg>Exportar listagem</span>
-        <b>Adm · Gestor · Auditor</b>
-      </div>
-    </div>
-  </article>
-
-  <article class="cartao">
-    <div class="cartao__topo">
-      <div>
-        <h2 class="cartao__titulo">Estrutura e acesso</h2>
-        <p class="cartao__nota">Configuração da entidade, utilizadores, catálogo e auditoria.</p>
-      </div>
-      <span class="selo selo--neutro">9 permissões</span>
-    </div>
-    <div class="permissao-lista">
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>Gerir derivações</span>
-        <b>Adm · Gestor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-user-gear"></use></svg>Associar utilizadores a derivações</span>
-        <b>Adm · Gestor · Coord</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-envelope"></use></svg>Convidar utilizadores</span>
-        <b>Adm · Gestor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>Desactivar utilizadores</span>
-        <b>Apenas Adm</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>Editar permissões de perfil</span>
-        <b>Apenas Adm</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-file-lines"></use></svg>Consultar auditoria da entidade</span>
-        <b>Adm · Gestor · Auditor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-magnifying-glass"></use></svg>Consultar auditoria global</span>
-        <b>Adm · Auditor</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-thumbtack"></use></svg>Gerir catálogo de categorias</span>
-        <b>Apenas Adm</b>
-      </div>
-      <div class="permissao-item">
-        <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>Configurar prazos por categoria</span>
-        <b>Adm · Gestor</b>
-      </div>
-    </div>
-  </article>
+<div data-catalogo-permissoes>
+  <p class="texto-suave">A carregar permissões…</p>
 </div>
-
-<article class="cartao cartao--plano">
-  <div class="auditoria-cartao__topo">
-    <div>
-      <h2>Escopo por perfil</h2>
-      <p>O alcance máximo de cada perfil.</p>
-    </div>
-    <span class="texto-fraco texto-pequeno"><span data-total-perfis>—</span> perfis</span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes tabela--compacta">
-      <thead>
-        <tr>
-          <th>Perfil</th>
-          <th>Alcance</th>
-          <th>Derivações</th>
-          <th>Altera dados?</th>
-          <th>Dados sensíveis</th>
-        </tr>
-      </thead>
-      <tbody data-tabela-perfis-escopo>
-        <tr>
-          <td colspan="5" class="texto-suave">A carregar perfis…</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</article>
 
 <div class="aviso">
   <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-  <span>Uma permissão sem escopo não dá acesso a nada. Se um utilizador tiver «Actualizar estado» mas nenhuma derivação atribuída, a fila aparece vazia até o administrador configurar o acesso.</span>
+  <span>Uma permissão sem escopo não dá acesso a nada. Se um utilizador tiver «Actualizar estado» mas nenhuma equipa atribuída, a fila aparece vazia até o administrador configurar o acesso.</span>
 </div>
+
+<dialog class="dialogo dialogo--largo" id="dialogo-perfil" aria-labelledby="titulo-perfil">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Perfil de acesso</span>
+        <h2 id="titulo-perfil">Novo perfil</h2>
+        <p class="texto-pequeno texto-suave">Defina o nome, a descrição e as permissões do perfil.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-perfil novalidate>
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Nome do perfil *</span>
+          <input class="input" name="name" type="text" maxlength="45" placeholder="Ex.: Técnico de Campo" required>
+        </label>
+        <label class="campo" data-campo-entidade-perfil hidden>
+          <span class="campo__rotulo">Âmbito</span>
+          <select class="select" name="entityId" disabled>
+            <option value="">Âmbito global</option>
+          </select>
+          <span class="campo__ajuda" data-ajuda-entidade-perfil hidden></span>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="campo__rotulo">Descrição *</span>
+        <textarea class="textarea" name="description" rows="2" maxlength="255" placeholder="Responsabilidade principal do perfil." required></textarea>
+      </label>
+
+      <fieldset class="campo">
+        <legend class="campo__rotulo">Permissões</legend>
+        <div class="pilha" data-permissoes-perfil></div>
+        <span class="campo__ajuda">Os perfis de entidade só podem receber permissões marcadas como atribuíveis a entidades.</span>
+      </fieldset>
+
+      <p class="aviso aviso--erro" data-erro-perfil hidden></p>
+
+      <div class="acoes">
+        <button class="btn" type="submit">Criar perfil</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-remover-perfil" aria-labelledby="titulo-remover-perfil">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Perfil de acesso</span>
+        <h2 id="titulo-remover-perfil">Remover perfil</h2>
+        <p class="texto-pequeno texto-suave">Um perfil em uso por utilizadores não pode ser removido.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <div class="aviso aviso--erro">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
+      <span>O perfil <strong data-nome-remover-perfil>este perfil</strong> será eliminado.</span>
+    </div>
+
+    <p class="aviso aviso--erro" data-erro-remocao-perfil hidden></p>
+
+    <div class="acoes">
+      <button class="btn" type="button" data-confirmar-remocao-perfil>Remover perfil</button>
+      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+    </div>
+  </div>
+</dialog>

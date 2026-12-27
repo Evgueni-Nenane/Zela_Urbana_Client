@@ -3,8 +3,12 @@
   <div>
     <p class="rotulo">Estrutura</p>
     <h1>Entidades responsáveis</h1>
-    <p>Entidades que respondem pelas ocorrências na plataforma.</p>
+    <p>Entidades que respondem pelas ocorrências na plataforma, com contacto, chefe, categorias e âmbito territorial.</p>
   </div>
+  <button class="btn" type="button" data-nova-entidade>
+    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
+    Nova entidade
+  </button>
 </div>
 
 <div class="fita">
@@ -14,20 +18,106 @@
 
 <article class="cartao cartao--plano">
   <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes tabela--compacta">
+    <table class="tabela tabela--cartoes">
       <thead>
         <tr>
           <th>Entidade</th>
           <th>Contacto</th>
-          <th>Email</th>
-          <th class="num">ID</th>
+          <th>Chefe</th>
+          <th>Categorias</th>
+          <th>Âmbitos</th>
+          <th>Ações</th>
         </tr>
       </thead>
       <tbody data-lista-entidades>
         <tr>
-          <td colspan="4" class="texto-suave">A carregar entidades…</td>
+          <td colspan="6" class="texto-suave">A carregar entidades…</td>
         </tr>
       </tbody>
     </table>
   </div>
 </article>
+
+<dialog class="dialogo dialogo--largo" id="dialogo-entidade" aria-labelledby="titulo-entidade">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Entidade responsável</span>
+        <h2 id="titulo-entidade">Nova entidade</h2>
+        <p class="texto-pequeno texto-suave">Os campos assinalados com * são obrigatórios.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-entidade novalidate>
+      <label class="campo">
+        <span class="campo__rotulo">Nome *</span>
+        <input class="input" name="name" type="text" maxlength="120" placeholder="Ex.: Electricidade de Moçambique" required>
+      </label>
+
+      <div class="campo-duplo">
+        <label class="campo">
+          <span class="campo__rotulo">Contacto *</span>
+          <input class="input" name="contact" type="tel" inputmode="numeric" maxlength="10" placeholder="840000000" required>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Email *</span>
+          <input class="input" name="email" type="email" maxlength="100" placeholder="nome@entidade.co.mz" required>
+        </label>
+      </div>
+
+      <div data-bloco-chefe>
+        <label class="campo">
+          <span class="campo__rotulo">Chefe da entidade *</span>
+          <select class="select" name="headUserId" data-select-chefe>
+            <option value="">Escolher utilizador</option>
+          </select>
+          <span class="campo__ajuda" data-ajuda-chefe>O chefe deve ser um utilizador sem entidade associada, com um perfil não-sistema.</span>
+        </label>
+      </div>
+      <p class="texto-pequeno texto-suave" data-chefe-actual hidden></p>
+
+      <fieldset class="campo">
+        <legend class="campo__rotulo">Categorias *</legend>
+        <div class="flex" data-categorias-entidade></div>
+      </fieldset>
+
+      <p class="aviso aviso--erro" data-erro-entidade hidden></p>
+
+      <div class="acoes">
+        <button class="btn" type="submit">Guardar entidade</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-escopo-entidade" aria-labelledby="titulo-escopo-entidade">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Âmbito territorial</span>
+        <h2 id="titulo-escopo-entidade">Adicionar âmbito</h2>
+        <p class="texto-pequeno texto-suave" data-nome-escopo-entidade>—</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-escopo-entidade novalidate>
+      <div data-escopo-territorio-container></div>
+      <div class="fieldset">
+        <span class="campo__rotulo">Âmbitos actuais</span>
+        <div class="escopo-tags" data-escopos-actuais></div>
+      </div>
+      <p class="aviso aviso--erro" data-erro-escopo-entidade hidden></p>
+      <div class="acoes">
+        <button class="btn" type="submit">Adicionar âmbito</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>

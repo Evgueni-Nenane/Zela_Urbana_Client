@@ -9,6 +9,17 @@
   var carregandoCidadaos = false;
   var cidadaos = [];
 
+  function temVinculoInstitucional(user) {
+    if (!user) return false;
+    if (user.responsibleId || user.derivationId || user.teamId) return true;
+    if (user.permissions && user.permissions.length) return true;
+    return false;
+  }
+
+  function ehCidadao(user) {
+    return Boolean(user) && !temVinculoInstitucional(user);
+  }
+
   function iniciarCidadaos() {
     if (!$("[data-lista-cidadaos]").length || carregandoCidadaos) return;
     carregandoCidadaos = true;
@@ -16,9 +27,7 @@
 
     API.pedido("GET", "/users")
       .done(function (dados) {
-        cidadaos = $.grep(dados || [], function (user) {
-          return String(user.role || "").toUpperCase() === "CIDADAO";
-        });
+        cidadaos = $.grep(dados || [], ehCidadao);
         renderizarCidadaos();
       })
       .fail(function (xhr) {
@@ -95,18 +104,18 @@
 
   $(document).on("zela:abrir-dialogo", function (_, dialogo, $gatilho) {
     if (!dialogo || dialogo.id !== "dialogo-cidadao") return;
-    if ($gatilho.data("nome-cidadao")) {
-      $("#dialogo-cidadao [data-nome-cidadao]").text($gatilho.data("nome-cidadao"));
-      $("#dialogo-cidadao [data-contacto-cidadao]").text($gatilho.data("contacto-cidadao"));
-      $("#dialogo-cidadao [data-email-cidadao]").text($gatilho.data("email-cidadao") || "");
-      $("#dialogo-cidadao [data-bairro-cidadao]").text($gatilho.data("bairro-cidadao") || "");
-      $("#dialogo-cidadao [data-registo-cidadao]").text($gatilho.data("registo-cidadao") || "");
-      $("#dialogo-cidadao [data-estado-cidadao]").text($gatilho.data("estado-cidadao") || "—");
-    }
+    var nome = $gatilho.attr("data-nome-cidadao") || "";
+    if (!nome) return;
+    $("#dialogo-cidadao [data-nome-cidadao]").text(nome);
+    $("#dialogo-cidadao [data-email-cabecalho-cidadao]").text($gatilho.attr("data-email-cidadao") || "—");
+    $("#dialogo-cidadao [data-email-cidadao]").text($gatilho.attr("data-email-cidadao") || "—");
+    $("#dialogo-cidadao [data-contacto-cidadao]").text($gatilho.attr("data-contacto-cidadao") || "—");
+    $("#dialogo-cidadao [data-estado-cidadao]").text($gatilho.attr("data-estado-cidadao") || "—");
   });
 
   admin.cidadaos = {
     iniciar: iniciarCidadaos,
-    renderizar: renderizarCidadaos
+    renderizar: renderizarCidadaos,
+    ehCidadao: ehCidadao
   };
 })(window, jQuery);

@@ -1,14 +1,19 @@
 /* Zela Urbana · dados das ocorrências
    Mapeamento da resposta da API para o modelo de interface, cache em
-   ZELA.ocorrencias, ordenação e preparação dos dados de cada rota. */
+   ZELA.ocorrencias, histórico real, ordenação e preparação por rota. */
 (function (window, $) {
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
   var util = ZELA.util;
 
-  function mapearOcorrenciaApi(dados) {
+  function textoOuVazio(valor) {
+    return valor === null || valor === undefined ? "" : String(valor);
+  }
+
+  function mapearOcorrenciaApi(dados, opcoes) {
     dados = dados || {};
+    opcoes = opcoes || {};
     var status = String(dados.status || "PENDING").toUpperCase();
     var estado = ZELA.ESTADO_API_PARA_UI[status] || "reportada";
     var categoriaNome = dados.categoryName || "";
@@ -42,6 +47,10 @@
       bairro: neighborhood || administrativePost,
       neighborhood: neighborhood,
       administrativePost: administrativePost,
+      provinceId: dados.provinceId == null ? null : dados.provinceId,
+      districtId: dados.districtId == null ? null : dados.districtId,
+      administrativePostId: dados.administrativePostId == null ? null : dados.administrativePostId,
+      neighborhoodId: dados.neighborhoodId == null ? null : dados.neighborhoodId,
       district: dados.districtName || "",
       districtType: districtType === "MUNICIPAL_DISTRICT" ? "Municipal" :
         (districtType === "DISTRICT" ? "Não municipal" : ""),
@@ -56,28 +65,52 @@
       actualizacao: actualizacao,
       registoMs: registoMs,
       actualizacaoMs: ultimaMs,
-      prazo: "—",
       diasAberto: isFinite(dias) ? dias : "—",
-      entidade: "",
-      derivacao: "",
+      entidade: textoOuVazio(dados.responsibleEntityName),
+      derivacao: textoOuVazio(dados.derivationName),
+      equipa: textoOuVazio(dados.teamName),
+      responsibleEntityId: dados.responsibleEntityId == null ? null : dados.responsibleEntityId,
+      derivationId: dados.derivationId == null ? null : dados.derivationId,
+      teamId: dados.teamId == null ? null : dados.teamId,
+      routingIssue: textoOuVazio(dados.routingIssue),
       fotos: fotografias,
       fotografias: fotografias,
       lat: Number(dados.latitude),
       lng: Number(dados.longitude),
-      publico: true,
-      historico: [{
-        estado: estado,
-        data: actualizacao,
-        nota: "Estado actual da ocorrência."
-      }]
+      publico: opcoes.publico !== false,
+      historico: [],
+      historicoCarregado: false
     };
   }
 
-  function guardarOcorrenciaApi(dados) {
-    var ocorrencia = mapearOcorrenciaApi(dados);
+  function mapearHistorico(lista, publico) {
+    return $.map(lista || [], function (item) {
+      item = item || {};
+      var status = String(item.newStatus || "PENDING").toUpperCase();
+      var estado = ZELA.ESTADO_API_PARA_UI[status] || "reportada";
+      return {
+        estado: estado,
+        estadoNome: (ZELA.estados[estado] || {}).nome || estado,
+        data: util.formatarDataOcorrencia(item.changeDate, true),
+        nota: publico ? "" : textoOuVazio(item.reason),
+        autor: publico ? "" : textoOuVazio(item.changedByName)
+      };
+    });
+  }
+
+  function guardarOcorrenciaApi(dados, opcoes) {
+    var ocorrencia = mapearOcorrenciaApi(dados, opcoes);
     if (!ocorrencia.id) return null;
     if (!ZELA.ocorrencias) ZELA.ocorrencias = {};
+    var anterior = ZELA.ocorrencias[ocorrencia.id];
+    if (anterior && anterior.historicoCarregado) {
+      ocorrencia.historico = anterior.historico;
+      ocorrencia.historicoCarregado = true;
+    }
     ZELA.ocorrencias[ocorrencia.id] = ocorrencia;
+    if (ZELA.app === "entidade" && ZELA.ocorrenciasTodas) {
+      ZELA.ocorrenciasTodas[ocorrencia.id] = ocorrencia;
+    }
     return ocorrencia;
   }
 
@@ -91,37 +124,129 @@
       });
   }
 
-  function carregarOcorrenciasApi() {
-    var $pronto = $.Deferred();
-    if (!ZELA.sessao.activa() || !window.ZelaAPI ||
-        typeof window.ZelaAPI.listarOcorrencias !== "function") {
-      return $pronto.resolve(ZELA.ocorrencias || {}).promise();
+  function aplicarEscopo(filtro) {
+    if (ZELA.app !== "entidade") return ZELA.ocorrencias || {};
+    filtro = filtro || {};
+    ZELA.filtroEscopoEntidade = {
+      derivacaoId: filtro.derivacaoId == null || filtro.derivacaoId === "" ? null : Number(filtro.derivacaoId),
+      derivacao: filtro.derivacao || "",
+      equipaId: filtro.equipaId == null || filtro.equipaId === "" ? null : Number(filtro.equipaId),
+      equipa: filtro.equipa || ""
+    };
+    var escopo = ZELA.filtroEscopoEntidade;
+    var todos = ZELA.ocorrenciasTodas || {};
+    var mapa = {};
+    $.each(todos, function (id, o) {
+      if (escopo.derivacaoId !== null && Number(o.derivationId) !== escopo.derivacaoId) return;
+      if (escopo.derivacao && o.derivacao !== escopo.derivacao) return;
+      if (escopo.equipaId !== null && Number(o.teamId) !== escopo.equipaId) return;
+      if (escopo.equipa && o.equipa !== escopo.equipa) return;
+      mapa[id] = o;
+    });
+    ZELA.ocorrencias = mapa;
+    return mapa;
+  }
+
+  function fonteLista(rota) {
+    if (ZELA.app === "publico") return "publica";
+    if (ZELA.app === "cidadao") return rota === "mapa" ? "publica" : "minhas";
+    if (window.ZelaAPI && window.ZelaAPI.sessaoActiva && window.ZelaAPI.sessaoActiva()) return "interna";
+    return "publica";
+  }
+
+  function pedirLista(fonte) {
+    if (!window.ZelaAPI) return $.Deferred().reject().promise();
+    if (fonte === "minhas" && typeof window.ZelaAPI.minhasOcorrencias === "function") {
+      return window.ZelaAPI.minhasOcorrencias();
     }
-    window.ZelaAPI.listarOcorrencias()
+    if (fonte === "publica" && typeof window.ZelaAPI.ocorrenciasPublicas === "function") {
+      return window.ZelaAPI.ocorrenciasPublicas();
+    }
+    if (fonte === "interna" && typeof window.ZelaAPI.listarOcorrencias === "function") {
+      return window.ZelaAPI.listarOcorrencias();
+    }
+    return $.Deferred().reject().promise();
+  }
+
+  function escopoPadrao(rota) {
+    if (rota === "painel-todas") return {};
+    var user = ZELA.sessao && typeof ZELA.sessao.utilizador === "function"
+      ? ZELA.sessao.utilizador() : null;
+    if (user && user.derivationId) return { derivacaoId: user.derivationId };
+    return {};
+  }
+
+  function carregarOcorrenciasApi(rota) {
+    var $pronto = $.Deferred();
+    var fonte = fonteLista(rota);
+    pedirLista(fonte)
       .done(function (dados) {
         var mapa = {};
         $.each(dados || [], function (_, item) {
-          var ocorrencia = mapearOcorrenciaApi(item);
+          var ocorrencia = mapearOcorrenciaApi(item, { publico: fonte !== "interna" });
           if (ocorrencia.id) mapa[ocorrencia.id] = ocorrencia;
         });
-        ZELA.ocorrencias = mapa;
-        $pronto.resolve(mapa);
+        if (ZELA.app === "entidade") {
+          ZELA.ocorrenciasTodas = mapa;
+          ZELA.filtroEscopoEntidade = escopoPadrao(rota);
+          ZELA.ocorrencias = aplicarEscopo(ZELA.filtroEscopoEntidade);
+        } else {
+          ZELA.ocorrencias = mapa;
+        }
+        $pronto.resolve(ZELA.ocorrencias);
       })
       .fail(function () {
-        $pronto.resolve(ZELA.ocorrencias || {});
+        if (ZELA.app === "entidade" && ZELA.ocorrenciasTodas) {
+          $pronto.resolve(ZELA.ocorrencias || {});
+        } else {
+          ZELA.ocorrencias = {};
+          $pronto.resolve({});
+        }
       });
     return $pronto.promise();
   }
 
-  function carregarOcorrenciaApi(id) {
+  function carregarHistorico(id, publico) {
     var $pronto = $.Deferred();
-    if (!id || !ZELA.sessao.activa() || !window.ZelaAPI ||
-        typeof window.ZelaAPI.obterOcorrencia !== "function") {
-      return $pronto.resolve(null).promise();
+    if (!id || !window.ZelaAPI) return $pronto.resolve([]).promise();
+    var metodo = publico ? window.ZelaAPI.historicoPublico : window.ZelaAPI.historico;
+    if (typeof metodo !== "function") return $pronto.resolve([]).promise();
+    metodo(id)
+      .done(function (lista) {
+        var historico = mapearHistorico(lista, publico);
+        var o = (ZELA.ocorrencias || {})[id];
+        if (o) {
+          o.historico = historico;
+          o.historicoCarregado = true;
+        }
+        $pronto.resolve(historico);
+      })
+      .fail(function () {
+        var o = (ZELA.ocorrencias || {})[id];
+        if (o) o.historicoCarregado = true;
+        $pronto.resolve(o && o.historico ? o.historico : []);
+      });
+    return $pronto.promise();
+  }
+
+  function carregarOcorrenciaApi(id, rota) {
+    var $pronto = $.Deferred();
+    if (!id || !window.ZelaAPI) return $pronto.resolve(null).promise();
+    var externo = ZELA.app === "publico" || ZELA.app === "cidadao";
+    var metodo = externo ? window.ZelaAPI.obterOcorrenciaPublica : window.ZelaAPI.obterOcorrencia;
+    if (typeof metodo !== "function") {
+      return $pronto.resolve((ZELA.ocorrencias || {})[id] || null).promise();
     }
-    window.ZelaAPI.obterOcorrencia(id)
+    metodo(id)
       .done(function (dados) {
-        $pronto.resolve(guardarOcorrenciaApi(dados));
+        var occ = guardarOcorrenciaApi(dados, { publico: externo });
+        if (!occ) {
+          $pronto.resolve(null);
+          return;
+        }
+        carregarHistorico(id, externo).always(function () {
+          $pronto.resolve((ZELA.ocorrencias || {})[id] || occ);
+        });
       })
       .fail(function () {
         $pronto.resolve((ZELA.ocorrencias || {})[id] || null);
@@ -134,7 +259,7 @@
     if (rota === "triagem" || rota === "detalhe") {
       var pendente = null;
       $.each(lista, function (_, o) {
-        if (!pendente && (o.estado === "reportada" || o.estado === "analise")) pendente = o;
+        if (!pendente && o.estado === "reportada") pendente = o;
       });
       if (pendente) return pendente;
     }
@@ -153,9 +278,12 @@
       fila: true
     };
     if (rotasDetalhe[rota]) {
-      if (id) return carregarOcorrenciaApi(id);
+      if (id) return carregarOcorrenciaApi(id, rota);
+      if (rota === "ocorrencia" && ZELA.app === "publico") {
+        return $.Deferred().resolve(null).promise();
+      }
       if (!ZELA.sessao.activa()) return $.Deferred().resolve(null).promise();
-      return carregarOcorrenciasApi().then(function () {
+      return carregarOcorrenciasApi(rota).then(function () {
         var escolhida = escolherOcorrenciaParaDetalhe(ocorrenciasOrdenadas(), rota);
         if (!escolhida) return null;
         if (params) params.id = escolhida.id;
@@ -166,11 +294,11 @@
         } catch (erro) {
           /* o endereço mantém-se; a ocorrência escolhida continua visível */
         }
-        return escolhida;
+        return carregarOcorrenciaApi(escolhida.id, rota);
       });
     }
     if (rotasLista[rota]) {
-      return carregarOcorrenciasApi();
+      return carregarOcorrenciasApi(rota);
     }
     return $.Deferred().resolve(null).promise();
   }
@@ -181,6 +309,8 @@
     ordenadas: ocorrenciasOrdenadas,
     carregar: carregarOcorrenciasApi,
     carregarUma: carregarOcorrenciaApi,
+    carregarHistorico: carregarHistorico,
+    aplicarEscopo: aplicarEscopo,
     escolher: escolherOcorrenciaParaDetalhe,
     preparar: prepararDadosOcorrencias
   };

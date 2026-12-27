@@ -31,6 +31,9 @@
         <tr>
           <th>Utilizador</th>
           <th>Perfil</th>
+          <th>Entidade</th>
+          <th>Derivação</th>
+          <th>Equipa</th>
           <th>Contacto</th>
           <th>Estado</th>
           <th>Ações</th>
@@ -38,7 +41,7 @@
       </thead>
       <tbody data-lista-utilizadores>
         <tr>
-          <td colspan="5" class="texto-suave">A carregar utilizadores…</td>
+          <td colspan="8" class="texto-suave">A carregar utilizadores…</td>
         </tr>
       </tbody>
     </table>
@@ -94,19 +97,35 @@
         <span class="campo__ajuda">Defina uma palavra-passe segura. Só é pedida ao criar a conta.</span>
       </label>
 
+      <label class="campo">
+        <span class="campo__rotulo">Perfil *</span>
+        <select class="select" name="roleId" required>
+          <option value="">Selecione um perfil</option>
+        </select>
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo" data-rotulo-responsavel>Entidade responsável</span>
+        <select class="select" name="responsibleId" disabled>
+          <option value="">Sem entidade</option>
+        </select>
+        <span class="campo__ajuda" data-ajuda-responsavel>Seleccione primeiro o perfil.</span>
+      </label>
+
       <div class="campo-duplo">
         <label class="campo">
-          <span class="campo__rotulo">Perfil *</span>
-          <select class="select" name="roleId" required>
-            <option value="">Selecione um perfil</option>
+          <span class="campo__rotulo">Derivação</span>
+          <select class="select" name="derivationId" disabled>
+            <option value="">Sem derivação</option>
           </select>
+          <span class="campo__ajuda">Opcional. A derivação tem de pertencer à entidade do utilizador.</span>
         </label>
         <label class="campo">
-          <span class="campo__rotulo" data-rotulo-responsavel>Entidade responsável</span>
-          <select class="select" name="responsibleId" disabled>
-            <option value="">Selecione uma entidade</option>
+          <span class="campo__rotulo">Equipa</span>
+          <select class="select" name="teamId" disabled>
+            <option value="">Sem equipa</option>
           </select>
-          <span class="campo__ajuda" data-ajuda-responsavel>Seleccione primeiro o perfil.</span>
+          <span class="campo__ajuda">Opcional. A equipa pertence à derivação selecionada.</span>
         </label>
       </div>
 

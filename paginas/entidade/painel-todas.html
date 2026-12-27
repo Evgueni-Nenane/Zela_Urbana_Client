@@ -8,11 +8,13 @@
   <div class="escopo">
     <span class="escopo__etiqueta">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
-      Âmbito activo
+      Âmbito
     </span>
-    <select data-escopo-select aria-label="Escolher âmbito">
-      <option value="painel">Derivação activa</option>
-      <option value="painel-todas" selected>Todas as derivações</option>
+    <select data-escopo-select aria-label="Escolher derivação">
+      <option value="">Todas as derivações</option>
+    </select>
+    <select data-escopo-equipa-select aria-label="Escolher equipa">
+      <option value="">Todas as equipas</option>
     </select>
     <span class="escopo__nota">0 ocorrências</span>
   </div>
@@ -37,7 +39,7 @@
 
 <div class="fita">
   <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg> A visualizar todas as derivações autorizadas</span>
-  <span>— derivações · 0 ocorrências</span>
+  <span data-fita-derivacoes>0 derivações · 0 ocorrências</span>
   <span>Os dados de outras entidades não estão incluídos.</span>
 </div>
 
@@ -47,43 +49,35 @@
       <span>Em aberto</span>
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clipboard-list"></use></svg>
     </div>
-    <strong class="kpi__valor">—</strong>
-    <span class="kpi__meta">reportadas, em análise e em resolução</span>
-    <span class="kpi__delta">Sem dados</span>
-    <div class="kpi__spark sparkline"><canvas data-cor="ocre"></canvas></div>
-  </article>
-
-  <article class="kpi kpi--vermelho">
-    <div class="kpi__topo">
-      <span>Fora do prazo</span>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
-    </div>
-    <strong class="kpi__valor">—</strong>
-    <span class="kpi__meta">nas derivações autorizadas</span>
-    <span class="kpi__delta">Sem dados</span>
-    <div class="kpi__spark sparkline"><canvas data-cor="vermelho"></canvas></div>
+    <strong class="kpi__valor" data-kpi-aberto>—</strong>
+    <span class="kpi__meta" data-kpi-aberto-meta>Reportadas e em resolução</span>
   </article>
 
   <article class="kpi kpi--azul">
     <div class="kpi__topo">
-      <span>Tempo médio</span>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg>
+      <span>Em resolução</span>
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-wrench"></use></svg>
     </div>
-    <strong class="kpi__valor">—</strong>
-    <span class="kpi__meta">meta de 5 dias úteis</span>
-    <span class="kpi__delta">Sem dados</span>
-    <div class="kpi__spark sparkline"><canvas data-cor="azul"></canvas></div>
+    <strong class="kpi__valor" data-kpi-resolucao>—</strong>
+    <span class="kpi__meta">Ocorrências em intervenção</span>
   </article>
 
   <article class="kpi kpi--verde">
     <div class="kpi__topo">
-      <span>Resolvidas no mês</span>
+      <span>Resolvidas</span>
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
     </div>
-    <strong class="kpi__valor">—</strong>
-    <span class="kpi__meta">ocorrências da entidade</span>
-    <span class="kpi__delta">Sem dados</span>
-    <div class="kpi__spark sparkline"><canvas data-cor="verde"></canvas></div>
+    <strong class="kpi__valor" data-kpi-resolvidas>—</strong>
+    <span class="kpi__meta">Ocorrências concluídas</span>
+  </article>
+
+  <article class="kpi">
+    <div class="kpi__topo">
+      <span>Canceladas</span>
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>
+    </div>
+    <strong class="kpi__valor" data-kpi-canceladas>—</strong>
+    <span class="kpi__meta">Ocorrências encerradas sem intervenção</span>
   </article>
 </div>
 
@@ -107,17 +101,36 @@
         <p class="cartao__nota">Peso de cada derivação no total da entidade.</p>
       </div>
     </div>
-    <div class="barras">
-      <div class="vazio">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <h2>Sem dados por derivação</h2>
-        <p>A distribuição das ocorrências pelas derivações aparecerá aqui.</p>
-      </div>
-    </div>
-    <div class="legenda">
-      <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--verde)"></span>Ocorrências da derivação</span>
+    <div class="grafico grafico--alto">
+      <canvas data-grafico="entidade-derivacoes" role="img" aria-label="Ocorrências por derivação"></canvas>
     </div>
     <p class="cartao__nota margem-topo">A soma das derivações corresponde ao total da entidade.</p>
+  </article>
+</div>
+
+<div class="grelha-2 margem-topo">
+  <article class="cartao">
+    <div class="cartao__topo">
+      <div>
+        <h2 class="cartao__titulo">Ocorrências por categoria</h2>
+        <p class="cartao__nota">Peso de cada categoria no total autorizado.</p>
+      </div>
+    </div>
+    <div class="grafico grafico--alto">
+      <canvas data-grafico="entidade-categorias" role="img" aria-label="Ocorrências por categoria"></canvas>
+    </div>
+  </article>
+
+  <article class="cartao">
+    <div class="cartao__topo">
+      <div>
+        <h2 class="cartao__titulo">Ocorrências por bairro</h2>
+        <p class="cartao__nota">Distribuição territorial das ocorrências.</p>
+      </div>
+    </div>
+    <div class="grafico grafico--alto">
+      <canvas data-grafico="entidade-bairros" role="img" aria-label="Ocorrências por bairro"></canvas>
+    </div>
   </article>
 </div>
 
@@ -137,12 +150,12 @@
   <article class="cartao mini-mapa-cartao">
     <div class="cartao__topo">
       <div>
-        <h2 class="cartao__titulo">Em atraso no mapa</h2>
-        <p class="cartao__nota">Pontos críticos nas derivações autorizadas.</p>
+        <h2 class="cartao__titulo">Ocorrências no mapa</h2>
+        <p class="cartao__nota">Pontos das derivações autorizadas.</p>
       </div>
       <a class="btn btn--texto" href="#/fila">Abrir fila</a>
     </div>
-    <div class="mapa" data-mini-mapa role="application" aria-label="Mini mapa com ocorrências em atraso"></div>
+    <div class="mapa" data-mini-mapa role="application" aria-label="Mini mapa com ocorrências"></div>
     <div class="mini-mapa-cartao__nota">
       <span>Clique num ponto para abrir a ocorrência.</span>
       <a href="#/fila">Ver fila completa</a>
@@ -153,8 +166,8 @@
 <article class="cartao fila-cartao">
   <div class="fila-cartao__topo">
     <div>
-      <h2>Fila prioritária</h2>
-      <p>As ocorrências com maior atraso em todas as derivações.</p>
+      <h2>Ocorrências recentes</h2>
+      <p>Últimas cinco ocorrências das derivações autorizadas.</p>
     </div>
     <a class="btn btn--pequeno btn--secundario" href="#/fila">Ver todas</a>
   </div>
@@ -165,9 +178,9 @@
         <tr>
           <th>Protocolo / ocorrência</th>
           <th>Bairro</th>
+          <th>Entidade / derivação</th>
           <th>Estado</th>
           <th class="num">Dias</th>
-          <th>Prazo</th>
           <th></th>
         </tr>
       </thead>

@@ -23,8 +23,14 @@
       admin.cidadaos.iniciar();
     } else if (rota === "entidades") {
       admin.entidades.iniciar();
+    } else if (rota === "derivacoes") {
+      admin.derivacoes.iniciar();
     } else if (rota === "permissoes" || rota === "perfis") {
       admin.perfis.iniciar();
+    } else if (rota === "auditoria") {
+      if (admin.auditoria && admin.auditoria.iniciar) admin.auditoria.iniciar();
+    } else if (rota === "vazio") {
+      if (admin.entidades && admin.entidades.iniciarVazio) admin.entidades.iniciarVazio();
     }
   }
 

@@ -8,15 +8,15 @@
     </div>
     <div class="transp-numeros">
       <div>
-        <strong>—</strong>
+        <strong data-transp-registadas>—</strong>
         <span>ocorrências registadas</span>
       </div>
       <div>
-        <strong>—</strong>
+        <strong data-transp-resolvidas>—</strong>
         <span>resolvidas</span>
       </div>
       <div>
-        <strong>—</strong>
+        <strong data-transp-taxa>—</strong>
         <span>taxa de resolução</span>
       </div>
     </div>
@@ -40,11 +40,11 @@
             <thead>
               <tr><th>Mês</th><th class="num">Registadas</th><th class="num">Resolvidas</th></tr>
             </thead>
-            <tbody>
+            <tbody data-transp-mensal-corpo>
               <tr><td colspan="3" class="texto-suave">Sem dados disponíveis.</td></tr>
             </tbody>
             <tfoot>
-              <tr><th>Total</th><th class="num">—</th><th class="num">—</th></tr>
+              <tr><th>Total</th><th class="num" data-transp-mensal-total-reg>—</th><th class="num" data-transp-mensal-total-res>—</th></tr>
             </tfoot>
           </table>
         </div>
@@ -56,39 +56,29 @@
         <div class="transp-estado__valor">
           <div>
             <span class="rotulo">Estado actual</span>
-            <strong>—</strong>
+            <strong data-transp-aberto>—</strong>
           </div>
           <span>ocorrências em aberto</span>
         </div>
-        <div class="stack" aria-hidden="true">
+        <div class="stack" aria-hidden="true" data-transp-barras-estado>
           <span style="width:0%;background:var(--ocre)"></span>
-          <span style="width:0%;background:var(--azul)"></span>
           <span style="width:0%;background:var(--laranja)"></span>
           <span style="width:0%;background:var(--verde)"></span>
           <span style="width:0%;background:var(--cinza)"></span>
         </div>
         <div class="legenda">
-          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--ocre)"></span>Reportada · —</span>
-          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--azul)"></span>Em análise · —</span>
-          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Em resolução · —</span>
-          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--verde)"></span>Resolvida · —</span>
-          <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--cinza)"></span>Cancelada · —</span>
+          <span class="legenda__item" data-transp-estado="PENDING" data-transp-rotulo="Reportada"><span class="legenda__cor" style="--cor:var(--ocre)"></span>Reportada · —</span>
+          <span class="legenda__item" data-transp-estado="IN_PROGRESS" data-transp-rotulo="Em resolução"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Em resolução · —</span>
+          <span class="legenda__item" data-transp-estado="RESOLVED" data-transp-rotulo="Resolvida"><span class="legenda__cor" style="--cor:var(--verde)"></span>Resolvida · —</span>
+          <span class="legenda__item" data-transp-estado="REJECTED" data-transp-rotulo="Cancelada"><span class="legenda__cor" style="--cor:var(--cinza)"></span>Cancelada · —</span>
         </div>
       </div>
 
       <div class="cartao cartao--papel">
         <h2 class="cartao__titulo">Ocorrências por entidade</h2>
-        <div class="transp-lista margem-topo">
+        <div class="transp-lista margem-topo" data-transp-entidades>
           <div class="transp-lista__item">
-            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-building"></use></svg>EDM</span>
-            <strong>—</strong>
-          </div>
-          <div class="transp-lista__item">
-            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-droplet"></use></svg>FIPAG</span>
-            <strong>—</strong>
-          </div>
-          <div class="transp-lista__item">
-            <span><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-building"></use></svg>Conselho Municipal</span>
+            <span>A carregar entidades…</span>
             <strong>—</strong>
           </div>
         </div>
@@ -114,24 +104,18 @@
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Tempo médio de resposta</h2>
-          <p class="cartao__nota">Dias até à resolução, por bairro. A linha tracejada representa a meta de 5 dias.</p>
+          <p class="cartao__nota">Dias até à resolução, por bairro, calculados a partir das ocorrências resolvidas.</p>
         </div>
       </div>
-      <div class="barras">
+      <div class="barras" data-transp-tempo-bairros>
         <div class="vazio">
           <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
           <h2>Sem dados de tempo de resposta</h2>
-          <p>Os tempos médios por bairro aparecerão aqui.</p>
+          <p>Os tempos médios por bairro aparecerão quando existirem ocorrências resolvidas.</p>
         </div>
       </div>
-      <div class="legenda">
-        <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--azul)"></span>Dentro da meta</span>
-        <span class="legenda__item"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Acima da meta</span>
-        <span class="legenda__item"><span class="legenda__linha" style="--cor:var(--vermelho)"></span>Meta de 5 dias</span>
-      </div>
-      <p class="cartao__nota margem-topo">A linha tracejada representa a meta de 5 dias.</p>
     </article>
   </div>
 
-  <p class="texto-fraco texto-pequeno margem-topo--grande">Os dados apresentados são actualizados periodicamente.</p>
+  <p class="texto-fraco texto-pequeno margem-topo--grande">Os indicadores são calculados a partir das ocorrências públicas registadas na plataforma.</p>
 </div>

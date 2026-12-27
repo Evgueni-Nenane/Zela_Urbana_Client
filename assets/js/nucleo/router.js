@@ -28,6 +28,9 @@
       fila: { arquivo: "entidade/fila", titulo: "Ocorrências" },
       detalhe: { arquivo: "entidade/detalhe", titulo: "Detalhe da ocorrência" },
       triagem: { arquivo: "entidade/triagem", titulo: "Triagem e encaminhamento" },
+      estrutura: { arquivo: "entidade/estrutura", titulo: "Estrutura e derivações" },
+      perfis: { arquivo: "entidade/perfis", titulo: "Perfis e permissões" },
+      utilizadores: { arquivo: "entidade/utilizadores", titulo: "Utilizadores" },
       mapa: { arquivo: "entidade/mapa", titulo: "Mapa público" }
     },
     admin: {
@@ -62,6 +65,9 @@
       fila: "fila",
       detalhe: "fila",
       triagem: "triagem",
+      estrutura: "estrutura",
+      perfis: "perfis",
+      utilizadores: "utilizadores",
       mapa: "mapa"
     },
     admin: {
@@ -104,11 +110,6 @@
     if (ZELA.app === "publico" && PAGINAS_AUTH[rota]) {
       window.location.replace(ZELA.base + PAGINAS_AUTH[rota] +
         (destino ? "?destino=" + encodeURIComponent(destino) : ""));
-      return;
-    }
-
-    if (ZELA.app === "admin" && rota === "derivacao-form") {
-      window.location.replace("#/derivacoes?nova=1");
       return;
     }
 
@@ -157,18 +158,6 @@
       ZELA.dadosOcorrencias.preparar(rota, params).always(function () {
         if (window.__zelaCarga !== carga) return;
         ZELA.listaOcorrencias.renderizarPagina(rota, params);
-        if (ZELA.app === "admin" && rota === "derivacoes" && params && params.nova === "1") {
-          window.setTimeout(function () {
-            $("[data-abrir='dialogo-derivacao']").first().trigger("click");
-          }, 120);
-        }
-        if (ZELA.app === "admin" && rota === "derivacoes" && params && params.editar) {
-          window.setTimeout(function () {
-            $("[data-abrir='dialogo-derivacao']").filter(function () {
-              return $(this).attr("data-derivacao-nome") === params.editar;
-            }).first().trigger("click");
-          }, 120);
-        }
         $(document).trigger("app:pagina", [{ rota: rota, params: params, app: ZELA.app }]);
         $app.attr("tabindex", "-1").trigger("focus");
         if (!opcoes || opcoes.rolar !== false) {

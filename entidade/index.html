@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../assets/vendor/leaflet-markercluster/MarkerCluster.Default.css">
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/componentes.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
   <link rel="stylesheet" href="../assets/css/entidade.css">
 </head>
 <body data-app="entidade" data-base="../" data-rota-inicial="painel">
@@ -37,6 +38,9 @@
       <a href="#/painel" data-nav="painel" data-fechar-gaveta>Painel</a>
       <a href="#/fila" data-nav="fila" data-fechar-gaveta>Fila de ocorrências</a>
       <a href="#/triagem" data-nav="triagem" data-fechar-gaveta>Triagem</a>
+      <a href="#/estrutura" data-nav="estrutura" data-so-chefe hidden data-fechar-gaveta>Estrutura e derivações</a>
+      <a href="#/perfis" data-nav="perfis" data-so-chefe hidden data-fechar-gaveta>Perfis e permissões</a>
+      <a href="#/utilizadores" data-nav="utilizadores" data-so-chefe hidden data-fechar-gaveta>Utilizadores</a>
       <a href="#/mapa" data-fechar-gaveta>Mapa público</a>
       <a href="../index.html#/inicio" data-terminar-sessao data-fechar-gaveta>Sair</a>
     </nav>
@@ -74,6 +78,19 @@
         <a href="#/triagem" data-nav="triagem">
           <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
           Triagem
+        </a>
+        <span class="app-nav__rotulo" data-so-chefe hidden>Gestão da entidade</span>
+        <a href="#/estrutura" data-nav="estrutura" data-so-chefe hidden>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
+          Estrutura e derivações
+        </a>
+        <a href="#/perfis" data-nav="perfis" data-so-chefe hidden>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
+          Perfis e permissões
+        </a>
+        <a href="#/utilizadores" data-nav="utilizadores" data-so-chefe hidden>
+          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-users"></use></svg>
+          Utilizadores
         </a>
         <span class="app-nav__rotulo">Consulta</span>
         <a href="#/mapa">
@@ -156,6 +173,8 @@
   <script src="../assets/js/api/autenticacao.js" defer></script>
   <script src="../assets/js/api/catalogo.js" defer></script>
   <script src="../assets/js/api/ocorrencias.js" defer></script>
+  <script src="../assets/js/api/institucional.js" defer></script>
+  <script src="../assets/js/palavra-passe.js" defer></script>
   <script src="../assets/js/nucleo/estado.js" defer></script>
   <script src="../assets/js/nucleo/util.js" defer></script>
   <script src="../assets/js/nucleo/ui.js" defer></script>
@@ -174,6 +193,13 @@
   <script src="../assets/js/entidade/triagem.js" defer></script>
   <script src="../assets/js/entidade/fila.js" defer></script>
   <script src="../assets/js/entidade/escopo.js" defer></script>
+  <script src="../assets/js/entidade/painel.js" defer></script>
+  <script src="../assets/js/admin/comum.js" defer></script>
+  <script src="../assets/js/admin/escopos.js" defer></script>
+  <script src="../assets/js/admin/derivacoes.js" defer></script>
+  <script src="../assets/js/admin/perfis.js" defer></script>
+  <script src="../assets/js/admin/utilizadores.js" defer></script>
+  <script src="../assets/js/entidade/gestao.js" defer></script>
   <script src="../assets/js/app.js" defer></script>
   <script src="../assets/js/mapa.js" defer></script>
   <script src="../assets/js/graficos.js" defer></script>

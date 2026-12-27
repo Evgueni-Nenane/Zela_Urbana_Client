@@ -6,11 +6,11 @@
     </span>
     <p class="rotulo">Ocorrência registada</p>
     <h1>Recebemos o seu pedido.</h1>
-    <p>A ocorrência entrou na fila de triagem. O encaminhamento para a entidade responsável é feito pela equipa do Zela Urbana.</p>
+    <p>A ocorrência foi registada na plataforma. O encaminhamento para a entidade responsável é feito internamente.</p>
 
     <div class="protocolo-caixa">
       <span>Guarde este protocolo</span>
-      <strong data-protocolo-novo>Por atribuir</strong>
+      <strong data-protocolo-novo>—</strong>
       <button class="btn btn--texto" type="button" data-protocolo-copia data-copiar="#app [data-protocolo-novo]">
         <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-copy"></use></svg>
         Copiar protocolo
@@ -20,12 +20,11 @@
     <div class="confirmacao__proximo">
       <div class="aviso aviso--ok">
         <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-clock"></use></svg>
-        <span><strong>Próximo passo:</strong> a ocorrência será analisada nas próximas 24 horas úteis.</span>
+        <span><strong>Próximo passo:</strong> a ocorrência segue para distribuição e resposta da entidade responsável.</span>
       </div>
       <div class="fita">
-        <span><strong>Protocolo</strong> · Por atribuir</span>
-        <span><strong>Estado</strong> · Pendente</span>
-        <span><strong>Registada</strong> · —</span>
+        <span><strong>Protocolo</strong> · <span data-protocolo-novo>—</span></span>
+        <span><strong>Estado</strong> · Reportada</span>
       </div>
       <p class="texto-suave texto-pequeno">Pode consultar o estado a qualquer momento na área do cidadão. Todas as suas ocorrências ficam reunidas no mesmo lugar.</p>
     </div>
@@ -43,14 +42,14 @@
   <div class="container--estreito margem-topo--grande">
     <div class="grelha-3">
       <div class="cartao cartao--plano">
-        <span class="rotulo">Triagem</span>
-        <strong class="margem-topo">24 horas úteis</strong>
-        <p class="cartao__nota">Verificação da informação e atribuição à entidade competente.</p>
+        <span class="rotulo">Registo</span>
+        <strong class="margem-topo">Protocolo único</strong>
+        <p class="cartao__nota">A ocorrência fica associada à sua conta e recebe uma referência.</p>
       </div>
       <div class="cartao cartao--plano">
-        <span class="rotulo">Resolução</span>
-        <strong class="margem-topo">Prazo indicado</strong>
-        <p class="cartao__nota">O prazo aparece no detalhe assim que a triagem terminar.</p>
+        <span class="rotulo">Encaminhamento</span>
+        <strong class="margem-topo">Entidade responsável</strong>
+        <p class="cartao__nota">A plataforma distribui o caso pela entidade competente para a categoria e localização.</p>
       </div>
       <div class="cartao cartao--plano">
         <span class="rotulo">Acompanhamento</span>

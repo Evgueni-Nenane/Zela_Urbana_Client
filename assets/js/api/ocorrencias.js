@@ -25,6 +25,65 @@
     return api.pedido("DELETE", "/occurrences/" + encodeURIComponent(id));
   }
 
+  function atualizarEstadoOcorrencia(id, status, reason) {
+    return api.pedido("PUT", "/occurrences/" + encodeURIComponent(id) + "/status", {
+      status: status,
+      reason: reason
+    });
+  }
+
+  function responderEntidade(id, dados) {
+    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/entity-response", dados);
+  }
+
+  function selecionarEntidade(id, responsibleEntityId) {
+    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/entity-selection", {
+      responsibleEntityId: responsibleEntityId
+    });
+  }
+
+  function redistribuir(id) {
+    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/redistribute");
+  }
+
+  function entidadesElegiveis(id) {
+    return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/eligible-entities");
+  }
+
+  function selecionarEquipa(id, teamId) {
+    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/team-selection", {
+      teamId: teamId
+    });
+  }
+
+  function atribuicoes(id) {
+    return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/assignments");
+  }
+
+  function atribuicoesEquipa(id) {
+    return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/team-assignments");
+  }
+
+  function historico(id) {
+    return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/history");
+  }
+
+  function minhasOcorrencias() {
+    return api.pedido("GET", "/occurrences/mine");
+  }
+
+  function ocorrenciasPublicas() {
+    return api.pedido("GET", "/public/occurrences");
+  }
+
+  function obterOcorrenciaPublica(id) {
+    return api.pedido("GET", "/public/occurrences/" + encodeURIComponent(id));
+  }
+
+  function historicoPublico(id) {
+    return api.pedido("GET", "/public/occurrences/" + encodeURIComponent(id) + "/history");
+  }
+
   function enviarImagens(occurrenceId, imagens) {
     var formData = new window.FormData();
     var ficheiros = $.isArray(imagens) ? imagens : (imagens ? [imagens] : []);
@@ -52,5 +111,18 @@
   api.criarOcorrencia = criarOcorrencia;
   api.atualizarOcorrencia = atualizarOcorrencia;
   api.removerOcorrencia = removerOcorrencia;
+  api.atualizarEstadoOcorrencia = atualizarEstadoOcorrencia;
+  api.responderEntidade = responderEntidade;
+  api.selecionarEntidade = selecionarEntidade;
+  api.redistribuir = redistribuir;
+  api.entidadesElegiveis = entidadesElegiveis;
+  api.selecionarEquipa = selecionarEquipa;
+  api.atribuicoes = atribuicoes;
+  api.atribuicoesEquipa = atribuicoesEquipa;
+  api.historico = historico;
   api.enviarImagens = enviarImagens;
+  api.minhasOcorrencias = minhasOcorrencias;
+  api.ocorrenciasPublicas = ocorrenciasPublicas;
+  api.obterOcorrenciaPublica = obterOcorrenciaPublica;
+  api.historicoPublico = historicoPublico;
 })(window, jQuery);

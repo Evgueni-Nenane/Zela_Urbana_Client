@@ -2,136 +2,49 @@
 <div class="admin-topo">
   <div>
     <p class="rotulo">Entidades · estrutura</p>
-    <h1>Derivações e escopo</h1>
-    <p>Cada entidade organiza o trabalho à sua maneira. Defina derivações, área de actuação, responsáveis e utilizadores associados.</p>
-  </div>
-  <div class="acoes">
-    <button class="btn btn--secundario" type="button" data-abrir="dialogo-escopo">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
-      Gerir escopo
-    </button>
-    <button class="btn" type="button" data-abrir="dialogo-derivacao">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
-      Nova derivação
-    </button>
+    <h1>Derivações e equipas</h1>
+    <p>Cada entidade organiza o trabalho em derivações com âmbitos territoriais próprios e equipas operacionais.</p>
   </div>
 </div>
 
 <div class="fita">
-  <span><strong>—</strong> entidades</span>
-  <span><strong>—</strong> derivações activas</span>
-  <span><strong>—</strong> utilizadores associados</span>
-  <span><strong>—</strong> ocorrências no escopo</span>
+  <span><strong data-total-entidades>0</strong> entidades</span>
+  <span><strong data-total-derivacoes>0</strong> derivações</span>
+  <span><strong data-total-equipas>0</strong> equipas</span>
   <span class="texto-fraco">A estrutura é própria de cada entidade.</span>
 </div>
 
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
-      EDM · Electricidade de Moçambique
-    </strong>
-    <span class="flex">
-      <span>— derivações · — utilizadores · — ocorrências</span>
-    </span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="6" class="texto-suave">Sem derivações configuradas.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</article>
+<p class="aviso" data-aviso-leitura-derivacoes>
+  <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
+  <span>Estrutura em modo de leitura. As derivações, os âmbitos e as equipas de cada entidade são geridos pelo respectivo chefe na área da entidade.</span>
+</p>
 
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-droplet"></use></svg>
-      FIPAG · Fundo de Investimento e Património do Abastecimento de Água
-    </strong>
-    <span class="flex">
-      <span>— derivações · — utilizadores · — ocorrências</span>
-    </span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="6" class="texto-suave">Sem derivações configuradas.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</article>
+<p class="aviso" data-filtro-entidade hidden></p>
 
-<article class="derivacao-grupo">
-  <div class="derivacao-grupo__topo">
-    <strong>
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-building"></use></svg>
-      Conselho Municipal de Maputo
-    </strong>
-    <span class="flex">
-      <span>— derivações · — utilizadores · — ocorrências</span>
-    </span>
-  </div>
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Derivação</th>
-          <th>Área de actuação</th>
-          <th class="num">Utilizadores</th>
-          <th class="num">Ocorrências</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="6" class="texto-suave">Sem derivações configuradas.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</article>
+<div class="pilha" data-grupos-derivacoes>
+  <p class="texto-suave">A carregar derivações…</p>
+</div>
 
 <article class="cartao cartao--papel">
   <div class="cartao__topo">
     <div>
-      <h2 class="cartao__titulo">Como o escopo afecta o acesso</h2>
-      <p class="cartao__nota">A permissão diz o que o utilizador pode fazer; a derivação diz onde o pode fazer.</p>
+      <h2 class="cartao__titulo">Como o âmbito afecta o acesso</h2>
+      <p class="cartao__nota">A permissão diz o que o utilizador pode fazer; a derivação e o seu âmbito territorial dizem onde o pode fazer.</p>
     </div>
     <a class="btn btn--texto" href="#/permissoes">Ver permissões</a>
   </div>
   <div class="grelha-3">
     <div>
-      <strong class="texto-pequeno">Acesso limitado à derivação</strong>
-      <p class="texto-pequeno texto-suave margem-topo">Sem visão global, o utilizador só consulta ocorrências das derivações que lhe foram atribuídas.</p>
+      <strong class="texto-pequeno">Âmbito da entidade</strong>
+      <p class="texto-pequeno texto-suave margem-topo">O âmbito territorial de uma derivação tem de estar contido no âmbito definido para a entidade responsável.</p>
     </div>
     <div>
-      <strong class="texto-pequeno">Visão global explícita</strong>
-      <p class="texto-pequeno texto-suave margem-topo">A opção «Todas as derivações» só aparece a quem tem essa permissão e fica sempre identificada no painel.</p>
+      <strong class="texto-pequeno">Sem sobreposição</strong>
+      <p class="texto-pequeno texto-suave margem-topo">Duas derivações da mesma entidade não podem partilhar o mesmo território, evitando encaminhamentos ambíguos.</p>
     </div>
     <div>
-      <strong class="texto-pequeno">Alterações auditadas</strong>
-      <p class="texto-pequeno texto-suave margem-topo">Criar, desactivar ou alterar o escopo de uma derivação gera um registo na auditoria.</p>
+      <strong class="texto-pequeno">Equipas operacionais</strong>
+      <p class="texto-pequeno texto-suave margem-topo">As equipas pertencem a uma derivação e o chefe de equipa tem de ser um utilizador activo dessa equipa.</p>
     </div>
   </div>
 </article>
@@ -142,7 +55,7 @@
       <div>
         <span class="rotulo">Entidades · derivações</span>
         <h2 id="titulo-derivacao">Nova derivação</h2>
-        <p class="texto-pequeno texto-suave">Uma derivação organiza o trabalho de uma entidade numa área concreta. Pode ficar ao nível principal ou depender de uma unidade regional.</p>
+        <p class="texto-pequeno texto-suave">Uma derivação organiza o trabalho de uma entidade numa área concreta. Pode ficar ao nível principal ou depender de outra derivação da mesma entidade.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -150,91 +63,50 @@
     </div>
 
     <form class="formulario" data-form-derivacao novalidate>
-      <h3 class="formulario__subtitulo">Identificação</h3>
-
       <div class="campo-duplo">
         <label class="campo">
-          <span class="campo__rotulo">Entidade *</span>
-          <select class="select" name="entidade-derivacao" required>
-            <option value="edm" selected>EDM · Electricidade de Moçambique</option>
-            <option value="fipag">FIPAG · Abastecimento de Água</option>
-            <option value="conselho">Conselho Municipal de Maputo</option>
+          <span class="campo__rotulo">Entidade responsável *</span>
+          <select class="select" name="responsibleEntityId" required>
+            <option value="">Escolher entidade</option>
           </select>
+          <span class="campo__ajuda" data-ajuda-entidade hidden></span>
         </label>
         <label class="campo">
           <span class="campo__rotulo">Derivação superior</span>
-          <select class="select" name="superior-derivacao">
-            <option value="" selected>Nenhuma · nível principal</option>
+          <select class="select" name="parentDerivationId">
+            <option value="">Nenhuma · nível principal</option>
           </select>
           <span class="campo__ajuda">Use apenas se a entidade tiver níveis internos.</span>
         </label>
       </div>
 
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Nome da derivação *</span>
-          <input class="input" name="nome-derivacao" type="text" placeholder="Ex.: Nome da derivação" required>
-          <span class="campo__erro">Indique o nome da derivação.</span>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Código interno *</span>
-          <input class="input mono" name="codigo-derivacao" type="text" placeholder="Ex.: SIGLA-01" required>
-          <span class="campo__erro">Indique o código interno.</span>
-        </label>
-      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Nome da derivação *</span>
+        <input class="input" name="name" type="text" maxlength="150" placeholder="Ex.: Direcção de Operações" required>
+      </label>
 
       <label class="campo">
-        <span class="campo__rotulo">Área de actuação *</span>
-        <textarea class="textarea" name="area-derivacao" rows="3" placeholder="Bairros e zonas abrangidas, em linguagem simples." required></textarea>
-        <span class="campo__ajuda">A localização das ocorrências ajuda na triagem, mas não substitui esta definição.</span>
+        <span class="campo__rotulo">Descrição</span>
+        <textarea class="textarea" name="description" rows="3" maxlength="255" placeholder="Missão ou área de responsabilidade da derivação."></textarea>
       </label>
 
-      <h3 class="formulario__subtitulo">Responsabilidade</h3>
-
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Responsável da derivação *</span>
-          <select class="select" name="responsavel-derivacao" required>
-            <option value="" selected>Escolher responsável</option>
-          </select>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Email de notificação</span>
-          <input class="input" type="email" name="email-derivacao" placeholder="nome@entidade.co.mz">
-        </label>
-      </div>
-
-      <label class="interruptor">
-        <span>
-          <strong>Derivação activa</strong>
-          <small>Se estiver inactiva, deixa de receber novas ocorrências na triagem.</small>
-        </span>
-        <input type="checkbox" name="activa-derivacao" checked>
-      </label>
-
-      <div class="aviso">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <span>Depois de guardar, associe os utilizadores em <a href="#/utilizadores" data-fechar>Utilizadores e derivações</a>. Sem utilizadores associados, a derivação não aparece na fila de ninguém.</span>
-      </div>
+      <p class="aviso aviso--erro" data-erro-derivacao hidden></p>
 
       <div class="acoes">
-        <button class="btn" type="submit">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-check"></use></svg>
-          <span>Criar derivação</span>
-        </button>
+        <button class="btn" type="submit">Criar derivação</button>
         <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
       </div>
     </form>
   </div>
 </dialog>
 
-<dialog class="dialogo" id="dialogo-escopo" aria-labelledby="titulo-escopo-derivacao">
+<dialog class="dialogo dialogo--largo" id="dialogo-escopo-derivacao" aria-labelledby="titulo-escopo-derivacao">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
-        <span class="rotulo">Derivações e escopo</span>
-        <h2 id="titulo-escopo-derivacao">Gerir escopo</h2>
-        <p class="texto-pequeno texto-suave">A permissão diz o que o utilizador pode fazer; a derivação diz onde o pode fazer.</p>
+        <span class="rotulo">Derivação · âmbito territorial</span>
+        <h2 id="titulo-escopo-derivacao">Gerir âmbitos</h2>
+        <p class="texto-pequeno texto-suave">O âmbito tem de estar contido no âmbito da entidade e não pode coincidir com o de outra derivação da mesma entidade.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -243,30 +115,126 @@
 
     <form class="formulario" data-form-escopo-derivacao novalidate>
       <label class="campo">
-        <span class="campo__rotulo">Derivação</span>
-        <select class="select" name="derivacao-escopo">
+        <span class="campo__rotulo">Derivação *</span>
+        <select class="select" name="derivacaoEscopo">
           <option value="">Escolher derivação</option>
         </select>
       </label>
 
-      <label class="campo">
-        <span class="campo__rotulo">Área de actuação</span>
-        <textarea class="textarea" name="area-escopo" rows="3" placeholder="Descreva a área abrangida em linguagem simples." required></textarea>
-        <span class="campo__ajuda">A localização das ocorrências ajuda na triagem, mas não substitui esta definição.</span>
-      </label>
-
-      <div class="aviso aviso--ok">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <span>As alterações ao escopo ficam registadas na auditoria e aplicam-se imediatamente à fila da derivação.</span>
+      <div class="fieldset">
+        <span class="campo__rotulo">Âmbitos actuais</span>
+        <div class="escopo-tags" data-escopos-derivacao></div>
       </div>
+
+      <div data-escopo-derivacao-container></div>
+
+      <p class="aviso aviso--erro" data-erro-escopo-derivacao hidden></p>
 
       <div class="acoes">
-        <button class="btn" type="submit">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-check"></use></svg>
-          <span>Guardar escopo</span>
-        </button>
-        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+        <button class="btn" type="submit">Adicionar âmbito</button>
+        <button class="btn btn--texto" type="button" data-fechar>Fechar</button>
       </div>
     </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo dialogo--largo" id="dialogo-equipa" aria-labelledby="titulo-equipa">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Derivação · equipas</span>
+        <h2 id="titulo-equipa">Equipas operacionais</h2>
+        <p class="texto-pequeno texto-suave">Cada equipa pertence a uma derivação. O chefe de equipa tem de ser um utilizador activo pertencente a essa equipa.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" onsubmit="return false">
+      <label class="campo">
+        <span class="campo__rotulo">Derivação *</span>
+        <select class="select" name="derivacaoEquipa">
+          <option value="">Escolher derivação</option>
+        </select>
+      </label>
+    </form>
+
+    <p class="aviso aviso--erro" data-erro-lider hidden></p>
+
+    <div class="pilha" data-lista-equipas>
+      <p class="texto-suave">Escolha uma derivação para gerir as equipas.</p>
+    </div>
+
+    <form class="formulario" data-form-equipa novalidate>
+      <h3 class="formulario__subtitulo" data-titulo-form-equipa>Nova equipa</h3>
+      <label class="campo">
+        <span class="campo__rotulo">Nome da equipa *</span>
+        <input class="input" name="teamName" type="text" maxlength="150" placeholder="Ex.: Equipa de Campo Norte" required>
+      </label>
+      <label class="campo">
+        <span class="campo__rotulo">Descrição</span>
+        <input class="input" name="teamDescription" type="text" maxlength="255" placeholder="Função ou zona da equipa.">
+      </label>
+      <p class="aviso aviso--erro" data-erro-equipa hidden></p>
+      <div class="acoes">
+        <button class="btn" type="submit">Criar equipa</button>
+        <button class="btn btn--texto" type="button" data-cancelar-edicao-equipa hidden>Cancelar edição</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-remover-derivacao" aria-labelledby="titulo-remover-derivacao">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Derivação</span>
+        <h2 id="titulo-remover-derivacao">Remover derivação</h2>
+        <p class="texto-pequeno texto-suave">A remoção só é possível sem sub-derivações, equipas, utilizadores ou ocorrências associadas.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <div class="aviso aviso--erro">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
+      <span>A derivação <strong data-nome-remover-derivacao>esta derivação</strong> será eliminada, bem como os seus âmbitos territoriais.</span>
+    </div>
+
+    <p class="aviso aviso--erro" data-erro-remocao-derivacao hidden></p>
+
+    <div class="acoes">
+      <button class="btn" type="button" data-confirmar-remocao-derivacao>Remover derivação</button>
+      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-remover-equipa" aria-labelledby="titulo-remover-equipa">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Equipa</span>
+        <h2 id="titulo-remover-equipa">Remover equipa</h2>
+        <p class="texto-pequeno texto-suave">A remoção só é possível sem utilizadores nem ocorrências associadas.</p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <div class="aviso aviso--erro">
+      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
+      <span>A equipa <strong data-nome-remover-equipa>esta equipa</strong> será eliminada.</span>
+    </div>
+
+    <p class="aviso aviso--erro" data-erro-remocao-equipa hidden></p>
+
+    <div class="acoes">
+      <button class="btn" type="button" data-confirmar-remocao-equipa>Remover equipa</button>
+      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+    </div>
   </div>
 </dialog>

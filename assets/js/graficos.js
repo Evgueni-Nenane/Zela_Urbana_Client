@@ -361,8 +361,8 @@
   }
 
   function criarDonutEstados($el, dados) {
-    var nomes = ["Reportada", "Em análise", "Em resolução", "Resolvida", "Cancelada"];
-    var cores = [CORES.reportada, CORES.analise, CORES.resolucao, CORES.resolvida, CORES.cancelada];
+    var nomes = ["Reportada", "Em resolução", "Resolvida", "Cancelada"];
+    var cores = [CORES.reportada, CORES.resolucao, CORES.resolvida, CORES.cancelada];
     guardar(new Chart($el[0], {
       type: "doughnut",
       data: {
@@ -530,7 +530,6 @@
     if (!labels.length || !series.length) return;
     var estados = [
       { label: "Reportada", cor: CORES.reportada },
-      { label: "Em análise", cor: CORES.analise },
       { label: "Em resolução", cor: CORES.resolucao },
       { label: "Resolvida", cor: CORES.resolvida },
       { label: "Cancelada", cor: CORES.cancelada }
@@ -642,8 +641,9 @@
     var $mensal = canvas("mensal");
     if ($mensal.length) desenharMensal($mensal);
 
-    var $bairros = canvas("bairros");
-    if ($bairros.length) desenharBairros($bairros);
+    $("[data-grafico='bairros'], [data-grafico='entidade-derivacoes'], [data-grafico='entidade-categorias'], [data-grafico='entidade-bairros']").each(function () {
+      desenharBairros($(this));
+    });
 
     var $entEstado = canvas("entidade-estados");
     if ($entEstado.length) desenharEntidadeEstados($entEstado);
