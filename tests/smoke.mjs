@@ -10,37 +10,37 @@ const CONTAS = {
   admin: {
     email: process.env.ZELA_ADMIN_EMAIL || "admin@zelaurbana.mz",
     password: process.env.ZELA_ADMIN_PASSWORD || "Admin@12345",
-    rota: "admin/index.html#/painel"
+    rota: "app/index.html#/admin/painel"
   },
   chefe: {
     email: process.env.ZELA_CHEFE_EMAIL || "chefe@conselho.mz",
     password: process.env.ZELA_CHEFE_PASSWORD || "Chefe@12345",
-    rota: "entidade/index.html#/painel"
+    rota: "app/index.html#/entidade/painel"
   },
   tecnico: {
     email: process.env.ZELA_TECNICO_EMAIL || "tecnico@conselho.mz",
     password: process.env.ZELA_TECNICO_PASSWORD || "Tecnico@12345",
-    rota: "entidade/index.html#/fila"
+    rota: "app/index.html#/entidade/fila"
   },
   triagem: {
     email: process.env.ZELA_TRIAGEM_EMAIL || "triagem@conselho.mz",
     password: process.env.ZELA_TRIAGEM_PASSWORD || "Triagem@12345",
-    rota: "entidade/index.html#/triagem"
+    rota: "app/index.html#/entidade/triagem"
   },
   cidadao: {
     email: process.env.ZELA_CIDADAO_EMAIL || "cidadao@teste.mz",
     password: process.env.ZELA_CIDADAO_PASSWORD || "Cidadao@12345",
-    rota: "cidadao/index.html#/inicio"
+    rota: "app/index.html#/cidadao/inicio"
   }
 };
 
 const PAGINAS_BASE = [
   { nome: "publico-inicio", url: "index.html#/inicio", sessao: null },
   { nome: "entrar", url: "entrar.html", sessao: null },
-  { nome: "cidadao-inicio", url: "cidadao/index.html#/inicio", sessao: "cidadao" },
-  { nome: "entidade-painel", url: "entidade/index.html#/painel", sessao: "chefe" },
-  { nome: "entidade-fila", url: "entidade/index.html#/fila", sessao: "tecnico" },
-  { nome: "admin-painel", url: "admin/index.html#/painel", sessao: "admin" }
+  { nome: "cidadao-inicio", url: "app/index.html#/cidadao/inicio", sessao: "cidadao" },
+  { nome: "entidade-painel", url: "app/index.html#/entidade/painel", sessao: "chefe" },
+  { nome: "entidade-fila", url: "app/index.html#/entidade/fila", sessao: "tecnico" },
+  { nome: "admin-painel", url: "app/index.html#/admin/painel", sessao: "admin" }
 ];
 
 const espera = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -178,7 +178,7 @@ async function definirSessao(cdp, sessao) {
   })()`);
 }
 
-async function capturar(cdp, nome, sessao, largura, altura) {
+async function capturar(cdp, nome, sessao, largura, altura, falhas) {
   await cdp.enviar("Emulation.setDeviceMetricsOverride", {
     width: largura,
     height: altura,
@@ -187,6 +187,21 @@ async function capturar(cdp, nome, sessao, largura, altura) {
   });
   await definirSessao(cdp, sessao);
   await cdp.navegar(`${BASE_URL}/${nome.url}`);
+  await espera(600);
+  const medida = await cdp.avaliar(`(() => {
+    const nav = document.querySelector(".nav-inferior");
+    return {
+      documento: document.documentElement.scrollWidth,
+      janela: window.innerWidth,
+      navInferior: nav ? getComputedStyle(nav).display !== "none" : false
+    };
+  })()`);
+  if (medida.documento > medida.janela + 1) {
+    falhas.push(`${nome.nome} ${largura}x${altura}: overflow horizontal (${medida.documento} > ${medida.janela})`);
+  }
+  if (sessao && largura <= 768 && !medida.navInferior) {
+    falhas.push(`${nome.nome} ${largura}x${altura}: navegação inferior não visível`);
+  }
   const png = await cdp.enviar("Page.captureScreenshot", { format: "png" });
   const ficheiro = path.join(SCREENSHOT_DIR, `${nome.nome}-${largura}x${altura}.png`);
   fs.writeFileSync(ficheiro, Buffer.from(png.data, "base64"));
@@ -206,6 +221,81 @@ async function esperarPor(cdp, expressao, timeout = 10000) {
   throw new Error(`Timeout à espera de: ${expressao}`);
 }
 
+
+async function verificarRedireccionamento(cdp, nome, origem, esperadoPath, esperadoHash, sessao, falhas, esperadoSearch) {
+  cdp.erros = [];
+  await definirSessao(cdp, sessao);
+  await cdp.navegar(`${BASE_URL}/${origem}`);
+  const condicaoSearch = esperadoSearch !== undefined
+    ? ` && location.search === ${JSON.stringify(esperadoSearch)}`
+    : "";
+  await esperarPor(cdp,
+    `location.pathname.endsWith(${JSON.stringify(esperadoPath)}) && location.hash === ${JSON.stringify(esperadoHash)}${condicaoSearch}`
+  );
+  await esperarPor(cdp, "window.ZELA && window.ZELA.app && document.querySelector('#app').children.length > 0");
+  await espera(500);
+  if (cdp.erros.length) falhas.push(`${nome}: ${cdp.erros.join(" | ")}`);
+  else console.log(`OK  ${nome.padEnd(18)} ${esperadoPath}${esperadoHash}`);
+}
+
+async function verificarAlias(cdp, nome, hash, esperadoHash, sessao, falhas) {
+  cdp.erros = [];
+  await definirSessao(cdp, sessao);
+  await cdp.navegar(`${BASE_URL}/app/index.html${hash}`);
+  await esperarPor(cdp, `location.hash === ${JSON.stringify(esperadoHash)}`);
+  await esperarPor(cdp, "window.ZELA && window.ZELA.app && document.querySelector('#app').children.length > 0");
+  await espera(600);
+  if (cdp.erros.length) falhas.push(`${nome}: ${cdp.erros.join(" | ")}`);
+  else console.log(`OK  ${nome.padEnd(18)} ${hash} -> ${esperadoHash}`);
+}
+
+async function verificarNavegacao(cdp, nome, url, sessao, esperado, falhas) {
+  const falhasAntes = falhas.length;
+  cdp.erros = [];
+  await definirSessao(cdp, sessao);
+  await cdp.navegar(`${BASE_URL}/app/index.html${url}`);
+  await esperarPor(cdp, `window.ZELA && window.ZELA.app === ${JSON.stringify(esperado.area)}`);
+  await espera(900);
+  const estado = await cdp.avaliar(`(() => {
+    const reportar = document.querySelector("[data-so-area='cidadao']");
+    return {
+      app: window.ZELA.app,
+      bodyApp: document.body.getAttribute("data-app"),
+      navs: Array.from(document.querySelectorAll("[data-nav-lateral] [data-nav]"))
+        .map((item) => item.getAttribute("data-nav")),
+      reportarVisivel: reportar ? !reportar.hidden : false,
+      dialogo: Boolean(document.getElementById("dialogo-reportar")),
+      inferior: document.querySelectorAll("[data-nav-inferior] > *").length
+    };
+  })()`);
+  if (estado.app !== esperado.area || estado.bodyApp !== esperado.area) {
+    falhas.push(`${nome}: área inesperada ${estado.app}/${estado.bodyApp}`);
+  }
+  for (const item of esperado.inclui || []) {
+    if (!estado.navs.includes(item)) falhas.push(`${nome}: navegação sem ${item}`);
+  }
+  for (const item of esperado.exclui || []) {
+    if (estado.navs.includes(item)) falhas.push(`${nome}: navegação não deve mostrar ${item}`);
+  }
+  if (esperado.reportar !== undefined && estado.reportarVisivel !== esperado.reportar) {
+    falhas.push(`${nome}: acção Reportar visível=${estado.reportarVisivel}`);
+  }
+  if (!estado.dialogo) falhas.push(`${nome}: diálogo de reporte ausente no shell único`);
+  if (cdp.erros.length) falhas.push(`${nome}: ${cdp.erros.join(" | ")}`);
+  if (falhas.length === falhasAntes) console.log(`OK  ${nome.padEnd(18)} ${estado.navs.join(", ")}`);
+}
+
+async function verificarAcessoNegado(cdp, nome, url, sessao, esperadoHash, falhas) {
+  cdp.erros = [];
+  await definirSessao(cdp, sessao);
+  await cdp.navegar(`${BASE_URL}/app/index.html${url}`);
+  await esperarPor(cdp, `location.hash === ${JSON.stringify(esperadoHash)}`);
+  await esperarPor(cdp, "window.ZELA && document.querySelector('#app').children.length > 0");
+  await espera(500);
+  if (cdp.erros.length) falhas.push(`${nome}: ${cdp.erros.join(" | ")}`);
+  else console.log(`OK  ${nome.padEnd(18)} ${url} -> ${esperadoHash}`);
+}
+
 async function verificarPagina(cdp, nome, url, sessao, falhas) {
   cdp.erros = [];
   await definirSessao(cdp, sessao);
@@ -219,7 +309,7 @@ async function verificarPagina(cdp, nome, url, sessao, falhas) {
   if (!estado.dominio) falhas.push(`${nome}: catálogo de domínio não carregado`);
   if (cdp.erros.length) {
     falhas.push(`${nome}: ${cdp.erros.join(" | ")}`);
-  } else {
+  } else if (estado.dominio) {
     console.log(`OK  ${nome.padEnd(8)} ${estado.titulo} (${estado.url})`);
   }
 }
@@ -238,6 +328,7 @@ async function executar() {
       cdp.enviar("Log.enable"),
       cdp.enviar("Network.enable")
     ]);
+    await cdp.enviar("Network.setCacheDisabled", { cacheDisabled: true });
 
     const sessoes = {};
     for (const [nome, conta] of Object.entries(CONTAS)) {
@@ -263,7 +354,7 @@ async function executar() {
         form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         return true;
       })()`);
-      await esperarPor(cdp, "location.pathname.endsWith('/admin/index.html')");
+      await esperarPor(cdp, "location.pathname.endsWith('/app/index.html') && location.hash.indexOf('#/admin/painel') === 0");
       await espera(1200);
       if (cdp.erros.length) {
         falhas.push(`login-ui: ${cdp.erros.join(" | ")}`);
@@ -277,12 +368,82 @@ async function executar() {
       await verificarPagina(cdp, nome, conta.rota, sessoes[nome], falhas);
     }
 
+    if (sessoes.admin) {
+      await verificarRedireccionamento(cdp, "redirect-admin",
+        "admin/index.html?origem=teste#/entidades", "/app/index.html", "#/admin/entidades",
+        sessoes.admin, falhas, "?origem=teste");
+    }
+    if (sessoes.tecnico) {
+      await verificarRedireccionamento(cdp, "redirect-entidade",
+        "entidade/index.html#/fila", "/app/index.html", "#/entidade/fila",
+        sessoes.tecnico, falhas);
+    }
+    if (sessoes.cidadao) {
+      await verificarRedireccionamento(cdp, "redirect-cidadao",
+        "cidadao/index.html#/inicio", "/app/index.html", "#/cidadao/inicio",
+        sessoes.cidadao, falhas);
+    }
+
+    if (sessoes.admin) {
+      await verificarAlias(cdp, "alias-admin", "#/painel", "#/admin/painel", sessoes.admin, falhas);
+      await verificarAlias(cdp, "alias-admin-ent", "#/fila", "#/entidade/fila", sessoes.admin, falhas);
+      await verificarNavegacao(cdp, "nav-admin", "#/admin/painel", sessoes.admin, {
+        area: "admin",
+        inclui: ["painel", "entidades", "derivacoes", "utilizadores", "permissoes", "categorias", "cidadaos", "auditoria"],
+        exclui: ["fila", "triagem", "inicio"],
+        reportar: false,
+        dialogo: true
+      }, falhas);
+    }
+    if (sessoes.tecnico) {
+      await verificarAlias(cdp, "alias-tecnico", "#/fila", "#/entidade/fila", sessoes.tecnico, falhas);
+      await verificarNavegacao(cdp, "nav-tecnico", "#/entidade/fila", sessoes.tecnico, {
+        area: "entidade",
+        inclui: ["painel", "fila", "mapa"],
+        exclui: ["triagem", "estrutura", "perfis", "utilizadores"],
+        reportar: false
+      }, falhas);
+    }
+    if (sessoes.triagem) {
+      await verificarNavegacao(cdp, "nav-triagem", "#/entidade/fila", sessoes.triagem, {
+        area: "entidade",
+        inclui: ["painel", "fila", "triagem", "mapa"],
+        exclui: ["estrutura", "perfis", "utilizadores"],
+        reportar: false
+      }, falhas);
+    }
+    if (sessoes.chefe) {
+      await verificarNavegacao(cdp, "nav-chefe", "#/entidade/painel", sessoes.chefe, {
+        area: "entidade",
+        inclui: ["painel", "fila", "triagem", "estrutura", "perfis", "utilizadores", "mapa"],
+        exclui: [],
+        reportar: false
+      }, falhas);
+    }
+    if (sessoes.cidadao) {
+      await verificarAlias(cdp, "alias-cidadao", "#/inicio", "#/cidadao/inicio", sessoes.cidadao, falhas);
+      await verificarNavegacao(cdp, "nav-cidadao", "#/cidadao/inicio", sessoes.cidadao, {
+        area: "cidadao",
+        inclui: ["inicio", "acompanhar", "reportar", "mapa"],
+        exclui: ["painel", "fila", "triagem"],
+        reportar: true,
+        dialogo: true
+      }, falhas);
+      await verificarAcessoNegado(cdp, "acesso-negado-cid", "#/admin/painel", sessoes.cidadao,
+        "#/cidadao/inicio", falhas);
+    }
+    if (sessoes.tecnico) {
+      await verificarAcessoNegado(cdp, "acesso-negado-tec", "#/admin/entidades", sessoes.tecnico,
+        "#/entidade/painel", falhas);
+    }
+
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
     for (const pagina of PAGINAS_BASE) {
       if (pagina.sessao && !sessoes[pagina.sessao]) continue;
       const sessao = pagina.sessao ? sessoes[pagina.sessao] : null;
-      await capturar(cdp, pagina, sessao, 1440, 1000);
-      await capturar(cdp, pagina, sessao, 390, 844);
+      for (const [largura, altura] of [[1440, 1000], [768, 1024], [360, 800]]) {
+        await capturar(cdp, pagina, sessao, largura, altura, falhas);
+      }
     }
     console.log(`Capturas de referência guardadas em ${SCREENSHOT_DIR}`);
   } finally {

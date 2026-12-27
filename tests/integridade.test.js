@@ -15,6 +15,7 @@ function ficheirosHtml() {
     "recuperar.html",
     "codigo-recuperar.html",
     "nova-palavra-passe.html",
+    "app/index.html",
     "admin/index.html",
     "cidadao/index.html",
     "entidade/index.html"
@@ -78,4 +79,74 @@ test("todos os fragmentos de página declarados no router existem", () => {
     return !fs.existsSync(path.join(raiz, "paginas", `${arquivo}.html`));
   });
   assert.deepEqual(faltas, []);
+});
+
+test("os shells antigos redireccionam para o shell único preservando a rota", () => {
+  const areas = [
+    { ficheiro: "admin/index.html", area: "admin", inicial: "painel" },
+    { ficheiro: "entidade/index.html", area: "entidade", inicial: "painel" },
+    { ficheiro: "cidadao/index.html", area: "cidadao", inicial: "inicio" }
+  ];
+  for (const { ficheiro, area, inicial } of areas) {
+    const conteudo = fs.readFileSync(path.join(raiz, ficheiro), "utf8");
+    assert.match(conteudo, /window\.location\.replace\(/);
+    assert.match(conteudo, new RegExp(`\.\./app/index\.html`));
+    assert.match(conteudo, new RegExp(`var area = "${area}"`));
+    assert.match(conteudo, new RegExp(`var inicial = "${inicial}"`));
+    assert.doesNotMatch(conteudo, /<script[^>]+src=/);
+  }
+});
+
+test("o shell único tem navegação dinâmica e o diálogo de reporte", () => {
+  const conteudo = fs.readFileSync(path.join(raiz, "app/index.html"), "utf8");
+  for (const atributo of [
+    'data-shell="app"',
+    "data-nav-lateral",
+    "data-nav-gaveta",
+    "data-nav-inferior",
+    "data-area-descritor",
+    "data-area-trilho",
+    "data-area-escopo-principal",
+    "id=\"dialogo-reportar\""
+  ]) {
+    assert.ok(conteudo.includes(atributo), `app/index.html deve ter ${atributo}`);
+  }
+  assert.ok(
+    conteudo.indexOf("nucleo/util.js") < conteudo.indexOf("nucleo/areas.js"),
+    "areas.js deve ser carregado depois de util.js"
+  );
+  assert.ok(
+    conteudo.indexOf("nucleo/areas.js") < conteudo.indexOf("nucleo/router.js"),
+    "router.js deve ser carregado depois de areas.js"
+  );
+  assert.ok(
+    conteudo.indexOf("admin/router.js") < conteudo.indexOf("admin.js"),
+    "admin.js deve ser carregado depois de admin/router.js"
+  );
+  assert.ok(
+    conteudo.indexOf("entidade/gestao.js") < conteudo.indexOf("app.js"),
+    "app.js deve ser carregado depois dos módulos de área"
+  );
+});
+
+test("os fragmentos privados usam rotas canónicas com prefixo da sua área", () => {
+  const areas = ["admin", "entidade", "cidadao"];
+  const faltas = [];
+  for (const area of areas) {
+    const pasta = path.join(raiz, "paginas", area);
+    for (const nome of fs.readdirSync(pasta).filter((item) => item.endsWith(".html"))) {
+      const conteudo = fs.readFileSync(path.join(pasta, nome), "utf8");
+      for (const [, rota] of conteudo.matchAll(/href="#\/([^"]+)"/g)) {
+        if (!rota.startsWith(`${area}/`)) {
+          faltas.push(`${area}/${nome}: #/${rota}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(faltas, []);
+  const publicoConfirmacao = fs.readFileSync(
+    path.join(raiz, "paginas", "publico", "confirmacao.html"),
+    "utf8"
+  );
+  assert.ok(publicoConfirmacao.includes("app/index.html#/cidadao/acompanhar"));
 });
