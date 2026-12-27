@@ -193,6 +193,19 @@ async function capturar(cdp, nome, sessao, largura, altura) {
   return ficheiro;
 }
 
+async function esperarPor(cdp, expressao, timeout = 10000) {
+  const limite = Date.now() + timeout;
+  while (Date.now() < limite) {
+    try {
+      if (await cdp.avaliar(expressao)) return true;
+    } catch (erro) {
+      /* a navegação pode substituir o contexto durante a sondagem */
+    }
+    await espera(200);
+  }
+  throw new Error(`Timeout à espera de: ${expressao}`);
+}
+
 async function verificarPagina(cdp, nome, url, sessao, falhas) {
   cdp.erros = [];
   await definirSessao(cdp, sessao);
@@ -238,6 +251,26 @@ async function executar() {
 
     await verificarPagina(cdp, "publico", "index.html#/inicio", null, falhas);
     await verificarPagina(cdp, "entrar", "entrar.html", null, falhas);
+
+    if (sessoes.admin) {
+      cdp.erros = [];
+      await definirSessao(cdp, null);
+      await cdp.navegar(`${BASE_URL}/entrar.html`);
+      await cdp.avaliar(`(() => {
+        const form = document.querySelector("[data-form-login]");
+        form.querySelector("[name='identificador']").value = ${JSON.stringify(CONTAS.admin.email)};
+        form.querySelector("[name='palavra-passe']").value = ${JSON.stringify(CONTAS.admin.password)};
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        return true;
+      })()`);
+      await esperarPor(cdp, "location.pathname.endsWith('/admin/index.html')");
+      await espera(1200);
+      if (cdp.erros.length) {
+        falhas.push(`login-ui: ${cdp.erros.join(" | ")}`);
+      } else {
+        console.log("OK  login-ui Painel do administrador");
+      }
+    }
 
     for (const [nome, conta] of Object.entries(CONTAS)) {
       if (!sessoes[nome]) continue;
