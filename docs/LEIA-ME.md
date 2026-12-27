@@ -9,6 +9,13 @@ Material de apoio ao projecto. **Nada nesta pasta é carregado pelo site.**
 - `backend-e-integracao-frontend.pdf` — documento técnico do backend, modelo
   de dados, API, integração do frontend, dados semeados e passos subsequentes.
 
+## Guias de aprendizagem
+
+- `navegacao-spa-por-hash.pdf` — guia didáctico, em 11 páginas, sobre a
+  navegação SPA por hash do cliente: rotas, fragmentos AJAX, áreas,
+  canonicalização de endereços antigos e um exercício prático com as
+  ferramentas do browser.
+
 ## Plano
 
 - `plano-de-acao.pdf` — plano de acção do projecto integrado, com contexto,
