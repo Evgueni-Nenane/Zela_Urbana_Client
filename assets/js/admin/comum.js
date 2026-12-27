@@ -72,17 +72,16 @@
   };
 
   admin.temAcessoAdmin = function (user) {
-    return admin.temAlgumaPermissao(dominio.permissoesGlobais, user);
+    return dominio.temAcessoAdmin(user);
   };
 
   admin.perfilUtilizador = function (user) {
     if (!user) return "Cidadão";
-    if (admin.temAlgumaPermissao(dominio.permissoesGlobais, user)) {
+    if (dominio.temAcessoAdmin(user)) {
       return String(user.role || "").toUpperCase() === "ADMIN" ?
         "Administrador global" : (user.role || "Administrador");
     }
-    if (admin.temAlgumaPermissao(dominio.permissoesEntidade, user) ||
-        user.responsibleId || user.derivationId || user.teamId) {
+    if (dominio.temVinculoEntidade(user)) {
       return user.role || "Utilizador de entidade";
     }
     return "Cidadão";

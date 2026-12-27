@@ -38,12 +38,10 @@
       return "index.html#/reportar";
     }
     var catalogo = dominio();
-    var permissoes = (utilizador && utilizador.permissions) || [];
-    if (catalogo.temAlgumaPermissao(permissoes, catalogo.permissoesGlobais)) {
+    if (catalogo.temAcessoAdmin(utilizador)) {
       return "admin/index.html#/painel";
     }
-    if (catalogo.temAlgumaPermissao(permissoes, catalogo.permissoesEntidade) ||
-        (utilizador && (utilizador.responsibleId || utilizador.derivationId || utilizador.teamId))) {
+    if (catalogo.temVinculoEntidade(utilizador)) {
       return "entidade/index.html#/painel";
     }
     return "cidadao/index.html#/inicio";

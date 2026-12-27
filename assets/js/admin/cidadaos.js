@@ -4,20 +4,14 @@
   "use strict";
 
   var ZELA = window.ZELA;
+  var dominio = ZELA.dominio;
   var admin = ZELA.admin;
   var API = admin.api();
   var carregandoCidadaos = false;
   var cidadaos = [];
 
-  function temVinculoInstitucional(user) {
-    if (!user) return false;
-    if (user.responsibleId || user.derivationId || user.teamId) return true;
-    if (user.permissions && user.permissions.length) return true;
-    return false;
-  }
-
   function ehCidadao(user) {
-    return Boolean(user) && !temVinculoInstitucional(user);
+    return dominio.ehCidadao(user);
   }
 
   function iniciarCidadaos() {

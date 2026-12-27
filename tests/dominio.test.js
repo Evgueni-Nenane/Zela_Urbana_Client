@@ -41,3 +41,19 @@ test("catálogo de domínio resolve capacidades e valores desconhecidos", () => 
   assert.equal(dominio.rotularMotivoRecusa("OUTRO"), "OUTRO");
   assert.equal(dominio.rotularEstado(""), "—");
 });
+
+test("catálogo de domínio classifica acessos e vínculos institucionais", () => {
+  const dominio = carregarDominio();
+  const admin = { permissions: ["MANAGE_USERS"] };
+  const chefe = { permissions: ["TRIAGE_OCCURRENCE"], responsibleId: 10 };
+  const cidadao = { permissions: [], responsibleId: null };
+
+  assert.equal(dominio.temAcessoAdmin(admin), true);
+  assert.equal(dominio.temAcessoAdmin(chefe), false);
+  assert.equal(dominio.temVinculoEntidade(admin), false);
+  assert.equal(dominio.temVinculoEntidade(chefe), true);
+  assert.equal(dominio.temVinculoEntidade({ derivationId: 4 }), true);
+  assert.equal(dominio.ehCidadao(cidadao), true);
+  assert.equal(dominio.ehCidadao(chefe), false);
+  assert.equal(dominio.ehCidadao(null), false);
+});

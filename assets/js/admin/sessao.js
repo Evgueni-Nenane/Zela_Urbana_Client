@@ -37,10 +37,8 @@
   }
 
   function redireccionarSemAcesso(user) {
-    var permissoes = (user && user.permissions) || [];
-    var temEntidade = dominio.temAlgumaPermissao(permissoes, dominio.permissoesEntidade) ||
-      (user && (user.responsibleId || user.derivationId || user.teamId));
-    return temEntidade ? "../entidade/index.html#/painel" : "../cidadao/index.html#/inicio";
+    return dominio.temVinculoEntidade(user) ?
+      "../entidade/index.html#/painel" : "../cidadao/index.html#/inicio";
   }
 
   function protegerSessao() {

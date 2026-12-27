@@ -17,9 +17,11 @@
   function preencherSessao(user) {
     if (!user) return;
     var nome = $.trim((user.name || "") + " " + (user.lastname || "")) || user.email || "Utilizador";
-    var permissoes = user.permissions || [];
-    var temGlobal = dominio.temAlgumaPermissao(permissoes, dominio.permissoesGlobais);
-    var temOperacional = dominio.temAlgumaPermissao(permissoes, dominio.permissoesEntidade);
+    var temGlobal = dominio.temAcessoAdmin(user);
+    var temOperacional = dominio.temAlgumaPermissao(
+      user.permissions || [],
+      dominio.permissoesEntidade
+    );
     var perfilNome = temGlobal ? (user.role || "Administrador") :
       (temOperacional || user.responsibleId ? (user.role || "Utilizador de entidade") : "Cidadão");
     var entidade = $.grep([

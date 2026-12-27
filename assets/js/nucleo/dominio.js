@@ -77,6 +77,25 @@
     return false;
   };
 
+  dominio.temAcessoAdmin = function (user) {
+    return dominio.temAlgumaPermissao(
+      (user && user.permissions) || [],
+      dominio.permissoesGlobais
+    );
+  };
+
+  dominio.temVinculoEntidade = function (user) {
+    if (!user) return false;
+    return dominio.temAlgumaPermissao(user.permissions || [], dominio.permissoesEntidade) ||
+      Boolean(user.responsibleId || user.derivationId || user.teamId);
+  };
+
+  dominio.ehCidadao = function (user) {
+    if (!user) return false;
+    if (user.responsibleId || user.derivationId || user.teamId) return false;
+    return !(user.permissions && user.permissions.length);
+  };
+
   function rotulo(tabela, valor, vazio) {
     if (valor === undefined || valor === null || valor === "") return vazio || "—";
     return tabela[valor] || valor;

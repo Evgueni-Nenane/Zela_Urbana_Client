@@ -5,17 +5,12 @@
   "use strict";
 
   var ZELA = window.ZELA;
+  var dominio = ZELA.dominio;
   var admin = ZELA.admin;
   var API = admin.api();
   var util = ZELA.util;
 
   var ORDEM_ESTADOS = ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"];
-
-  function ehCidadao(user) {
-    if (!user) return false;
-    if (user.responsibleId || user.derivationId || user.teamId) return false;
-    return !(user.permissions && user.permissions.length);
-  }
 
   function ocorrenciascarregadas() {
     return $.map(ZELA.ocorrencias || {}, function (o) { return o; });
@@ -32,7 +27,7 @@
       .done(function (dados) {
         var lista = $.isArray(dados) ? dados : [];
         var ativos = $.grep(lista, function (user) { return Boolean(user.active); }).length;
-        var cidadaos = $.grep(lista, ehCidadao).length;
+        var cidadaos = $.grep(lista, dominio.ehCidadao).length;
         $("[data-kpi-utilizadores]").text(lista.length);
         $("[data-kpi-utilizadores-meta]").text(ativos + " ativos · " + (lista.length - ativos) + " inativos");
         $("[data-kpi-cidadaos]").text(cidadaos);
