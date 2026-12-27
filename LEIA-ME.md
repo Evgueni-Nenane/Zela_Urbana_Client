@@ -44,9 +44,10 @@ bloqueia pedidos AJAX locais e alguns recursos do mapa.
 |---|---|---|---|
 | Público | `index.html` | `#/inicio` | Início, mapa, transparência, reporte e detalhe |
 | Autenticação | `entrar.html`, `criar-conta.html`, `recuperar.html` | — | Entrada, criação e recuperação de conta em páginas autónomas |
-| Cidadão | `cidadao/index.html` | `#/inicio` | As minhas ocorrências com mapa pessoal, reporte em modal e acompanhamento |
-| Entidade | `entidade/index.html` | `#/painel` | Painel operacional, mapa da área, fila, triagem e detalhe |
-| Administração | `admin/index.html` | `#/painel` | Painel, entidades, derivações, utilizadores, perfis e permissões, catálogo e auditoria |
+| Shell autenticado | `app/index.html` | conforme a área | Administração, entidade e cidadão num único shell |
+| Cidadão | `app/index.html` | `#/cidadao/inicio` | As minhas ocorrências com mapa pessoal, reporte em modal e acompanhamento |
+| Entidade | `app/index.html` | `#/entidade/painel` | Painel operacional, mapa da área, fila, triagem e detalhe |
+| Administração | `app/index.html` | `#/admin/painel` | Painel, entidades, derivações, utilizadores, perfis e permissões, catálogo e auditoria |
 
 Rotas principais:
 
@@ -56,17 +57,23 @@ Rotas principais:
   cabeçalho nem rodapé do site. Os endereços antigos `#/entrar`,
   `#/criar-conta` e `#/recuperar` redireccionam para estas páginas, preservando
   `?destino=reportar`.
-- Cidadão: `#/inicio`, `#/mapa`, `#/acompanhar?id=...`.
-- Entidade: `#/painel`, `#/painel-todas`, `#/mapa`, `#/fila`,
-  `#/detalhe?id=...`, `#/triagem?id=...`.
-- Administração: `#/painel`, `#/entidades`, `#/derivacoes`,
-  `#/utilizadores`, `#/permissoes`, `#/vazio`,
-  `#/categorias`, `#/cidadaos`, `#/auditoria`. `#/perfis` abre a mesma página
-  de perfis e permissões. `#/derivacao-form` redirecciona para
-  `#/derivacoes?nova=1`, que abre o modal de criação.
+- Cidadão: `#/cidadao/inicio`, `#/cidadao/mapa`, `#/cidadao/acompanhar?id=...`.
+- Entidade: `#/entidade/painel`, `#/entidade/painel-todas`, `#/entidade/mapa`,
+  `#/entidade/fila`, `#/entidade/detalhe?id=...`, `#/entidade/triagem?id=...`.
+- Administração: `#/admin/painel`, `#/admin/entidades`, `#/admin/derivacoes`,
+  `#/admin/utilizadores`, `#/admin/permissoes`, `#/admin/vazio`,
+  `#/admin/categorias`, `#/admin/cidadaos`, `#/admin/auditoria`.
+  `#/admin/perfis` abre a mesma página de perfis e permissões.
 
-As páginas reservadas são acedidas por URL directa. A navegação interna de cada
-área está na barra lateral, no menu móvel e na navegação inferior.
+Os endereços antigos `admin/index.html`, `entidade/index.html` e
+`cidadao/index.html` redireccionam para o shell único, preservando query e
+hash. Hashes sem prefixo de área (por exemplo `#/painel` ou `#/fila`) continuam
+a funcionar como compatibilidade e são canonicalizados para a área do
+utilizador.
+
+A navegação lateral, a gaveta móvel e a navegação inferior são geradas a partir
+das capacidades reais do utilizador. As páginas reservadas são acedidas por URL
+directa; o backend valida sempre a autorização.
 
 ## Arquitectura
 
@@ -75,9 +82,10 @@ index.html                 shell público
 entrar.html                página autónoma de entrada
 criar-conta.html           página autónoma de criação de conta
 recuperar.html             página autónoma de recuperação de acesso
-cidadao/index.html         shell do cidadão
-entidade/index.html        shell da entidade
-admin/index.html           shell da administração
+app/index.html             shell único autenticado (admin, entidade e cidadão)
+cidadao/index.html         redireccionamento para o shell único
+entidade/index.html        redireccionamento para o shell único
+admin/index.html           redireccionamento para o shell único
 
 paginas/
   publico/                 fragmentos HTML do público
@@ -95,12 +103,14 @@ assets/css/
 
 assets/js/
   api.js                   cliente HTTP, token Bearer e sessão em sessionStorage
-  admin.js                 CRUD de utilizadores e categorias contra a API
-  app.js                   router por hash, AJAX, filtros, formulários e avisos
+  app.js                   arranque do site público e do shell autenticado
   auth.js                  entrada real contra a API e redirección por perfil
   mapa.js                  ciclo de vida dos mapas Leaflet
   graficos.js              ciclo de vida dos gráficos Chart.js
-  dados.js                 ficheiro reservado, sem dados de demonstração
+  nucleo/router.js         rotas por área, aliases e carregamento AJAX
+  nucleo/areas.js          áreas privadas e navegação gerada por capacidades
+  nucleo/sessao.js         sessão única e protecção das áreas privadas
+  nucleo/dominio.js        catálogo único de capacidades e rótulos
 
 assets/vendor/             jQuery, Leaflet, markercluster e Chart.js locais
 assets/fa/                 sprite local Font Awesome Free e licença
@@ -124,13 +134,21 @@ mockup. O site usa apenas as shells da raiz, `paginas/` e `assets/`.
 
 ### Router e fragmentos
 
-`app.js` lê o `data-app` e o `data-base` do `<body>`, interpreta o hash e pede
-o fragmento correspondente em `paginas/`. O fragmento substitui o conteúdo de
-`#app`.
+`assets/js/app.js` arranca o site público em `index.html` ou o shell único em
+`app/index.html`. O router em `nucleo/router.js` interpreta o hash, resolve a
+área a partir do prefixo ou por compatibilidade com hashes antigos, valida o
+acesso, actualiza `ZELA.app` e `body[data-app]` e pede o fragmento
+correspondente em `paginas/`. O fragmento substitui o conteúdo de `#app`.
 
-Cada shell declara a rota inicial em `data-rota-inicial`. O router actualiza:
+`nucleo/areas.js` define as áreas privadas e gera a barra lateral, a gaveta e a
+navegação inferior a partir das capacidades. A sessão é carregada uma vez por
+`nucleo/sessao.js` e os módulos de administração, entidade e cidadão continuam a
+trabalhar dentro do shell único sem duplicar HTML.
+
+O router actualiza:
 
 - o título do documento e o `data-titulo-pagina` da barra superior;
+- o contexto visual da área (`body[data-app]`) e os textos do shell;
 - `aria-current` na navegação;
 - o detalhe dinâmico da ocorrência, quando aplicável;
 - o protocolo da confirmação;
