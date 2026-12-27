@@ -23,7 +23,7 @@
     if (!$tbody.length) return;
     admin.linhaMensagem($tbody, "A carregar categorias…", 3);
 
-    API.pedido("GET", "/categories")
+    API.categorias()
       .done(function (dados) {
         categorias = dados || [];
         renderizarCategorias();
@@ -137,8 +137,8 @@
 
     $botao.prop("disabled", true);
     var pedido = editando
-      ? API.pedido("PUT", "/categories/" + id, dados)
-      : API.pedido("POST", "/categories", dados);
+      ? API.atualizarCategoria(id, dados)
+      : API.criarCategoria(dados);
 
     pedido.done(function () {
       $dialogo[0].close();
@@ -169,7 +169,7 @@
     var $botao = $(this);
 
     $botao.prop("disabled", true);
-    API.pedido("DELETE", "/categories/" + id)
+    API.removerCategoria(id)
       .done(function () {
         $dialogo[0].close();
         admin.toast("Categoria removida.");

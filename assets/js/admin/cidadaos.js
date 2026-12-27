@@ -25,7 +25,7 @@
     carregandoCidadaos = true;
     admin.linhaMensagem($("[data-lista-cidadaos]"), "A carregar cidadãos…", 4);
 
-    API.pedido("GET", "/users")
+    API.listarUtilizadores()
       .done(function (dados) {
         cidadaos = $.grep(dados || [], ehCidadao);
         renderizarCidadaos();

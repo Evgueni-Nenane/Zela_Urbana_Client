@@ -54,7 +54,7 @@
         $("[data-kpi-entidades-meta]").text(API.mensagemErro(xhr));
       });
 
-    API.pedido("GET", "/categories")
+    API.categorias()
       .done(function (dados) {
         $("[data-kpi-categorias]").text($.isArray(dados) ? dados.length : 0);
       })

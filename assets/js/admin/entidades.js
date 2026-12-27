@@ -18,8 +18,8 @@
     admin.linhaMensagem($tbody, "A carregar entidades…", 6);
 
     var pedidoEntidades = API.listarEntidades();
-    var pedidoCategorias = API.pedido("GET", "/categories");
-    var pedidoUtilizadores = API.pedido("GET", "/users").then(
+    var pedidoCategorias = API.categorias();
+    var pedidoUtilizadores = API.listarUtilizadores().then(
       function (dados) { return { lista: $.isArray(dados) ? dados : [] }; },
       function () { return { lista: [] }; }
     );
