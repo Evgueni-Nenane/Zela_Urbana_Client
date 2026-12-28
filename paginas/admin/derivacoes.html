@@ -2,21 +2,20 @@
 <div class="admin-topo">
   <div>
     <p class="rotulo">Entidades · estrutura</p>
-    <h1>Derivações e equipas</h1>
-    <p>Cada entidade organiza o trabalho em derivações com âmbitos territoriais próprios e equipas operacionais.</p>
+    <h1>Derivações</h1>
+    <p>Cada entidade organiza a sua resposta institucional em derivações com âmbitos territoriais próprios.</p>
   </div>
 </div>
 
 <div class="fita">
   <span><strong data-total-entidades>0</strong> entidades</span>
   <span><strong data-total-derivacoes>0</strong> derivações</span>
-  <span><strong data-total-equipas>0</strong> equipas</span>
   <span class="texto-fraco">A estrutura é própria de cada entidade.</span>
 </div>
 
 <p class="aviso" data-aviso-leitura-derivacoes>
   <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-  <span>Estrutura em modo de leitura. As derivações, os âmbitos e as equipas de cada entidade são geridos pelo respectivo chefe na área da entidade.</span>
+  <span>Estrutura em modo de leitura. As derivações e os âmbitos de cada entidade são geridos pelo respectivo chefe na área da entidade.</span>
 </p>
 
 <p class="aviso" data-filtro-entidade hidden></p>
@@ -43,8 +42,8 @@
       <p class="texto-pequeno texto-suave margem-topo">Duas derivações da mesma entidade não podem partilhar o mesmo território, evitando encaminhamentos ambíguos.</p>
     </div>
     <div>
-      <strong class="texto-pequeno">Equipas operacionais</strong>
-      <p class="texto-pequeno texto-suave margem-topo">As equipas pertencem a uma derivação e o chefe de equipa tem de ser um utilizador activo dessa equipa.</p>
+      <strong class="texto-pequeno">Resposta e encaminhamento</strong>
+      <p class="texto-pequeno texto-suave margem-topo">Cada derivação responde às ocorrências atribuídas e pode reencaminhá-las para outra derivação ou entidade elegível, mantendo o histórico.</p>
     </div>
   </div>
 </article>
@@ -88,6 +87,20 @@
       <label class="campo">
         <span class="campo__rotulo">Descrição</span>
         <textarea class="textarea" name="description" rows="3" maxlength="255" placeholder="Missão ou área de responsabilidade da derivação."></textarea>
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo">Contacto institucional</span>
+        <input class="input" name="contact" type="text" maxlength="255" placeholder="Telefone ou email para encaminhamento por WhatsApp">
+        <span class="campo__ajuda">Usado para partilhar a ocorrência por WhatsApp a partir da derivação activa.</span>
+      </label>
+
+      <label class="interruptor">
+        <span>
+          <strong>Derivação activa</strong>
+          <small>Derivações inactivas não activam o contacto por WhatsApp.</small>
+        </span>
+        <input type="checkbox" name="active" checked>
       </label>
 
       <p class="aviso aviso--erro" data-erro-derivacao hidden></p>
@@ -138,60 +151,13 @@
   </div>
 </dialog>
 
-<dialog class="dialogo dialogo--largo" id="dialogo-equipa" aria-labelledby="titulo-equipa">
-  <div class="dialogo__conteudo">
-    <div class="dialogo__topo">
-      <div>
-        <span class="rotulo">Derivação · equipas</span>
-        <h2 id="titulo-equipa">Equipas operacionais</h2>
-        <p class="texto-pequeno texto-suave">Cada equipa pertence a uma derivação. O chefe de equipa tem de ser um utilizador activo pertencente a essa equipa.</p>
-      </div>
-      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
-      </button>
-    </div>
-
-    <form class="formulario" onsubmit="return false">
-      <label class="campo">
-        <span class="campo__rotulo">Derivação *</span>
-        <select class="select" name="derivacaoEquipa">
-          <option value="">Escolher derivação</option>
-        </select>
-      </label>
-    </form>
-
-    <p class="aviso aviso--erro" data-erro-lider hidden></p>
-
-    <div class="pilha" data-lista-equipas>
-      <p class="texto-suave">Escolha uma derivação para gerir as equipas.</p>
-    </div>
-
-    <form class="formulario" data-form-equipa novalidate>
-      <h3 class="formulario__subtitulo" data-titulo-form-equipa>Nova equipa</h3>
-      <label class="campo">
-        <span class="campo__rotulo">Nome da equipa *</span>
-        <input class="input" name="teamName" type="text" maxlength="150" placeholder="Ex.: Equipa de Campo Norte" required>
-      </label>
-      <label class="campo">
-        <span class="campo__rotulo">Descrição</span>
-        <input class="input" name="teamDescription" type="text" maxlength="255" placeholder="Função ou zona da equipa.">
-      </label>
-      <p class="aviso aviso--erro" data-erro-equipa hidden></p>
-      <div class="acoes">
-        <button class="btn" type="submit">Criar equipa</button>
-        <button class="btn btn--texto" type="button" data-cancelar-edicao-equipa hidden>Cancelar edição</button>
-      </div>
-    </form>
-  </div>
-</dialog>
-
 <dialog class="dialogo" id="dialogo-remover-derivacao" aria-labelledby="titulo-remover-derivacao">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
         <span class="rotulo">Derivação</span>
         <h2 id="titulo-remover-derivacao">Remover derivação</h2>
-        <p class="texto-pequeno texto-suave">A remoção só é possível sem sub-derivações, equipas, utilizadores ou ocorrências associadas.</p>
+        <p class="texto-pequeno texto-suave">A remoção só é possível sem sub-derivações, utilizadores ou ocorrências associadas.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -207,33 +173,6 @@
 
     <div class="acoes">
       <button class="btn" type="button" data-confirmar-remocao-derivacao>Remover derivação</button>
-      <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
-    </div>
-  </div>
-</dialog>
-
-<dialog class="dialogo" id="dialogo-remover-equipa" aria-labelledby="titulo-remover-equipa">
-  <div class="dialogo__conteudo">
-    <div class="dialogo__topo">
-      <div>
-        <span class="rotulo">Equipa</span>
-        <h2 id="titulo-remover-equipa">Remover equipa</h2>
-        <p class="texto-pequeno texto-suave">A remoção só é possível sem utilizadores nem ocorrências associadas.</p>
-      </div>
-      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
-      </button>
-    </div>
-
-    <div class="aviso aviso--erro">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg>
-      <span>A equipa <strong data-nome-remover-equipa>esta equipa</strong> será eliminada.</span>
-    </div>
-
-    <p class="aviso aviso--erro" data-erro-remocao-equipa hidden></p>
-
-    <div class="acoes">
-      <button class="btn" type="button" data-confirmar-remocao-equipa>Remover equipa</button>
       <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
     </div>
   </div>

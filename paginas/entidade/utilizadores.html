@@ -3,7 +3,7 @@
   <div>
     <p class="rotulo">Entidade · acesso</p>
     <h1>Utilizadores</h1>
-    <p>Crie e acompanhe as contas da entidade, os perfis e a colocação nas derivações e equipas.</p>
+    <p>Crie e acompanhe as contas da entidade, os perfis e a colocação nas derivações.</p>
   </div>
   <button class="btn" type="button" data-novo-utilizador hidden>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
@@ -34,7 +34,6 @@
           <th>Perfil</th>
           <th>Entidade</th>
           <th>Derivação</th>
-          <th>Equipa</th>
           <th>Contacto</th>
           <th>Estado</th>
           <th>Ações</th>
@@ -42,7 +41,7 @@
       </thead>
       <tbody data-lista-utilizadores>
         <tr>
-          <td colspan="8" class="texto-suave">A carregar utilizadores…</td>
+          <td colspan="7" class="texto-suave">A carregar utilizadores…</td>
         </tr>
       </tbody>
     </table>
@@ -110,22 +109,13 @@
         <span class="campo__ajuda" data-ajuda-responsavel>Seleccione primeiro o perfil.</span>
       </label>
 
-      <div class="campo-duplo">
-        <label class="campo">
-          <span class="campo__rotulo">Derivação</span>
-          <select class="select" name="derivationId" disabled>
-            <option value="">Sem derivação</option>
-          </select>
-          <span class="campo__ajuda">Opcional. A derivação tem de pertencer à entidade do utilizador.</span>
-        </label>
-        <label class="campo">
-          <span class="campo__rotulo">Equipa</span>
-          <select class="select" name="teamId" disabled>
-            <option value="">Sem equipa</option>
-          </select>
-          <span class="campo__ajuda">Opcional. A equipa pertence à derivação selecionada.</span>
-        </label>
-      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Derivação</span>
+        <select class="select" name="derivationId" disabled>
+          <option value="">Sem derivação</option>
+        </select>
+        <span class="campo__ajuda">Opcional. A derivação tem de pertencer à entidade do utilizador.</span>
+      </label>
 
       <label class="interruptor">
         <span>

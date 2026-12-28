@@ -1,5 +1,5 @@
 /* Zela Urbana · administração (utilizadores)
-   CRUD de utilizadores com perfis, entidade responsável, derivação, equipa
+   CRUD de utilizadores com perfis, entidade responsável, derivação
    e palavra-passe, usando os endpoints institucionais reais. */
 (function (window, $) {
   "use strict";
@@ -13,7 +13,6 @@
     roles: [],
     entidades: [],
     derivacoesPorEntidade: {},
-    equipasPorDerivacao: {},
     carregando: false
   };
 
@@ -50,9 +49,8 @@
     estado.roles = [];
     estado.entidades = [];
     estado.derivacoesPorEntidade = {};
-    estado.equipasPorDerivacao = {};
 
-    admin.linhaMensagem($tbody, "A carregar utilizadores…", 8);
+    admin.linhaMensagem($tbody, "A carregar utilizadores…", 7);
 
     var pedidos = [
       API.listarUtilizadores().done(function (dados) {
@@ -123,18 +121,6 @@
     });
   }
 
-  function carregarEquipasDerivacao(derivacaoId) {
-    var chave = String(derivacaoId || "");
-    if (!chave) return $.Deferred().resolve([]).promise();
-    if (estado.equipasPorDerivacao[chave]) {
-      return $.Deferred().resolve(estado.equipasPorDerivacao[chave]).promise();
-    }
-    return API.equipasDerivacao(derivacaoId).then(function (dados) {
-      estado.equipasPorDerivacao[chave] = $.isArray(dados) ? dados : [];
-      return estado.equipasPorDerivacao[chave];
-    });
-  }
-
   function preencherOpcoesRole(seleccionada, roleActual) {
     var $select = $("#dialogo-utilizador [name='roleId']");
     var roles = rolesDisponiveis();
@@ -187,10 +173,8 @@
     $select.empty().append($("<option>").val("").text(texto)).val("").prop("disabled", true);
   }
 
-  function preencherDerivacoes($form, entidadeId, seleccionada, equipaSeleccionada) {
+  function preencherDerivacoes($form, entidadeId, seleccionada) {
     var $derivacao = $form.find("[name='derivationId']");
-    var $equipa = $form.find("[name='teamId']");
-    limparSelect($equipa, "Sem equipa");
     if (!entidadeId) {
       limparSelect($derivacao, "Sem derivação");
       return;
@@ -210,36 +194,9 @@
         });
         if (seleccionada) $derivacao.val(seleccionada);
         $derivacao.prop("disabled", !lista.length);
-        preencherEquipas($form, $derivacao.val(), equipaSeleccionada);
       })
       .fail(function () {
         limparSelect($derivacao, "Derivações indisponíveis");
-      });
-  }
-
-  function preencherEquipas($form, derivacaoId, seleccionada) {
-    var $equipa = $form.find("[name='teamId']");
-    if (!derivacaoId) {
-      limparSelect($equipa, "Sem equipa");
-      return;
-    }
-    $equipa.empty().append($("<option>").val("").text("A carregar equipas…")).prop("disabled", true);
-    carregarEquipasDerivacao(derivacaoId)
-      .done(function (lista) {
-        if (String($form.find("[name='derivationId']").val()) !== String(derivacaoId)) return;
-        $equipa.empty().append($("<option>").val("").text("Sem equipa"));
-        $.each(lista, function (_, equipa) {
-          $equipa.append(
-            $("<option>").val(equipa.id).text(
-              equipa.name + (equipa.leaderName ? " · chefe: " + equipa.leaderName : "")
-            )
-          );
-        });
-        if (seleccionada) $equipa.val(seleccionada);
-        $equipa.prop("disabled", !lista.length);
-      })
-      .fail(function () {
-        limparSelect($equipa, "Equipas indisponíveis");
       });
   }
 
@@ -249,16 +206,13 @@
     var analise = analiseRole(role);
     var $responsavel = $form.find("[name='responsibleId']");
     var $derivacao = $form.find("[name='derivationId']");
-    var $equipa = $form.find("[name='teamId']");
     var $campoResp = $responsavel.closest(".campo");
     var $campoDeriv = $derivacao.closest(".campo");
-    var $campoEquipa = $equipa.closest(".campo");
     var $rotulo = $form.find("[data-rotulo-responsavel]");
     var $ajuda = $form.find("[data-ajuda-responsavel]");
 
     $campoResp.removeClass("campo--erro");
     $campoDeriv.removeClass("campo--erro");
-    $campoEquipa.removeClass("campo--erro");
 
     if (modoEntidade() && analise.tipo !== "indefinido") {
       var sessao = utilizadorSessao();
@@ -268,7 +222,7 @@
         $responsavel.val(entidadeSessao).prop("disabled", true).prop("required", true);
         $rotulo.text("Entidade responsável *");
         $ajuda.text("Definida pela entidade da sessão.");
-        preencherDerivacoes($form, entidadeSessao, seleccoes.derivationId, seleccoes.teamId);
+        preencherDerivacoes($form, entidadeSessao, seleccoes.derivationId);
         return;
       }
     }
@@ -276,7 +230,6 @@
     if (analise.tipo === "indefinido") {
       $responsavel.val("").prop("disabled", true).prop("required", false);
       limparSelect($derivacao, "Sem derivação");
-      limparSelect($equipa, "Sem equipa");
       $rotulo.text("Entidade responsável");
       $ajuda.text("Seleccione primeiro o perfil.");
       return;
@@ -285,7 +238,6 @@
     if (analise.tipo === "cidadao") {
       $responsavel.val("").prop("disabled", true).prop("required", false);
       limparSelect($derivacao, "Sem derivação");
-      limparSelect($equipa, "Sem equipa");
       $rotulo.text("Entidade responsável");
       $ajuda.text("Contas de cidadão não têm vínculo institucional.");
       return;
@@ -294,9 +246,8 @@
     if (analise.tipo === "sistema") {
       $responsavel.val("").prop("disabled", true).prop("required", false);
       limparSelect($derivacao, "Sem derivação");
-      limparSelect($equipa, "Sem equipa");
       $rotulo.text("Entidade responsável");
-      $ajuda.text("Perfis de sistema não têm entidade, derivação nem equipa.");
+      $ajuda.text("Perfis de sistema não têm entidade nem derivação.");
       return;
     }
 
@@ -305,7 +256,7 @@
       $responsavel.val(analise.entityId).prop("disabled", true).prop("required", true);
       $rotulo.text("Entidade responsável *");
       $ajuda.text("Definida pelo perfil de entidade selecionado.");
-      preencherDerivacoes($form, analise.entityId, seleccoes.derivationId, seleccoes.teamId);
+      preencherDerivacoes($form, analise.entityId, seleccoes.derivationId);
       return;
     }
 
@@ -316,10 +267,9 @@
     $ajuda.text("Opcional. Sem entidade, o utilizador não tem vínculo institucional.");
     var entidadeSeleccionada = $responsavel.val();
     if (entidadeSeleccionada) {
-      preencherDerivacoes($form, entidadeSeleccionada, seleccoes.derivationId, seleccoes.teamId);
+      preencherDerivacoes($form, entidadeSeleccionada, seleccoes.derivationId);
     } else {
       limparSelect($derivacao, "Sem derivação");
-      limparSelect($equipa, "Sem equipa");
     }
   }
 
@@ -349,7 +299,7 @@
       var perfil = nomeRoleUtilizador(user);
       var texto = [
         nome, user.email || "", perfil, user.contact || "",
-        user.responsibleName || "", user.derivationName || "", user.teamName || ""
+        user.responsibleName || "", user.derivationName || ""
       ].join(" ").toLowerCase();
       if (termo && texto.indexOf(termo) === -1) return;
       visiveis += 1;
@@ -367,7 +317,6 @@
       $linha.append($("<td>").attr("data-label", "Perfil").text(perfil));
       $linha.append($("<td>").attr("data-label", "Entidade").text(user.responsibleName || "—"));
       $linha.append($("<td>").attr("data-label", "Derivação").text(user.derivationName || "—"));
-      $linha.append($("<td>").attr("data-label", "Equipa").text(user.teamName || "—"));
       $linha.append($("<td>").attr("data-label", "Contacto").text(user.contact || "—"));
 
       var $estado = $("<span>")
@@ -392,7 +341,7 @@
     });
 
     if (!visiveis) {
-      admin.linhaMensagem($tbody, termo ? "Nenhum utilizador corresponde à pesquisa." : "Ainda não existem utilizadores.", 8);
+      admin.linhaMensagem($tbody, termo ? "Nenhum utilizador corresponde à pesquisa." : "Ainda não existem utilizadores.", 7);
     }
 
     $("[data-total-utilizadores]").text(estado.utilizadores.length);
@@ -430,8 +379,7 @@
       $form.find("[name='responsibleId']").val(user.responsibleId || "");
       atualizarCampoResponsavel($form, {
         responsibleId: user.responsibleId,
-        derivationId: user.derivationId,
-        teamId: user.teamId
+        derivationId: user.derivationId
       });
     } else {
       atualizarCampoResponsavel($form);
@@ -467,7 +415,6 @@
     var analise = analiseRole(role);
     var responsibleRaw = $form.find("[name='responsibleId']").val();
     var derivationRaw = $form.find("[name='derivationId']").val();
-    var teamRaw = $form.find("[name='teamId']").val();
     var temVinculo = analise.tipo === "entidade" || analise.tipo === "global";
     var responsibleId = null;
     if (analise.tipo === "entidade") responsibleId = Number(analise.entityId);
@@ -482,8 +429,7 @@
       responsibleId: responsibleId,
       active: $form.find("[name='active']").prop("checked"),
       _organizacao: {
-        derivationId: temVinculo && responsibleId && derivationRaw ? Number(derivationRaw) : null,
-        teamId: temVinculo && responsibleId && derivationRaw && teamRaw ? Number(teamRaw) : null
+        derivationId: temVinculo && responsibleId && derivationRaw ? Number(derivationRaw) : null
       }
     };
   }
@@ -496,8 +442,7 @@
   $(document).on("change", "#dialogo-utilizador [name='roleId']", function () {
     atualizarCampoResponsavel($(this).closest("form"), {
       responsibleId: "",
-      derivationId: "",
-      teamId: ""
+      derivationId: ""
     });
   });
 
@@ -505,11 +450,6 @@
     atualizarCampoResponsavel($(this).closest("form"), {
       responsibleId: $(this).val()
     });
-  });
-
-  $(document).on("change", "#dialogo-utilizador [name='derivationId']", function () {
-    var $form = $(this).closest("form");
-    preencherEquipas($form, $(this).val(), "");
   });
 
   $(document).on("click", "[data-novo-utilizador]", function () {
@@ -550,8 +490,6 @@
       if (dados.responsibleId == null) delete dados.responsibleId;
       if (!organizacao.derivationId) delete dados.derivationId;
       else dados.derivationId = organizacao.derivationId;
-      if (!organizacao.teamId) delete dados.teamId;
-      else dados.teamId = organizacao.teamId;
     }
 
     $botao.prop("disabled", true);

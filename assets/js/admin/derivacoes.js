@@ -1,6 +1,6 @@
-/* Zela Urbana · administração (derivações e equipas)
+/* Zela Urbana · administração (derivações)
    Gestão real das derivações por entidade responsável, respectivos âmbitos
-   territoriais, equipas operacionais e chefes de equipa. */
+   territoriais, contacto institucional e estado de actividade. */
 (function (window, $) {
   "use strict";
 
@@ -11,11 +11,8 @@
   var estado = {
     entidades: [],
     derivacoes: {},
-    equipas: {},
-    utilizadores: [],
     filtroEntidade: null,
-    carregando: false,
-    equipaEmEdicao: null
+    carregando: false
   };
 
   function modoEntidade() {
@@ -76,24 +73,8 @@
     })[0] || null;
   }
 
-  function encontrarEquipa(derivacaoId, equipaId) {
-    var lista = estado.equipas[derivacaoId] || [];
-    return $.grep(lista, function (equipa) {
-      return Number(equipa.id) === Number(equipaId);
-    })[0] || null;
-  }
-
-  function substituirEquipa(derivacaoId, equipa) {
-    var lista = estado.equipas[derivacaoId] || [];
-    var substituida = false;
-    $.each(lista, function (indice, item) {
-      if (Number(item.id) === Number(equipa.id)) {
-        lista[indice] = equipa;
-        substituida = true;
-      }
-    });
-    if (!substituida) lista.push(equipa);
-    estado.equipas[derivacaoId] = lista;
+  function estaActiva(derivacao) {
+    return !derivacao || derivacao.active !== false;
   }
 
   function iniciarDerivacoes() {
@@ -108,66 +89,35 @@
     estado = {
       entidades: [],
       derivacoes: {},
-      equipas: {},
-      utilizadores: [],
       filtroEntidade: filtroEntidade,
-      carregando: true,
-      equipaEmEdicao: null
+      carregando: true
     };
     $grupos.html('<p class="texto-suave">A carregar derivações…</p>');
     atualizarResumo();
 
-    var pedidos = {
-      entidades: API.listarEntidades(),
-      utilizadores: API.listarUtilizadores()
-    };
     var falhas = [];
-
-    pedidos.utilizadores.fail(function () {
-      /* Get /users pode devolver 403 a quem não tem MANAGE_USERS. */
-      estado.utilizadores = [];
-    }).done(function (dados) {
-      estado.utilizadores = $.isArray(dados) ? dados : [];
-    });
-
-    var esperaUtilizadores = pedidos.utilizadores.then(
-      function () { return null; },
-      function () { return null; }
-    );
-
-    pedidos.entidades
+    API.listarEntidades()
       .done(function (entidades) {
         estado.entidades = $.isArray(entidades) ? entidades : [];
         var pedidosEntidade = [];
         $.each(entidadesVisiveis(), function (_, entidade) {
           estado.derivacoes[entidade.id] = [];
-          var pedidoEntidade = API.derivacoesEntidade(entidade.id)
-            .then(function (derivacoes) {
-              var lista = $.isArray(derivacoes) ? derivacoes : [];
-              estado.derivacoes[entidade.id] = lista;
-              var pedidosEquipa = [];
-              $.each(lista, function (_, derivacao) {
-                estado.equipas[derivacao.id] = [];
-                pedidosEquipa.push(API.equipasDerivacao(derivacao.id)
-                  .done(function (equipas) {
-                    estado.equipas[derivacao.id] = $.isArray(equipas) ? equipas : [];
-                  })
-                  .fail(function (xhr) {
-                    falhas.push(API.mensagemErro(xhr));
-                  }));
-              });
-              return $.when.apply($, pedidosEquipa);
-            }, function (xhr) {
-              falhas.push(API.mensagemErro(xhr));
-            });
-          pedidosEntidade.push(pedidoEntidade);
+          pedidosEntidade.push(
+            API.derivacoesEntidade(entidade.id)
+              .done(function (derivacoes) {
+                estado.derivacoes[entidade.id] = $.isArray(derivacoes) ? derivacoes : [];
+              })
+              .fail(function (xhr) {
+                falhas.push(API.mensagemErro(xhr));
+              })
+          );
         });
-
-        $.when.apply($, [esperaUtilizadores].concat(pedidosEntidade)).always(function () {
-          estado.carregando = false;
-          renderizarGrupos();
-          if (falhas.length) admin.toast(falhas[0], "erro");
-        });
+        $.when.apply($, pedidosEntidade.length ? pedidosEntidade : [$.Deferred().resolve()])
+          .always(function () {
+            estado.carregando = false;
+            renderizarGrupos();
+            if (falhas.length) admin.toast(falhas[0], "erro");
+          });
       })
       .fail(function (xhr) {
         estado.carregando = false;
@@ -178,13 +128,8 @@
 
   function atualizarResumo() {
     var derivacoes = todasDerivacoes();
-    var equipas = 0;
-    $.each(derivacoes, function (_, derivacao) {
-      equipas += (estado.equipas[derivacao.id] || []).length;
-    });
     $("[data-total-entidades]").text(entidadesVisiveis().length);
     $("[data-total-derivacoes]").text(derivacoes.length);
-    $("[data-total-equipas]").text(equipas);
 
     var gerivel = $.grep(entidadesVisiveis(), podeGerirEntidade).length > 0;
     $("[data-nova-derivacao]").prop("hidden", !gerivel);
@@ -219,7 +164,7 @@
           ? "Não foi possível identificar a entidade associada à sessão."
           : (estado.filtroEntidade
             ? "A entidade indicada não está disponível ou não existe."
-            : "Crie primeiro uma entidade responsável para configurar derivações e equipas."))
+            : "Crie primeiro uma entidade responsável para configurar derivações."))
       );
       if (modoEntidade()) {
         $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", ZELA.util.hrefRota("painel")).text("Voltar ao painel"));
@@ -263,7 +208,8 @@
           $("<tr>").append(
             $("<th>").text("Derivação"),
             $("<th>").text("Âmbitos territoriais"),
-            $("<th>").text("Equipas"),
+            $("<th>").text("Contacto"),
+            $("<th>").text("Estado"),
             $("<th>").text("Ações")
           )
         )
@@ -272,7 +218,7 @@
 
       if (!derivacoes.length) {
         $tbody.append($("<tr>").append(
-          $("<td>").attr("colspan", 4).addClass("texto-suave")
+          $("<td>").attr("colspan", 5).addClass("texto-suave")
             .text("Sem derivações configuradas para esta entidade.")
         ));
       }
@@ -292,17 +238,17 @@
         admin.escopos.lista($escopos, derivacao.scopes || [], { vazio: "Sem âmbitos" });
         $linha.append($("<td>").attr("data-label", "Âmbitos territoriais").append($escopos));
 
-        var equipas = estado.equipas[derivacao.id] || [];
-        var nomesEquipas = $.map(equipas, function (equipa) { return equipa.name; }).join(", ");
-        $linha.append($("<td>").attr("data-label", "Equipas").text(
-          equipas.length ? equipas.length + " · " + nomesEquipas : "Sem equipas"
-        ));
+        $linha.append($("<td>").attr("data-label", "Contacto").text(derivacao.contact || "—"));
+
+        var $estado = $("<span>")
+          .addClass("selo " + (estaActiva(derivacao) ? "selo--resolvida" : "selo--neutro"))
+          .text(estaActiva(derivacao) ? "Activa" : "Inactiva");
+        $linha.append($("<td>").attr("data-label", "Estado").append($estado));
 
         var $acoes = $("<span>").addClass("flex");
         if (editavel) {
           $acoes.append(admin.botao("Editar", "data-editar-derivacao", derivacao.id, "btn btn--pequeno btn--secundario"));
           $acoes.append(admin.botao("Âmbitos", "data-escopos-derivacao", derivacao.id, "btn btn--pequeno btn--texto"));
-          $acoes.append(admin.botao("Equipas", "data-equipas-derivacao", derivacao.id, "btn btn--pequeno btn--texto"));
           $acoes.append(admin.botao("Remover", "data-remover-derivacao", derivacao.id, "btn btn--pequeno btn--texto"));
         } else {
           $acoes.append($("<span>").addClass("texto-suave texto-pequeno").text("Apenas leitura"));
@@ -372,6 +318,8 @@
       $dialogo.data("derivacao-id", derivacao.id);
       $form.find("[name='name']").val(derivacao.name || "");
       $form.find("[name='description']").val(derivacao.description || "");
+      $form.find("[name='contact']").val(derivacao.contact || "");
+      $form.find("[name='active']").prop("checked", estaActiva(derivacao));
     }
     preencherPais(entidadeId, derivacao ? derivacao.parentDerivationId : "", derivacao ? derivacao.id : null);
     if (!$dialogo[0].open) $dialogo[0].showModal();
@@ -420,108 +368,6 @@
     renderizarEscoposDerivacao(derivacaoSelecionadaEscopo());
     admin.escopos.montar($form.find("[data-escopo-derivacao-container]"));
     if (!$dialogo[0].open) $dialogo[0].showModal();
-  }
-
-  function equipasDaSeleccao() {
-    var id = Number($("#dialogo-equipa [name='derivacaoEquipa']").val());
-    return id ? id : null;
-  }
-
-  function candidatosLider(equipa) {
-    return $.grep(estado.utilizadores, function (user) {
-      return user.active && Number(user.teamId) === Number(equipa.id);
-    });
-  }
-
-  function renderizarEquipasDerivacao(derivacaoId) {
-    var $lista = $("#dialogo-equipa [data-lista-equipas]");
-    if (!$lista.length) return;
-    $lista.empty();
-    if (!derivacaoId) {
-      $lista.append($("<p>").addClass("texto-suave").text("Escolha uma derivação para gerir as equipas."));
-      return;
-    }
-    var equipas = estado.equipas[derivacaoId] || [];
-    if (!equipas.length) {
-      $lista.append($("<p>").addClass("texto-suave").text("Ainda não existem equipas nesta derivação."));
-      return;
-    }
-    $.each(equipas, function (_, equipa) {
-      var $item = $("<article>").addClass("cartao").attr("data-equipa", equipa.id);
-      var $topo = $("<div>").addClass("flex flex--entre");
-      var $info = $("<span>").addClass("entidade-nome");
-      $info.append($("<strong>").text(equipa.name || "—"));
-      $info.append($("<span>").text(equipa.description || "Sem descrição"));
-      $topo.append($info);
-      $topo.append($("<span>").attr("data-lider-nome", "").text(
-        "Chefe: " + (equipa.leaderName || "não definido")
-      ));
-      $item.append($topo);
-
-      var $acoes = $("<div>").addClass("flex flex--entre margem-topo");
-      var $controloLider = $("<span>").addClass("flex");
-      var $selectLider = $("<select>").addClass("select").attr("data-lider-equipa", equipa.id);
-      $selectLider.append($("<option>").val("").text("Sem chefe de equipa"));
-      var candidatos = candidatosLider(equipa);
-      var liderListado = false;
-      $.each(candidatos, function (_, user) {
-        if (Number(user.id) === Number(equipa.leaderId)) liderListado = true;
-        $selectLider.append($("<option>").val(user.id).text(admin.nomeCompleto(user) || user.email));
-      });
-      if (equipa.leaderId && !liderListado) {
-        $selectLider.append($("<option>").val(equipa.leaderId).text(equipa.leaderName || ("Utilizador #" + equipa.leaderId)));
-      }
-      $selectLider.val(equipa.leaderId || "");
-      $controloLider.append($selectLider);
-      $controloLider.append(
-        $("<button>").attr({
-          type: "button",
-          "data-guardar-lider": equipa.id
-        }).addClass("btn btn--pequeno btn--secundario").text("Guardar chefe")
-      );
-      $acoes.append($controloLider);
-
-      var $botoes = $("<span>").addClass("flex");
-      $botoes.append(admin.botao("Editar", "data-editar-equipa", equipa.id, "btn btn--pequeno btn--texto"));
-      $botoes.append(admin.botao("Remover", "data-remover-equipa", equipa.id, "btn btn--pequeno btn--texto"));
-      $acoes.append($botoes);
-      $item.append($acoes);
-
-      if (!candidatos.length && equipa.leaderId === null) {
-        $item.append($("<p>").addClass("texto-pequeno texto-suave margem-topo").text(
-          "Associe utilizadores a esta equipa em Utilizadores e derivações para poder definir o chefe."
-        ));
-      }
-      $lista.append($item);
-    });
-  }
-
-  function abrirDialogoEquipa(idDerivacao) {
-    var $dialogo = $("#dialogo-equipa");
-    var $form = $dialogo.find("[data-form-equipa]");
-    $form[0].reset();
-    $form.find(".campo--erro").removeClass("campo--erro");
-    $dialogo.find("[data-erro-equipa]").prop("hidden", true).text("");
-    $dialogo.find("[data-erro-lider]").prop("hidden", true).text("");
-    estado.equipaEmEdicao = null;
-    $dialogo.find("[data-titulo-form-equipa]").text("Nova equipa");
-    $dialogo.find("[data-form-equipa] button[type='submit']").text("Criar equipa");
-    $dialogo.find("[data-cancelar-edicao-equipa]").prop("hidden", true);
-    preencherSelectDerivacoes($dialogo.find("[name='derivacaoEquipa']"), idDerivacao || "");
-    renderizarEquipasDerivacao(equipasDaSeleccao());
-    if (!$dialogo[0].open) $dialogo[0].showModal();
-  }
-
-  function limparFormEquipa() {
-    var $dialogo = $("#dialogo-equipa");
-    var $form = $dialogo.find("[data-form-equipa]");
-    estado.equipaEmEdicao = null;
-    $form.find("[name='teamName']").val("");
-    $form.find("[name='teamDescription']").val("");
-    $form.find(".campo--erro").removeClass("campo--erro");
-    $dialogo.find("[data-titulo-form-equipa]").text("Nova equipa");
-    $dialogo.find("[data-form-equipa] button[type='submit']").text("Criar equipa");
-    $dialogo.find("[data-cancelar-edicao-equipa]").prop("hidden", true);
   }
 
   $(document).on("click", "[data-nova-derivacao]", function () {
@@ -577,10 +423,13 @@
     }
 
     var parentRaw = $form.find("[name='parentDerivationId']").val();
+    var contacto = $.trim($form.find("[name='contact']").val() || "");
     var dados = {
       name: nome,
       description: $.trim($form.find("[name='description']").val()) || null,
-      parentDerivationId: parentRaw ? Number(parentRaw) : null
+      parentDerivationId: parentRaw ? Number(parentRaw) : null,
+      contact: contacto || null,
+      active: $form.find("[name='active']").prop("checked")
     };
     var $botao = $form.find("button[type='submit']");
     $botao.prop("disabled", true);
@@ -679,153 +528,6 @@
       })
       .always(function () {
         if ($botao.closest("dialog").length) $botao.prop("disabled", false);
-      });
-  });
-
-  $(document).on("click", "[data-equipas-derivacao]", function () {
-    var derivacao = encontrarDerivacao($(this).attr("data-equipas-derivacao"));
-    if (!derivacao || bloquearLeitura(derivacao.responsibleEntityId)) return;
-    abrirDialogoEquipa(Number(derivacao.id));
-  });
-
-  $(document).on("change", "#dialogo-equipa [name='derivacaoEquipa']", function () {
-    limparFormEquipa();
-    renderizarEquipasDerivacao(equipasDaSeleccao());
-  });
-
-  $(document).on("submit", "[data-form-equipa]", function (evento) {
-    evento.preventDefault();
-    var $form = $(this);
-    var $dialogo = $form.closest("dialog");
-    var derivacaoId = equipasDaSeleccao();
-    var $erro = $dialogo.find("[data-erro-equipa]");
-    var nome = $.trim($form.find("[name='teamName']").val());
-    $erro.prop("hidden", true).text("");
-    if (!derivacaoId) {
-      $erro.text("Escolha primeiro a derivação.").prop("hidden", false);
-      return;
-    }
-    var derivacaoEquipa = encontrarDerivacao(derivacaoId);
-    if (!derivacaoEquipa || !podeGerirEntidadeId(derivacaoEquipa.responsibleEntityId)) {
-      $erro.text("Apenas o chefe da entidade pode gerir a estrutura organizacional.").prop("hidden", false);
-      return;
-    }
-    if (!nome) {
-      $form.find("[name='teamName']").closest(".campo").addClass("campo--erro");
-      $erro.text("Indique o nome da equipa.").prop("hidden", false);
-      return;
-    }
-    $form.find("[name='teamName']").closest(".campo").removeClass("campo--erro");
-
-    var dados = {
-      name: nome,
-      description: $.trim($form.find("[name='teamDescription']").val()) || null
-    };
-    var editandoId = estado.equipaEmEdicao;
-    var $botao = $form.find("button[type='submit']");
-    $botao.prop("disabled", true);
-    var pedido = editandoId
-      ? API.atualizarEquipa(editandoId, dados)
-      : API.criarEquipa(derivacaoId, dados);
-
-    pedido
-      .done(function (equipa) {
-        substituirEquipa(derivacaoId, equipa);
-        renderizarEquipasDerivacao(derivacaoId);
-        renderizarGrupos();
-        limparFormEquipa();
-        admin.toast(editandoId ? "Equipa actualizada." : "Equipa criada.");
-      })
-      .fail(function (xhr) {
-        $erro.text(API.mensagemErro(xhr)).prop("hidden", false);
-      })
-      .always(function () {
-        $botao.prop("disabled", false);
-      });
-  });
-
-  $(document).on("click", "[data-cancelar-edicao-equipa]", function () {
-    limparFormEquipa();
-  });
-
-  $(document).on("click", "[data-editar-equipa]", function () {
-    var derivacaoId = equipasDaSeleccao();
-    var equipa = encontrarEquipa(derivacaoId, $(this).attr("data-editar-equipa"));
-    if (!equipa) return;
-    var derivacao = encontrarDerivacao(derivacaoId);
-    if (!derivacao || bloquearLeitura(derivacao.responsibleEntityId)) return;
-    var $dialogo = $("#dialogo-equipa");
-    var $form = $dialogo.find("[data-form-equipa]");
-    estado.equipaEmEdicao = equipa.id;
-    $form.find("[name='teamName']").val(equipa.name || "");
-    $form.find("[name='teamDescription']").val(equipa.description || "");
-    $dialogo.find("[data-titulo-form-equipa]").text("Editar equipa");
-    $dialogo.find("[data-form-equipa] button[type='submit']").text("Guardar alterações");
-    $dialogo.find("[data-cancelar-edicao-equipa]").prop("hidden", false);
-  });
-
-  $(document).on("click", "[data-guardar-lider]", function () {
-    var derivacaoId = equipasDaSeleccao();
-    var equipaId = $(this).attr("data-guardar-lider");
-    var equipa = encontrarEquipa(derivacaoId, equipaId);
-    var derivacao = encontrarDerivacao(derivacaoId);
-    if (!equipa || !derivacao) return;
-    var valor = $("#dialogo-equipa [data-lider-equipa='" + equipaId + "']").val();
-    var $erro = $("#dialogo-equipa [data-erro-lider]");
-    var $botao = $(this);
-    $erro.prop("hidden", true).text("");
-    if (bloquearLeitura(derivacao.responsibleEntityId)) return;
-    $botao.prop("disabled", true);
-    API.definirLiderEquipa(equipaId, valor ? Number(valor) : null)
-      .done(function (equipa) {
-        substituirEquipa(derivacaoId, equipa);
-        renderizarEquipasDerivacao(derivacaoId);
-        admin.toast(valor ? "Chefe de equipa definido." : "Chefe de equipa removido.");
-      })
-      .fail(function (xhr) {
-        $erro.text(API.mensagemErro(xhr)).prop("hidden", false);
-      })
-      .always(function () {
-        $botao.prop("disabled", false);
-      });
-  });
-
-  $(document).on("click", "[data-remover-equipa]", function () {
-    var derivacaoId = equipasDaSeleccao();
-    var equipa = encontrarEquipa(derivacaoId, $(this).attr("data-remover-equipa"));
-    if (!equipa) return;
-    var derivacao = encontrarDerivacao(derivacaoId);
-    if (!derivacao || bloquearLeitura(derivacao.responsibleEntityId)) return;
-    var $dialogo = $("#dialogo-remover-equipa");
-    $dialogo.data("equipa-id", equipa.id);
-    $dialogo.data("derivacao-id", derivacaoId);
-    $dialogo.find("[data-nome-remover-equipa]").text(equipa.name || "esta equipa");
-    $dialogo.find("[data-erro-remocao-equipa]").prop("hidden", true).text("");
-    if (!$dialogo[0].open) $dialogo[0].showModal();
-  });
-
-  $(document).on("click", "[data-confirmar-remocao-equipa]", function () {
-    var $dialogo = $("#dialogo-remover-equipa");
-    var equipaId = $dialogo.data("equipa-id");
-    var derivacaoId = $dialogo.data("derivacao-id");
-    var $erro = $dialogo.find("[data-erro-remocao-equipa]");
-    var $botao = $(this);
-    $botao.prop("disabled", true);
-    API.removerEquipa(equipaId)
-      .done(function () {
-        estado.equipas[derivacaoId] = $.grep(estado.equipas[derivacaoId] || [], function (item) {
-          return Number(item.id) !== Number(equipaId);
-        });
-        $dialogo[0].close();
-        if ($("#dialogo-equipa")[0].open) renderizarEquipasDerivacao(derivacaoId);
-        renderizarGrupos();
-        admin.toast("Equipa removida.");
-      })
-      .fail(function (xhr) {
-        $erro.text(API.mensagemErro(xhr)).prop("hidden", false);
-      })
-      .always(function () {
-        $botao.prop("disabled", false);
       });
   });
 
