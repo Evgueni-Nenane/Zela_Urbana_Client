@@ -11,10 +11,10 @@
   ZELA.categorias = ZELA.categorias || {};
 
   $.each({
-    reportada: { nome: rotulos.PENDING || "Reportada", classe: "reportada", icone: "flag" },
-    resolucao: { nome: rotulos.IN_PROGRESS || "Em resolução", classe: "resolucao", icone: "wrench" },
+    reportada: { nome: rotulos.PENDING || "Recebida", classe: "reportada", icone: "flag" },
+    resolucao: { nome: rotulos.IN_PROGRESS || "Em acompanhamento", classe: "resolucao", icone: "wrench" },
     resolvida: { nome: rotulos.RESOLVED || "Resolvida", classe: "resolvida", icone: "circle-check" },
-    cancelada: { nome: rotulos.REJECTED || "Cancelada", classe: "cancelada", icone: "ban" }
+    cancelada: { nome: rotulos.REJECTED || "Recusada", classe: "cancelada", icone: "ban" }
   }, function (chave, estado) {
     if (!ZELA.estados[chave]) ZELA.estados[chave] = estado;
   });

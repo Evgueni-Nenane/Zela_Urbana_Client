@@ -13,15 +13,14 @@
     "MANAGE_ENTITIES",
     "MANAGE_GLOBAL_ROLES",
     "MANAGE_OCCURRENCES",
-    "DISTRIBUTE_OCCURRENCE",
     "VIEW_ALL_OCCURRENCES"
   ];
   dominio.permissoesEntidade = [
     "RESPOND_ASSIGNED_OCCURRENCE",
-    "TRIAGE_OCCURRENCE",
     "UPDATE_OCCURRENCE_STATUS",
-    "VIEW_TEAM_OCCURRENCES",
-    "VIEW_DERIVATION_OCCURRENCES"
+    "VIEW_DERIVATION_OCCURRENCES",
+    "DISTRIBUTE_OCCURRENCE",
+    "FORWARD_OCCURRENCE"
   ];
   dominio.rotulosPermissoes = {
     MANAGE_USERS: "Gerir utilizadores",
@@ -32,16 +31,15 @@
     DISTRIBUTE_OCCURRENCE: "Distribuir ocorrências",
     VIEW_ALL_OCCURRENCES: "Consultar todas as ocorrências",
     RESPOND_ASSIGNED_OCCURRENCE: "Responder a atribuições",
-    TRIAGE_OCCURRENCE: "Fazer triagem na derivação",
-    UPDATE_OCCURRENCE_STATUS: "Actualizar estado da equipa",
-    VIEW_TEAM_OCCURRENCES: "Consultar ocorrências da equipa",
-    VIEW_DERIVATION_OCCURRENCES: "Consultar ocorrências da derivação"
+    UPDATE_OCCURRENCE_STATUS: "Acompanhar estado da ocorrência",
+    VIEW_DERIVATION_OCCURRENCES: "Consultar ocorrências da derivação",
+    FORWARD_OCCURRENCE: "Reencaminhar ocorrências"
   };
   dominio.rotulosEstadosApi = {
-    PENDING: "Reportada",
-    IN_PROGRESS: "Em resolução",
+    PENDING: "Recebida",
+    IN_PROGRESS: "Em acompanhamento",
     RESOLVED: "Resolvida",
-    REJECTED: "Cancelada"
+    REJECTED: "Recusada"
   };
   dominio.rotulosAtribuicao = {
     PENDING: "Pendente",
@@ -50,12 +48,16 @@
     CANCELLED: "Cancelada"
   };
   dominio.rotulosMotivosRecusa = {
-    INSUFFICIENT_HUMAN_RESOURCES: "Recursos humanos insuficientes",
-    LACK_EQUIPMENT: "Falta de equipamento",
-    TECHNICAL_LIMITATION: "Limitação técnica",
-    INCOMPATIBLE_COMPETENCIES: "Competências incompatíveis",
+    OUTSIDE_COMPETENCE: "Fora da competência da entidade",
     TERRITORIAL_IMPOSSIBILITY: "Impossibilidade territorial",
-    OTHER: "Outro motivo"
+    DUPLICATE_OCCURRENCE: "Ocorrência duplicada",
+    INSUFFICIENT_INFORMATION: "Informação insuficiente",
+    OTHER: "Outro motivo",
+    /* Valores legados, mantidos para leitura até à migração do backend. */
+    INSUFFICIENT_HUMAN_RESOURCES: "Sem capacidade de resposta",
+    LACK_EQUIPMENT: "Meios técnicos insuficientes",
+    TECHNICAL_LIMITATION: "Limitação técnica",
+    INCOMPATIBLE_COMPETENCIES: "Fora da competência da entidade"
   };
   dominio.rotulosRouting = {
     NO_COMPATIBLE_DERIVATION: "Sem derivação compatível",
@@ -87,12 +89,12 @@
   dominio.temVinculoEntidade = function (user) {
     if (!user) return false;
     return dominio.temAlgumaPermissao(user.permissions || [], dominio.permissoesEntidade) ||
-      Boolean(user.responsibleId || user.derivationId || user.teamId);
+      Boolean(user.responsibleId || user.derivationId);
   };
 
   dominio.ehCidadao = function (user) {
     if (!user) return false;
-    if (user.responsibleId || user.derivationId || user.teamId) return false;
+    if (user.responsibleId || user.derivationId) return false;
     return !(user.permissions && user.permissions.length);
   };
 

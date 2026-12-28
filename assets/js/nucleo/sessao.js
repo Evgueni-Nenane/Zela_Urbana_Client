@@ -32,8 +32,7 @@
     var perfilNome = perfilUtilizador(user);
     var entidade = $.grep([
       user.responsibleName,
-      user.derivationName,
-      user.teamName
+      user.derivationName
     ], function (parte) { return Boolean(parte); }).join(" · ") || "—";
     var hora = new Date().getHours();
     var saudacao = hora < 12 ? "Bom dia" : (hora < 19 ? "Boa tarde" : "Boa noite");
