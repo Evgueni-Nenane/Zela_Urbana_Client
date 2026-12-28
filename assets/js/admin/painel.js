@@ -1,5 +1,5 @@
 /* Zela Urbana · administração (painel)
-   Indicadores, mapa operacional e gráficos do painel administrativo com
+   Indicadores, mapa geral e gráficos do painel administrativo com
    dados reais da API e sem estados fictícios. */
 (function (window, $) {
   "use strict";

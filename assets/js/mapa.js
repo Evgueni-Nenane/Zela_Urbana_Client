@@ -459,7 +459,7 @@
 
     function selo(estado) {
       var e = (window.ZELA && window.ZELA.estados && window.ZELA.estados[estado]) || {
-        nome: "Reportada", classe: "reportada", icone: "flag"
+        nome: "Recebida", classe: "reportada", icone: "flag"
       };
       return '<span class="selo selo--' + e.classe + '">' +
         '<svg class="icone" aria-hidden="true"><use href="' + sprites() + "fa-" + e.icone + '"></use></svg>' +

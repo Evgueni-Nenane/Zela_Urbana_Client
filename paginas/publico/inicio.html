@@ -63,8 +63,8 @@
     <div class="sobre__texto">
       <p class="rotulo">Sobre a plataforma</p>
       <h2 id="sobre-titulo">Uma infraestrutura pública para o dia-a-dia da cidade.</h2>
-      <p>O Zela Urbana liga cidadãos, entidades operacionais e administração municipal num único circuito. O cidadão registra o problema e recebe um protocolo; a plataforma encaminha o caso para a entidade responsável; a entidade actualiza a intervenção; e o histórico fica disponível para consulta.</p>
-      <p>Não é um formulário isolado. É uma cadeia de responsabilidade: cada ocorrência tem entidade responsável, derivação, equipa, estado e memória. O mesmo protocolo serve o cidadão, a equipa que intervém e a gestão municipal.</p>
+      <p>O Zela Urbana liga cidadãos, entidades responsáveis e administração municipal num único circuito. O cidadão registra o problema e recebe um protocolo; a plataforma encaminha o caso para a entidade responsável; a entidade acompanha a resposta; e o histórico fica disponível para consulta.</p>
+      <p>Não é um formulário isolado. É uma cadeia de responsabilidade: cada ocorrência tem entidade responsável, derivação, estado e memória. O mesmo protocolo serve o cidadão, a entidade que responde e a gestão municipal.</p>
 
       <div class="sobre__principios">
         <div>
@@ -75,7 +75,7 @@
         <div>
           <span class="sobre__numero">02</span>
           <strong>Encaminhamento interno</strong>
-          <p>A triagem decide a entidade e a derivação. O cidadão não precisa de saber quem opera cada rede.</p>
+          <p>A plataforma encaminha o caso para a entidade e a derivação elegíveis. O cidadão não precisa de saber quem responde.</p>
         </div>
         <div>
           <span class="sobre__numero">03</span>
@@ -95,7 +95,7 @@
         <span class="rotulo">Percurso de uma ocorrência</span>
         <span class="selo selo--reportada">
           <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-flag"></use></svg>
-          Reportada
+          Recebida
         </span>
       </div>
       <strong class="protocolo-exemplo">Número de protocolo</strong>
@@ -108,11 +108,11 @@
         </li>
         <li class="protocolo-lista__item protocolo-lista__item--atual">
           <span class="protocolo-lista__ponto"></span>
-          <span><strong>Triagem e encaminhamento</strong><span>Data e hora · entidade responsável</span></span>
+          <span><strong>Encaminhamento institucional</strong><span>Data e hora · entidade responsável</span></span>
         </li>
         <li class="protocolo-lista__item">
           <span class="protocolo-lista__ponto"></span>
-          <span><strong>Intervenção no local</strong><span>Equipa atribuída · actualizações de estado</span></span>
+          <span><strong>Acompanhamento da resposta</strong><span>Derivação responsável · actualizações de estado</span></span>
         </li>
         <li class="protocolo-lista__item">
           <span class="protocolo-lista__ponto"></span>
@@ -122,7 +122,7 @@
 
       <p class="sobre__ficha-nota">
         <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-shield-halved"></use></svg>
-        O cidadão vê o estado e o histórico público. A entidade vê a equipa, a derivação e o registo operacional.
+        O cidadão vê o estado e o histórico público. A entidade vê a derivação e o registo institucional.
       </p>
 
       <div class="sobre__ficha-cta">
@@ -139,7 +139,7 @@
       <div>
         <p class="rotulo">Mapa da cidade</p>
         <h2 id="cidade-titulo">Maputo, à vista de todos.</h2>
-        <p>As ocorrências públicas aparecem no lugar exacto onde foram registadas. O mapa mostra o que está em aberto, o que está em intervenção e o que já foi resolvido.</p>
+        <p>As ocorrências públicas aparecem no lugar exacto onde foram registadas. O mapa mostra o que está em aberto, o que está em acompanhamento e o que já foi resolvido.</p>
       </div>
       <a class="btn btn--texto" href="#/mapa">Abrir mapa completo</a>
     </div>
@@ -148,10 +148,10 @@
       <div class="mapa-cidade__mapa">
         <div class="mapa mapa--cidade" data-mapa-cidade role="application" aria-label="Mapa das ocorrências públicas em Maputo"></div>
         <div class="mapa-cidade__legenda mapa-legenda" aria-label="Legenda de estados">
-          <span><i class="ponto-estado ponto-estado--reportada"></i>Reportada</span>
-          <span><i class="ponto-estado ponto-estado--resolucao"></i>Em resolução</span>
+          <span><i class="ponto-estado ponto-estado--reportada"></i>Recebida</span>
+          <span><i class="ponto-estado ponto-estado--resolucao"></i>Em acompanhamento</span>
           <span><i class="ponto-estado ponto-estado--resolvida"></i>Resolvida</span>
-          <span><i class="ponto-estado ponto-estado--cancelada"></i>Cancelada</span>
+          <span><i class="ponto-estado ponto-estado--cancelada"></i>Recusada</span>
         </div>
       </div>
 
@@ -204,35 +204,35 @@
         <li class="adesao__passo">
           <span class="adesao__numero">01</span>
           <h3>Identifique a área de actuação</h3>
-          <p>A entidade indica a zona, o serviço ou a infraestrutura de que é responsável. A equipa do Zela Urbana confirma o âmbito antes de a integrar.</p>
+          <p>A entidade indica a zona, o serviço ou a infraestrutura de que é responsável. A administração do Zela Urbana confirma o âmbito antes de a integrar.</p>
         </li>
         <li class="adesao__passo">
           <span class="adesao__numero">02</span>
-          <h3>Organize equipas e derivações</h3>
-          <p>Cada entidade pode trabalhar com uma ou mais derivações, como zonas, equipas ou serviços, para que cada ocorrência chegue à pessoa certa.</p>
+          <h3>Organize derivações</h3>
+          <p>Cada entidade pode trabalhar com uma ou mais derivações, como zonas ou serviços, para que cada ocorrência chegue à pessoa certa.</p>
         </li>
         <li class="adesao__passo">
           <span class="adesao__numero">03</span>
           <h3>Receba as ocorrências encaminhadas</h3>
-          <p>As ocorrências da sua área aparecem no painel da entidade e no mapa de trabalho. A equipa vê o local, as fotografias e o histórico do caso.</p>
+          <p>As ocorrências da sua área aparecem no painel da entidade e no mapa de trabalho. A derivação vê o local, as fotografias e o histórico do caso.</p>
         </li>
         <li class="adesao__passo">
           <span class="adesao__numero">04</span>
-          <h3>Actualize a intervenção</h3>
-          <p>Ao longo do tratamento, a entidade responde à atribuição, escolhe a equipa e actualiza o estado. O cidadão acompanha a evolução sem ver informação reservada.</p>
+          <h3>Acompanhe a resposta</h3>
+          <p>Ao longo do acompanhamento, a entidade responde à atribuição, reencaminha quando necessário e actualiza o estado. O cidadão acompanha a evolução sem ver informação reservada.</p>
         </li>
       </ol>
 
       <aside class="adesao__ficha" aria-label="O que a entidade recebe">
         <div>
           <p class="rotulo">Na prática</p>
-          <h3>Um painel feito para quem intervém.</h3>
+          <h3>Um painel feito para quem responde.</h3>
           <p>A entidade deixa de receber problemas por canais dispersos e passa a ter cada caso identificado, localizado e com responsável.</p>
           <ul class="adesao__lista">
             <li><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg><span>Fila de ocorrências por derivação e estado</span></li>
             <li><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg><span>Mapa de trabalho com fotografias e localização</span></li>
             <li><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg><span>Histórico de estados e atribuições</span></li>
-            <li><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg><span>Indicadores de resposta para a equipa</span></li>
+            <li><svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-check"></use></svg><span>Indicadores de resposta da entidade</span></li>
           </ul>
         </div>
         <a class="btn" href="#/transparencia">
@@ -329,7 +329,7 @@
       <div>
         <p class="rotulo">Quem responde</p>
         <h2 id="entidades-titulo">Cada ocorrência chega à entidade certa.</h2>
-        <p>A triagem interna encaminha o caso para a entidade e a derivação responsáveis. O cidadão só precisa de descrever o problema e marcar o local no mapa.</p>
+        <p>O encaminhamento administrativo atribui o caso à entidade e à derivação responsáveis. O cidadão só precisa de descrever o problema e marcar o local no mapa.</p>
       </div>
       <a class="btn btn--texto" href="#/transparencia">Ver transparência</a>
     </div>
