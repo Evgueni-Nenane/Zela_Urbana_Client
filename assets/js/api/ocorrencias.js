@@ -50,18 +50,12 @@
     return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/eligible-entities");
   }
 
-  function selecionarEquipa(id, teamId) {
-    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/team-selection", {
-      teamId: teamId
-    });
+  function reencaminharOcorrencia(id, dados) {
+    return api.pedido("POST", "/occurrences/" + encodeURIComponent(id) + "/forward", dados);
   }
 
   function atribuicoes(id) {
     return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/assignments");
-  }
-
-  function atribuicoesEquipa(id) {
-    return api.pedido("GET", "/occurrences/" + encodeURIComponent(id) + "/team-assignments");
   }
 
   function historico(id) {
@@ -116,9 +110,8 @@
   api.selecionarEntidade = selecionarEntidade;
   api.redistribuir = redistribuir;
   api.entidadesElegiveis = entidadesElegiveis;
-  api.selecionarEquipa = selecionarEquipa;
+  api.reencaminharOcorrencia = reencaminharOcorrencia;
   api.atribuicoes = atribuicoes;
-  api.atribuicoesEquipa = atribuicoesEquipa;
   api.historico = historico;
   api.enviarImagens = enviarImagens;
   api.minhasOcorrencias = minhasOcorrencias;

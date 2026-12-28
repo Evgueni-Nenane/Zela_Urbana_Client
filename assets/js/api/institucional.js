@@ -1,5 +1,5 @@
 /* Zela Urbana · API institucional
-   Perfis e permissões, entidades responsáveis, derivações, equipas,
+   Perfis e permissões, entidades responsáveis, derivações,
    utilizadores e geografia administrativa. */
 (function (window, $) {
   "use strict";
@@ -46,17 +46,6 @@
   }
   function removerEscopoDerivacao(id, scopeId) {
     return api.pedido("DELETE", "/derivations/" + enc(id) + "/scopes/" + enc(scopeId));
-  }
-  function equipasDerivacao(id) { return api.pedido("GET", "/derivations/" + enc(id) + "/teams"); }
-  function criarEquipa(id, dados) {
-    return api.pedido("POST", "/derivations/" + enc(id) + "/teams", dados);
-  }
-
-  /* Equipas */
-  function atualizarEquipa(id, dados) { return api.pedido("PUT", "/teams/" + enc(id), dados); }
-  function removerEquipa(id) { return api.pedido("DELETE", "/teams/" + enc(id)); }
-  function definirLiderEquipa(id, userId) {
-    return api.pedido("PUT", "/teams/" + enc(id) + "/leader", { userId: userId });
   }
 
   /* Utilizadores */
@@ -107,11 +96,6 @@
   api.removerDerivacao = removerDerivacao;
   api.adicionarEscopoDerivacao = adicionarEscopoDerivacao;
   api.removerEscopoDerivacao = removerEscopoDerivacao;
-  api.equipasDerivacao = equipasDerivacao;
-  api.criarEquipa = criarEquipa;
-  api.atualizarEquipa = atualizarEquipa;
-  api.removerEquipa = removerEquipa;
-  api.definirLiderEquipa = definirLiderEquipa;
   api.listarUtilizadores = listarUtilizadores;
   api.obterUtilizador = obterUtilizador;
   api.criarUtilizador = criarUtilizador;
