@@ -15,21 +15,24 @@ function carregarDominio() {
   return contexto.ZELA.dominio;
 }
 
-test("catálogo de domínio define as 12 capacidades sem sobreposição", () => {
+test("catálogo de domínio define as 11 capacidades sem sobreposição", () => {
   const dominio = carregarDominio();
   const todas = dominio.permissoesGlobais.concat(dominio.permissoesEntidade);
-  assert.equal(todas.length, 12);
-  assert.equal(new Set(todas).size, 12);
+  assert.equal(todas.length, 11);
+  assert.equal(new Set(todas).size, 11);
+  assert.ok(dominio.permissoesEntidade.includes("FORWARD_OCCURRENCE"));
+  assert.ok(dominio.permissoesEntidade.includes("DISTRIBUTE_OCCURRENCE"));
 });
 
-test("catálogo de domínio mantém os rótulos esperados", () => {
+test("catálogo de domínio mantém os rótulos institucionais esperados", () => {
   const dominio = carregarDominio();
-  assert.equal(dominio.rotularEstado("PENDING"), "Reportada");
-  assert.equal(dominio.rotularEstado("IN_PROGRESS"), "Em resolução");
+  assert.equal(dominio.rotularEstado("PENDING"), "Recebida");
+  assert.equal(dominio.rotularEstado("IN_PROGRESS"), "Em acompanhamento");
   assert.equal(dominio.rotularEstado("RESOLVED"), "Resolvida");
-  assert.equal(dominio.rotularEstado("REJECTED"), "Cancelada");
+  assert.equal(dominio.rotularEstado("REJECTED"), "Recusada");
   assert.equal(dominio.rotularAtribuicao("ACCEPTED"), "Aceite");
-  assert.equal(dominio.rotularMotivoRecusa("LACK_EQUIPMENT"), "Falta de equipamento");
+  assert.equal(dominio.rotularMotivoRecusa("OUTSIDE_COMPETENCE"), "Fora da competência da entidade");
+  assert.equal(dominio.rotularMotivoRecusa("LACK_EQUIPMENT"), "Meios técnicos insuficientes");
   assert.equal(dominio.rotularRouting("AMBIGUOUS_DERIVATION"), "Derivação ambígua");
   assert.equal(dominio.rotularNivelEscopo("NEIGHBORHOOD"), "Bairro");
 });
@@ -38,6 +41,7 @@ test("catálogo de domínio resolve capacidades e valores desconhecidos", () => 
   const dominio = carregarDominio();
   assert.equal(dominio.temAlgumaPermissao(["MANAGE_USERS"], dominio.permissoesGlobais), true);
   assert.equal(dominio.temAlgumaPermissao(["TRIAGE_OCCURRENCE"], dominio.permissoesGlobais), false);
+  assert.equal(dominio.temAlgumaPermissao(["TRIAGE_OCCURRENCE"], dominio.permissoesEntidade), false);
   assert.equal(dominio.rotularMotivoRecusa("OUTRO"), "OUTRO");
   assert.equal(dominio.rotularEstado(""), "—");
 });
@@ -45,7 +49,7 @@ test("catálogo de domínio resolve capacidades e valores desconhecidos", () => 
 test("catálogo de domínio classifica acessos e vínculos institucionais", () => {
   const dominio = carregarDominio();
   const admin = { permissions: ["MANAGE_USERS"] };
-  const chefe = { permissions: ["TRIAGE_OCCURRENCE"], responsibleId: 10 };
+  const chefe = { permissions: ["FORWARD_OCCURRENCE"], responsibleId: 10 };
   const cidadao = { permissions: [], responsibleId: null };
 
   assert.equal(dominio.temAcessoAdmin(admin), true);

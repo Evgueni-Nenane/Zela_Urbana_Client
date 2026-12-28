@@ -22,10 +22,10 @@ const CONTAS = {
     password: process.env.ZELA_TECNICO_PASSWORD || "Tecnico@12345",
     rota: "app/index.html#/entidade/fila"
   },
-  triagem: {
-    email: process.env.ZELA_TRIAGEM_EMAIL || "triagem@conselho.mz",
-    password: process.env.ZELA_TRIAGEM_PASSWORD || "Triagem@12345",
-    rota: "app/index.html#/entidade/triagem"
+  distribuicao: {
+    email: process.env.ZELA_DISTRIBUICAO_EMAIL || process.env.ZELA_TRIAGEM_EMAIL || "triagem@conselho.mz",
+    password: process.env.ZELA_DISTRIBUICAO_PASSWORD || process.env.ZELA_TRIAGEM_PASSWORD || "Triagem@12345",
+    rota: "app/index.html#/entidade/distribuicao"
   },
   cidadao: {
     email: process.env.ZELA_CIDADAO_EMAIL || "cidadao@teste.mz",
@@ -390,7 +390,7 @@ async function executar() {
       await verificarNavegacao(cdp, "nav-admin", "#/admin/painel", sessoes.admin, {
         area: "admin",
         inclui: ["painel", "entidades", "derivacoes", "utilizadores", "permissoes", "categorias", "cidadaos", "auditoria"],
-        exclui: ["fila", "triagem", "inicio"],
+        exclui: ["fila", "distribuicao", "inicio"],
         reportar: false,
         dialogo: true
       }, falhas);
@@ -400,22 +400,23 @@ async function executar() {
       await verificarNavegacao(cdp, "nav-tecnico", "#/entidade/fila", sessoes.tecnico, {
         area: "entidade",
         inclui: ["painel", "fila", "mapa"],
-        exclui: ["triagem", "estrutura", "perfis", "utilizadores"],
+        exclui: ["distribuicao", "estrutura", "perfis", "utilizadores"],
         reportar: false
       }, falhas);
     }
-    if (sessoes.triagem) {
-      await verificarNavegacao(cdp, "nav-triagem", "#/entidade/fila", sessoes.triagem, {
+    if (sessoes.distribuicao) {
+      await verificarNavegacao(cdp, "nav-distribuicao", "#/entidade/fila", sessoes.distribuicao, {
         area: "entidade",
-        inclui: ["painel", "fila", "triagem", "mapa"],
+        inclui: ["painel", "fila", "distribuicao", "mapa"],
         exclui: ["estrutura", "perfis", "utilizadores"],
         reportar: false
       }, falhas);
     }
     if (sessoes.chefe) {
+      await verificarAlias(cdp, "alias-triagem", "#/entidade/triagem", "#/entidade/distribuicao", sessoes.chefe, falhas);
       await verificarNavegacao(cdp, "nav-chefe", "#/entidade/painel", sessoes.chefe, {
         area: "entidade",
-        inclui: ["painel", "fila", "triagem", "estrutura", "perfis", "utilizadores", "mapa"],
+        inclui: ["painel", "fila", "distribuicao", "estrutura", "perfis", "utilizadores", "mapa"],
         exclui: [],
         reportar: false
       }, falhas);
@@ -425,7 +426,7 @@ async function executar() {
       await verificarNavegacao(cdp, "nav-cidadao", "#/cidadao/inicio", sessoes.cidadao, {
         area: "cidadao",
         inclui: ["inicio", "acompanhar", "reportar", "mapa"],
-        exclui: ["painel", "fila", "triagem"],
+        exclui: ["painel", "fila", "distribuicao"],
         reportar: true,
         dialogo: true
       }, falhas);

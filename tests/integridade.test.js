@@ -124,9 +124,34 @@ test("o shell único tem navegação dinâmica e o diálogo de reporte", () => {
     "admin.js deve ser carregado depois de admin/router.js"
   );
   assert.ok(
-    conteudo.indexOf("entidade/gestao.js") < conteudo.indexOf("app.js"),
+    conteudo.indexOf("js/entidade/gestao.js") < conteudo.indexOf("js/app.js"),
     "app.js deve ser carregado depois dos módulos de área"
   );
+});
+
+test("o modelo institucional usa distribuição, reencaminhamento e partilha por WhatsApp", () => {
+  const app = fs.readFileSync(path.join(raiz, "app", "index.html"), "utf8");
+  for (const referencia of [
+    "entidade/distribuicao.js",
+    "ocorrencias/whatsapp.js",
+    "ocorrencias/encaminhamento.js"
+  ]) {
+    assert.ok(app.includes(referencia), `app/index.html deve carregar ${referencia}`);
+  }
+  const router = fs.readFileSync(
+    path.join(raiz, "assets", "js", "nucleo", "router.js"),
+    "utf8"
+  );
+  assert.ok(router.includes('triagem: "distribuicao"'));
+  assert.equal(fs.existsSync(path.join(raiz, "assets", "js", "entidade", "triagem.js")), false);
+  assert.equal(fs.existsSync(path.join(raiz, "paginas", "entidade", "triagem.html")), false);
+  const detalhe = fs.readFileSync(
+    path.join(raiz, "paginas", "entidade", "detalhe.html"),
+    "utf8"
+  );
+  assert.ok(detalhe.includes("data-whatsapp-partilha"));
+  assert.ok(detalhe.includes("id=\"dialogo-reencaminhar\""));
+  assert.ok(detalhe.includes("data-form-reencaminhar"));
 });
 
 test("os fragmentos privados usam rotas canónicas com prefixo da sua área", () => {
