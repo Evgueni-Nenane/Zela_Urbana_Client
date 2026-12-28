@@ -258,7 +258,10 @@ test("a adição múltipla de âmbitos usa o lote atómico e mostra conflitos", 
     "data-escopo-copiar",
     "data-escopo-limpar",
     "marcarConflitos",
-    "mensagemConflitos"
+    "mensagemConflitos",
+    "provinciaNoAmbito",
+    "\"10\": true",
+    "\"11\": true"
   ]) {
     assert.ok(escopos.includes(trecho), `escopos.js deve ter ${trecho}`);
   }

@@ -65,11 +65,45 @@
     return mapa;
   }
 
+  var CODIGOS_PROVINCIA = { "10": true, "11": true };
+  var NOMES_PROVINCIA = { "maputo": true, "cidade de maputo": true };
+
+  function provinciaNoAmbito(provincia) {
+    if (!provincia) return false;
+    var codigo = provincia.code == null ? "" : String(provincia.code).trim();
+    if (codigo) return Boolean(CODIGOS_PROVINCIA[codigo]);
+    return Boolean(NOMES_PROVINCIA[normalizarTexto(provincia.name)]);
+  }
+
   function construirGeografia(dados) {
-    var provincias = lista(dados.provincias);
-    var distritos = lista(dados.distritos);
-    var postos = lista(dados.postos);
-    var bairros = lista(dados.bairros);
+    var provinciasTodas = $.grep(lista(dados.provincias), provinciaNoAmbito);
+    var idsProvincias = {};
+    var provincias = $.map(provinciasTodas, function (provincia) {
+      idsProvincias[String(provincia.id)] = true;
+      return provincia;
+    });
+    var distritosTodas = $.grep(lista(dados.distritos), function (distrito) {
+      return Boolean(idsProvincias[String(distrito.provinceId)]);
+    });
+    var idsDistritos = {};
+    var distritos = $.map(distritosTodas, function (distrito) {
+      idsDistritos[String(distrito.id)] = true;
+      return distrito;
+    });
+    var postosTodas = $.grep(lista(dados.postos), function (posto) {
+      return Boolean(idsDistritos[String(posto.districtId)]);
+    });
+    var idsPostos = {};
+    var postos = $.map(postosTodas, function (posto) {
+      idsPostos[String(posto.id)] = true;
+      return posto;
+    });
+    var bairros = $.grep(lista(dados.bairros), function (bairro) {
+      if (bairro.administrativePostId != null) {
+        return Boolean(idsPostos[String(bairro.administrativePostId)]);
+      }
+      return Boolean(idsDistritos[String(bairro.districtId)]);
+    });
     var nodes = [];
     var porChave = {};
 
