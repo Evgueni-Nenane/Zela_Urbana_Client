@@ -13,22 +13,30 @@
       ZELA.sessao.temPermissao("MANAGE_OCCURRENCES"));
   }
 
-  function podeActualizarEstado() {
+  function podeActualizarEstado(o) {
     if (podeGerir()) return true;
     if (!ZELA.sessao || !ZELA.sessao.temPermissao) return false;
     var user = ZELA.sessao.utilizador() || {};
-    return ZELA.sessao.temPermissao("UPDATE_OCCURRENCE_STATUS") && Boolean(user.teamId);
+    if (!ZELA.sessao.temPermissao("UPDATE_OCCURRENCE_STATUS")) return false;
+    if (!user.derivationId || !o || o.derivationId == null) return false;
+    return Number(user.derivationId) === Number(o.derivationId);
   }
 
-  function podeTriar() {
-    return Boolean(ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
-      ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE", "TRIAGE_OCCURRENCE"]));
+  function podeReencaminhar(o) {
+    if (podeGerir()) return true;
+    if (!ZELA.sessao || !ZELA.sessao.temAlgumaPermissao) return false;
+    if (!ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "FORWARD_OCCURRENCE"])) return false;
+    var user = ZELA.sessao.utilizador() || {};
+    if (user.derivationId && o && o.derivationId != null) {
+      return Number(user.derivationId) === Number(o.derivationId);
+    }
+    return Boolean(user.responsibleId);
   }
 
   function valorCampo(o, chave) {
     if (chave === "entidade") return o.entidade || "—";
     if (chave === "derivacao") return o.derivacao || "—";
-    if (chave === "equipa") return o.equipa || "—";
+    if (chave === "derivacaoContacto") return o.derivacaoContacto || "—";
     if (chave === "routing" || chave === "routingIssue") {
       return ZELA.dominio.rotularRouting(o.routingIssue);
     }
@@ -106,10 +114,6 @@
       }
       if (chave === "link-acompanhar" || chave === "link-actualizar") {
         $campo.attr("href", util.hrefRota("acompanhar", { id: o.id }));
-        return;
-      }
-      if (chave === "link-reencaminhar") {
-        $campo.attr("href", util.hrefRota("triagem", { id: o.id }));
         return;
       }
       if (chave === "link-ficha") {
@@ -193,14 +197,20 @@
 
     $detalhe.find("[data-form-resposta]").prop("hidden", true);
     aplicarPermissoesDetalhe($detalhe, o);
+    if (ZELA.whatsapp && typeof ZELA.whatsapp.preparar === "function") {
+      ZELA.whatsapp.preparar(o);
+    }
   }
 
   function aplicarPermissoesDetalhe($detalhe, o) {
     $detalhe.find("[data-form-estado]").each(function () {
-      $(this).prop("hidden", !podeActualizarEstado());
+      $(this).prop("hidden", !podeActualizarEstado(o));
     });
     $detalhe.find("[data-link-reencaminhar]").each(function () {
-      $(this).prop("hidden", !podeTriar());
+      $(this).prop("hidden", !podeReencaminhar(o));
+    });
+    $detalhe.find("[data-acoes-reencaminhar]").each(function () {
+      $(this).prop("hidden", !podeReencaminhar(o));
     });
     $detalhe.find("[data-acao-exige-permissao]").each(function () {
       var permissao = $(this).attr("data-acao-exige-permissao");
@@ -217,7 +227,7 @@
   }
 
   function mostrarDetalheVazio(rota, params) {
-    if (!{ ocorrencia: true, acompanhar: true, detalhe: true, triagem: true }[rota]) return;
+    if (!{ ocorrencia: true, acompanhar: true, detalhe: true, distribuicao: true }[rota]) return;
     var $detalhe = $("#app [data-detalhe]");
     if (!$detalhe.length) return;
     var id = params && params.id;
@@ -236,13 +246,13 @@
       titulo = "Ainda não há ocorrências para acompanhar";
       texto = "Registe um problema para consultar aqui o estado e o histórico.";
       acao = "Ver as minhas ocorrências";
-    } else if (rota === "triagem" && semId) {
-      titulo = "Sem ocorrências para triagem";
-      texto = "As ocorrências registadas aparecerão aqui para distribuição e triagem.";
+    } else if (rota === "distribuicao" && semId) {
+      titulo = "Sem ocorrências para distribuição";
+      texto = "As ocorrências registadas aparecerão aqui para distribuição e encaminhamento.";
       acao = "Voltar à fila";
-    } else if ((rota === "detalhe" || rota === "triagem") && semId) {
+    } else if ((rota === "detalhe" || rota === "distribuicao") && semId) {
       titulo = "Sem ocorrências na fila";
-      texto = "Quando existirem ocorrências visíveis para a conta, a ficha operacional aparecerá aqui.";
+      texto = "Quando existirem ocorrências visíveis para a conta, a ficha da ocorrência aparecerá aqui.";
       acao = "Voltar à fila";
     } else if (rota === "ocorrencia" && semId) {
       titulo = "Sem ocorrências públicas";

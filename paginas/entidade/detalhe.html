@@ -64,8 +64,8 @@
         <strong class="margem-topo" data-campo="derivacao">—</strong>
       </div>
       <div class="cartao">
-        <span class="rotulo">Equipa</span>
-        <strong class="margem-topo" data-campo="equipa">—</strong>
+        <span class="rotulo">Contacto da derivação</span>
+        <strong class="margem-topo" data-campo="derivacaoContacto">—</strong>
       </div>
       <div class="cartao">
         <span class="rotulo">Dias em aberto</span>
@@ -89,12 +89,6 @@
           <span class="campo__rotulo">Motivo da recusa</span>
           <select class="select" name="motivo-recusa">
             <option value="">Escolher motivo</option>
-            <option value="INSUFFICIENT_HUMAN_RESOURCES">Recursos humanos insuficientes</option>
-            <option value="LACK_EQUIPMENT">Falta de equipamento</option>
-            <option value="TECHNICAL_LIMITATION">Limitação técnica</option>
-            <option value="INCOMPATIBLE_COMPETENCIES">Competências incompatíveis</option>
-            <option value="TERRITORIAL_IMPOSSIBILITY">Impossibilidade territorial</option>
-            <option value="OTHER">Outro motivo</option>
           </select>
         </label>
         <label class="campo">
@@ -106,7 +100,7 @@
       <div class="acoes">
         <button class="btn btn--secundario" type="button" data-resposta-recusar>Recusar atribuição</button>
       </div>
-      <p class="campo__ajuda">Ao aceitar, a ocorrência segue para triagem de equipa. Ao recusar, é redistribuída automaticamente.</p>
+      <p class="campo__ajuda">Ao aceitar, a ocorrência fica em acompanhamento na entidade. Ao recusar, a fundamentação fica registada e a ocorrência regressa à distribuição.</p>
     </form>
 
     <form class="actualizacao formulario" data-form-estado>
@@ -118,10 +112,10 @@
         <label class="campo">
           <span class="campo__rotulo">Novo estado</span>
           <select class="select" data-select-estado>
-            <option value="reportada">Reportada</option>
-            <option value="resolucao">Em resolução</option>
+            <option value="reportada">Recebida</option>
+            <option value="resolucao">Em acompanhamento</option>
             <option value="resolvida">Resolvida</option>
-            <option value="cancelada">Cancelada</option>
+            <option value="cancelada">Recusada</option>
           </select>
         </label>
         <label class="campo">
@@ -132,14 +126,20 @@
       <p class="campo__ajuda">O motivo fica registado no histórico interno. Se ficar vazio, é usado "Actualização de estado".</p>
       <div class="acoes">
         <button class="btn" type="submit">Guardar actualização</button>
-        <a class="btn btn--secundario" href="#/entidade/triagem" data-campo="link-reencaminhar" data-link-reencaminhar>Reencaminhar</a>
       </div>
     </form>
+
+    <div class="acoes" data-acoes-reencaminhar hidden>
+      <button class="btn btn--secundario" type="button" data-acao-reencaminhar data-link-reencaminhar hidden>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
+        Reencaminhar ocorrência
+      </button>
+    </div>
 
     <div class="cartao">
       <div class="cartao__topo">
         <div>
-          <h2 class="cartao__titulo">Histórico operacional</h2>
+          <h2 class="cartao__titulo">Histórico da ocorrência</h2>
           <p class="cartao__nota">Visível apenas para utilizadores com acesso à ocorrência.</p>
         </div>
       </div>
@@ -168,15 +168,35 @@
           <dd data-campo="derivacao">—</dd>
         </div>
         <div class="detalhe-linha">
-          <dt>Equipa</dt>
-          <dd data-campo="equipa">—</dd>
+          <dt>Contacto da derivação</dt>
+          <dd data-campo="derivacaoContacto">—</dd>
         </div>
         <div class="detalhe-linha">
           <dt>Observação de encaminhamento</dt>
           <dd data-campo="routing">—</dd>
         </div>
       </dl>
-      <p class="cartao__nota margem-topo">A entidade responde à atribuição antes de a ocorrência seguir para triagem de equipa.</p>
+      <p class="cartao__nota margem-topo">A entidade responde à atribuição e pode reencaminhar a ocorrência para outra derivação ou entidade elegível.</p>
+    </div>
+
+    <div class="cartao" data-whatsapp-partilha hidden>
+      <div class="cartao__topo">
+        <div>
+          <h2 class="cartao__titulo">Partilhar por WhatsApp</h2>
+          <p class="cartao__nota">Contacto institucional da derivação activa.</p>
+        </div>
+      </div>
+      <p class="texto-pequeno margem-topo" data-whatsapp-destino>—</p>
+      <a class="btn btn--secundario btn--bloco margem-topo" data-whatsapp-link target="_blank" rel="noopener">
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-phone"></use></svg>
+        Abrir WhatsApp
+      </a>
+      <p class="aviso aviso--erro texto-pequeno margem-topo" data-whatsapp-invalido hidden></p>
+      <div class="margem-topo" data-whatsapp-confirmacao hidden>
+        <p class="texto-suave texto-pequeno">Depois de enviar a mensagem no WhatsApp, confirme aqui.</p>
+        <button class="btn btn--pequeno btn--secundario margem-topo" type="button" data-confirmar-whatsapp>Confirmo que enviei a mensagem</button>
+      </div>
+      <p class="texto-pequeno texto-suave margem-topo" data-whatsapp-estado hidden></p>
     </div>
 
     <div class="cartao">
@@ -226,3 +246,70 @@
     </div>
   </aside>
 </div>
+
+<dialog class="dialogo" id="dialogo-reencaminhar" aria-labelledby="titulo-reencaminhar">
+  <div class="dialogo__conteudo">
+    <div class="dialogo__topo">
+      <div>
+        <span class="rotulo">Ocorrência <span class="mono" data-reencaminhar-protocolo>—</span></span>
+        <h2 id="titulo-reencaminhar">Reencaminhar ocorrência</h2>
+        <p class="texto-pequeno texto-suave">Atribuição actual: <strong data-reencaminhar-actual>—</strong></p>
+      </div>
+      <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
+      </button>
+    </div>
+
+    <form class="formulario" data-form-reencaminhar novalidate>
+      <label class="campo">
+        <span class="campo__rotulo">Destino *</span>
+        <select class="select" name="tipoDestino">
+          <option value="derivacao">Outra derivação da mesma entidade</option>
+          <option value="entidade">Outra entidade elegível</option>
+        </select>
+      </label>
+
+      <div data-campo-destino-derivacao>
+        <label class="campo">
+          <span class="campo__rotulo">Derivação de destino *</span>
+          <select class="select" name="derivacaoDestino">
+            <option value="">A carregar derivações…</option>
+          </select>
+        </label>
+      </div>
+
+      <div data-campo-destino-entidade hidden>
+        <label class="campo">
+          <span class="campo__rotulo">Entidade de destino *</span>
+          <select class="select" name="entidadeDestino">
+            <option value="">A carregar entidades…</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Derivação de destino</span>
+          <select class="select" name="derivacaoEntidadeDestino">
+            <option value="">Automática (derivação elegível)</option>
+          </select>
+          <span class="campo__ajuda">Se ficar em automático, a derivação é escolhida pela elegibilidade territorial e categoria.</span>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="campo__rotulo">Motivo do reencaminhamento *</span>
+        <input class="input" name="motivo" type="text" maxlength="255" placeholder="Ex.: competência de outra derivação ou entidade">
+      </label>
+
+      <label class="campo">
+        <span class="campo__rotulo">Descrição</span>
+        <textarea class="textarea" name="descricao" rows="3" maxlength="1000" placeholder="Contexto adicional para o destino."></textarea>
+      </label>
+
+      <p class="aviso aviso--erro" data-erro-reencaminhamento hidden></p>
+
+      <div class="acoes">
+        <button class="btn" type="submit">Reencaminhar ocorrência</button>
+        <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
