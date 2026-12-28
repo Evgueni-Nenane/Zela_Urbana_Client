@@ -1,9 +1,9 @@
 <!-- </body> -->
 <div class="entidade-topo">
   <div>
-    <p class="rotulo">Distribuição e triagem</p>
-    <h1>Tratar ocorrência</h1>
-    <p>Consulte os dados reais da ocorrência, atribua a entidade ou a equipa responsável e acompanhe o histórico.</p>
+    <p class="rotulo">Distribuição e encaminhamento</p>
+    <h1>Distribuir ocorrência</h1>
+    <p>Consulte os dados reais da ocorrência, atribua a entidade responsável e acompanhe o histórico de atribuições.</p>
   </div>
   <a class="btn btn--secundario" href="#/entidade/fila">
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
@@ -11,14 +11,14 @@
   </a>
 </div>
 
-<div class="triagem-grade" data-detalhe data-pagina-triagem>
-  <div class="triagem-ficha">
+<div class="distribuicao-grade" data-detalhe data-pagina-distribuicao>
+  <div class="distribuicao-ficha">
     <div class="cartao">
-      <div class="triagem-ficha__topo">
+      <div class="distribuicao-ficha__topo">
         <span data-campo="estado">—</span>
         <span class="mono" data-campo="protocolo">—</span>
       </div>
-      <h2 class="margem-topo" data-campo="titulo">Ocorrência em triagem</h2>
+      <h2 class="margem-topo" data-campo="titulo">Ocorrência para distribuição</h2>
       <div class="detalhe-meta margem-topo">
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg" data-campo="icone-categoria"></use></svg><span data-campo="categoria">—</span></span>
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg><span data-campo="rua">—</span></span>
@@ -27,10 +27,10 @@
       </div>
       <p class="detalhe-descricao margem-topo" data-campo="descricao">Seleccione uma ocorrência para consultar os detalhes.</p>
 
-      <section class="margem-topo" aria-labelledby="fotos-triagem">
+      <section class="margem-topo" aria-labelledby="fotos-distribuicao">
         <div class="cartao__topo">
           <div>
-            <h2 class="cartao__titulo" id="fotos-triagem">Fotografias</h2>
+            <h2 class="cartao__titulo" id="fotos-distribuicao">Fotografias</h2>
             <p class="cartao__nota" data-galeria-contagem>Sem fotografias</p>
           </div>
         </div>
@@ -42,7 +42,7 @@
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Atribuição actual</h2>
-          <p class="cartao__nota">Entidade, derivação e equipa actualmente associadas à ocorrência.</p>
+          <p class="cartao__nota">Entidade e derivação actualmente associadas à ocorrência.</p>
         </div>
       </div>
       <dl class="margem-topo">
@@ -53,10 +53,6 @@
         <div class="detalhe-linha">
           <dt>Derivação</dt>
           <dd data-campo="derivacao">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Equipa</dt>
-          <dd data-campo="equipa">—</dd>
         </div>
         <div class="detalhe-linha">
           <dt>Observação de encaminhamento</dt>
@@ -72,7 +68,7 @@
           <p class="cartao__nota">Localização da ocorrência.</p>
         </div>
       </div>
-      <div class="mapa mapa--detalhe" data-mapa-detalhe role="application" aria-label="Mapa da ocorrência em triagem"></div>
+      <div class="mapa mapa--detalhe" data-mapa-detalhe role="application" aria-label="Mapa da ocorrência em distribuição"></div>
     </div>
 
     <div class="cartao">
@@ -82,9 +78,7 @@
           <p class="cartao__nota">Registo das atribuições a entidades e do resultado de cada resposta.</p>
         </div>
       </div>
-      <dl class="margem-topo" data-triagem-atribuicoes></dl>
-      <h3 class="cartao__titulo margem-topo">Atribuições de equipa</h3>
-      <dl class="margem-topo" data-triagem-atribuicoes-equipa></dl>
+      <dl class="margem-topo" data-distribuicao-atribuicoes></dl>
     </div>
 
     <div class="cartao">
@@ -98,7 +92,7 @@
     </div>
   </div>
 
-  <div class="triagem-formulario">
+  <div class="distribuicao-formulario">
     <div class="cartao cartao--papel" data-cartao-distribuicao>
       <h2 class="cartao__titulo">Distribuir ocorrência</h2>
       <p class="cartao__nota margem-topo">Escolha uma entidade elegível para a categoria e localização da ocorrência, ou execute a distribuição automática.</p>
@@ -119,36 +113,18 @@
       <div class="acoes margem-topo">
         <button class="btn btn--secundario btn--bloco" type="button" data-acao-redistribuir>
           <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrows-rotate"></use></svg>
-          Redistribuição automática
+          Distribuição automática
         </button>
       </div>
     </div>
 
-    <div class="cartao cartao--papel" data-cartao-equipa>
-      <h2 class="cartao__titulo">Triagem para equipa</h2>
-      <p class="cartao__nota margem-topo">A ocorrência tem de pertencer à sua derivação. Escolha a equipa que vai intervir.</p>
-
-      <form class="formulario margem-topo" data-form-escolher-equipa>
-        <label class="campo">
-          <span class="campo__rotulo">Equipa</span>
-          <select class="select" name="teamId" required>
-            <option value="">A carregar equipas…</option>
-          </select>
-          <span class="campo__ajuda" data-ajuda-equipas></span>
-        </label>
-        <div class="acoes">
-          <button class="btn" type="submit">Atribuir equipa</button>
-        </div>
-      </form>
-    </div>
-
     <div class="aviso">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
-      <span>A entidade responde à atribuição antes de a ocorrência seguir para triagem de equipa. As acções disponíveis dependem das permissões da conta.</span>
+      <span>A entidade responde à atribuição. O reencaminhamento institucional e as acções disponíveis dependem das permissões da conta.</span>
     </div>
 
     <div class="acoes">
-      <a class="btn btn--secundario" href="#/entidade/detalhe" data-campo="link-ficha" hidden>Abrir ficha operacional</a>
+      <a class="btn btn--secundario" href="#/entidade/detalhe" data-campo="link-ficha" hidden>Abrir ficha da ocorrência</a>
     </div>
   </div>
 </div>

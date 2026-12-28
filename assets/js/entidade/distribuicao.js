@@ -1,6 +1,6 @@
-/* Zela Urbana · triagem e encaminhamento
-   Distribuição por entidade, triagem de equipa, redistribuição e leitura
-   das atribuições reais da ocorrência seleccionada. */
+/* Zela Urbana · distribuição e encaminhamento
+   Distribuição administrativa por entidade responsável, redistribuição
+   automática e leitura das atribuições reais da ocorrência seleccionada. */
 (function (window, $) {
   "use strict";
 
@@ -23,7 +23,7 @@
   }
 
   function renderizarAtribuicoes(lista) {
-    var $alvo = $("[data-triagem-atribuicoes]");
+    var $alvo = $("[data-distribuicao-atribuicoes]");
     if (!$alvo.length) return;
     listarHtml($alvo, lista, "Sem atribuições registadas.", function ($linha, item) {
       var rotulo = dominio.rotularAtribuicao(item.status);
@@ -42,19 +42,6 @@
     });
   }
 
-  function renderizarAtribuicoesEquipa(lista) {
-    var $alvo = $("[data-triagem-atribuicoes-equipa]");
-    if (!$alvo.length) return;
-    listarHtml($alvo, lista, "Sem equipas atribuídas.", function ($linha, item) {
-      $linha.append($("<dt>").text(item.teamName || "Equipa"));
-      var partes = [];
-      if (item.derivationName) partes.push(item.derivationName);
-      if (item.assignedByName) partes.push("por " + item.assignedByName);
-      if (item.assignedAt) partes.push(ZELA.util.formatarDataOcorrencia(item.assignedAt, true));
-      $linha.append($("<dd>").text(partes.join(" · ") || "—"));
-    });
-  }
-
   function carregarAtribuicoes(id) {
     if (!window.ZelaAPI) return;
     if (typeof window.ZelaAPI.atribuicoes === "function") {
@@ -64,14 +51,6 @@
           renderizarAtribuicoes(lista || []);
         })
         .fail(function () { renderizarAtribuicoes([]); });
-    }
-    if (typeof window.ZelaAPI.atribuicoesEquipa === "function") {
-      window.ZelaAPI.atribuicoesEquipa(id)
-        .done(function (lista) {
-          if (idDaPagina() !== id) return;
-          renderizarAtribuicoesEquipa(lista || []);
-        })
-        .fail(function () { renderizarAtribuicoesEquipa([]); });
     }
   }
 
@@ -132,62 +111,8 @@
     $redistribuir.prop("hidden", !permite);
   }
 
-  function prepararEquipa(id) {
-    var $cartao = $("[data-cartao-equipa]");
-    if (!$cartao.length) return;
-    var permite = ZELA.sessao && ZELA.sessao.temPermissao &&
-      ZELA.sessao.temPermissao("TRIAGE_OCCURRENCE");
-    $cartao.prop("hidden", !permite);
-    if (!permite) return;
-
-    var user = ZELA.sessao.utilizador() || {};
-    var $form = $cartao.find("[data-form-escolher-equipa]");
-    var $select = $form.find("select[name='teamId']");
-    var $ajuda = $cartao.find("[data-ajuda-equipas]");
-    if (!user.derivationId) {
-      $select.empty().append($("<option>").val("").text("Sem derivação atribuída")).prop("disabled", true);
-      $ajuda.text("A conta não pertence a nenhuma derivação.");
-      return;
-    }
-    var ocorrencia = (ZELA.ocorrencias || {})[id];
-    if (ocorrencia && ocorrencia.derivationId && ocorrencia.derivationId !== user.derivationId) {
-      $select.empty().append($("<option>").val("").text("Outra derivação")).prop("disabled", true);
-      $ajuda.text("A ocorrência está atribuída a outra derivação.");
-      return;
-    }
-    $select.empty().append($("<option>").val("").text("A carregar equipas…")).prop("disabled", true);
-    $ajuda.text("A carregar equipas da derivação…");
-    if (!window.ZelaAPI || typeof window.ZelaAPI.equipasDerivacao !== "function") return;
-    window.ZelaAPI.equipasDerivacao(user.derivationId)
-      .done(function (lista) {
-        if (idDaPagina() !== id) return;
-        lista = $.isArray(lista) ? lista : [];
-        $select.empty();
-        if (!lista.length) {
-          $select.append($("<option>").val("").text("Sem equipas na derivação"));
-          $select.prop("disabled", true);
-          $ajuda.text("A derivação ainda não tem equipas registadas.");
-          return;
-        }
-        $select.append($("<option>").val("").text("Escolher equipa"));
-        $.each(lista, function (_, equipa) {
-          var rotulo = equipa.name || ("Equipa " + equipa.id);
-          if (equipa.leaderName) rotulo += " · " + equipa.leaderName;
-          $select.append($("<option>").val(equipa.id).text(rotulo));
-        });
-        $select.prop("disabled", false);
-        $ajuda.text(lista.length + (lista.length === 1 ? " equipa disponível." : " equipas disponíveis."));
-      })
-      .fail(function (xhr) {
-        if (idDaPagina() !== id) return;
-        $select.empty().append($("<option>").val("").text("Equipas indisponíveis")).prop("disabled", true);
-        $ajuda.text(window.ZelaAPI.mensagemErro ? window.ZelaAPI.mensagemErro(xhr) :
-          "Não foi possível carregar as equipas.");
-      });
-  }
-
-  function prepararTriagem() {
-    var $pagina = $("#app [data-pagina-triagem]");
+  function prepararDistribuicaoPagina() {
+    var $pagina = $("#app [data-pagina-distribuicao]");
     if (!$pagina.length) return;
     var id = idDaPagina();
     if (!id) return;
@@ -195,7 +120,6 @@
     $pagina.attr("data-carregado-id", id);
     carregarAtribuicoes(id);
     prepararDistribuicao(id);
-    prepararEquipa(id);
   }
 
   function recarregar() {
@@ -244,7 +168,7 @@
     window.ZelaAPI.redistribuir(id)
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta);
-        ui.toast("Redistribuição automática executada.");
+        ui.toast("Distribuição automática executada.");
         recarregar();
       })
       .fail(function (xhr) {
@@ -254,35 +178,7 @@
       .always(function () { $botao.prop("disabled", false); });
   });
 
-  $(document).on("submit", "[data-form-escolher-equipa]", function (evento) {
-    evento.preventDefault();
-    var id = idDaPagina();
-    var $form = $(this);
-    var equipaId = $form.find("select[name='teamId']").val();
-    if (!equipaId) {
-      ui.toast("Escolha a equipa responsável.", "erro");
-      return;
-    }
-    if (!window.ZelaAPI || typeof window.ZelaAPI.selecionarEquipa !== "function") {
-      ui.toast("Não foi possível atribuir a equipa.", "erro");
-      return;
-    }
-    var $botao = $form.find("button[type='submit']");
-    $botao.prop("disabled", true);
-    window.ZelaAPI.selecionarEquipa(id, Number(equipaId))
-      .done(function (resposta) {
-        if (resposta) ZELA.dadosOcorrencias.guardar(resposta);
-        ui.toast("Equipa atribuída à ocorrência.");
-        recarregar();
-      })
-      .fail(function (xhr) {
-        ui.toast(window.ZelaAPI.mensagemErro ? window.ZelaAPI.mensagemErro(xhr) :
-          "Não foi possível atribuir a equipa.", "erro");
-      })
-      .always(function () { $botao.prop("disabled", false); });
-  });
-
-  ZELA.triagem = {
-    preparar: prepararTriagem
+  ZELA.distribuicao = {
+    preparar: prepararDistribuicaoPagina
   };
 })(window, jQuery);

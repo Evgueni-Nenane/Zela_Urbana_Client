@@ -28,7 +28,7 @@
       "painel-todas": { arquivo: "entidade/painel-todas", titulo: "Painel da entidade" },
       fila: { arquivo: "entidade/fila", titulo: "Ocorrências" },
       detalhe: { arquivo: "entidade/detalhe", titulo: "Detalhe da ocorrência" },
-      triagem: { arquivo: "entidade/triagem", titulo: "Triagem e encaminhamento" },
+      distribuicao: { arquivo: "entidade/distribuicao", titulo: "Distribuição e encaminhamento" },
       estrutura: { arquivo: "entidade/estrutura", titulo: "Estrutura e derivações" },
       perfis: { arquivo: "entidade/perfis", titulo: "Perfis e permissões" },
       utilizadores: { arquivo: "entidade/utilizadores", titulo: "Utilizadores" },
@@ -65,7 +65,7 @@
       "painel-todas": "painel",
       fila: "fila",
       detalhe: "fila",
-      triagem: "triagem",
+      distribuicao: "distribuicao",
       estrutura: "estrutura",
       perfis: "perfis",
       utilizadores: "utilizadores",
@@ -123,8 +123,19 @@
     window.location.hash = destino;
   }
 
+  /* Rotas antigas que continuam a funcionar por redirección. */
+  var ALIAS = {
+    entidade: {
+      triagem: "distribuicao"
+    }
+  };
+
+  function rotaComAlias(area, rota) {
+    return (ALIAS[area] && ALIAS[area][rota]) || rota;
+  }
+
   function areaTemRota(area, rota) {
-    return Boolean(ROTAS[area] && ROTAS[area][rota]);
+    return Boolean(ROTAS[area] && ROTAS[area][rotaComAlias(area, rota)]);
   }
 
   function resolverAreaAlias(rota, user) {
@@ -245,10 +256,12 @@
     }
 
     var area = areaPedida || resolverAreaAlias(alvo.rota, user);
-    var rota = areaTemRota(area, alvo.rota) ? alvo.rota : inicialDaArea(area);
+    var rotaPedida = rotaComAlias(area, alvo.rota);
+    var rota = areaTemRota(area, rotaPedida) ? rotaPedida : inicialDaArea(area);
+    var manteveRota = rota === rotaPedida;
     ZELA.areas.aplicarShell(area, user);
-    canonicalizar(area, rota, rota === alvo.rota ? consulta : "");
-    carregar(rota, rota === alvo.rota ? alvo.params : {}, opcoes);
+    canonicalizar(area, rota, manteveRota ? consulta : "");
+    carregar(rota, manteveRota ? alvo.params : {}, opcoes);
   }
 
   function iniciarShell(user) {

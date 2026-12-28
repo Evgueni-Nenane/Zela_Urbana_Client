@@ -84,7 +84,7 @@
     ],
     entidade: [
       {
-        grupo: "Operação",
+        grupo: "Ocorrências",
         itens: [
           { rota: "painel", nav: "painel", rotulo: "Painel", curto: "Painel", icone: "fa-chart-simple" },
           {
@@ -92,9 +92,9 @@
             icone: "fa-clipboard-list"
           },
           {
-            rota: "triagem", nav: "triagem", rotulo: "Triagem", curto: "Triagem",
+            rota: "distribuicao", nav: "distribuicao", rotulo: "Distribuição", curto: "Distribuição",
             icone: "fa-sliders",
-            permissoes: ["TRIAGE_OCCURRENCE", "DISTRIBUTE_OCCURRENCE", "MANAGE_OCCURRENCES"]
+            permissoes: ["DISTRIBUTE_OCCURRENCE", "MANAGE_OCCURRENCES"]
           }
         ]
       },
@@ -149,7 +149,7 @@
 
   var MENU_INFERIOR = {
     admin: ["painel", "entidades"],
-    entidade: ["painel", "fila", "triagem"],
+    entidade: ["painel", "fila", "distribuicao"],
     cidadao: ["inicio", "acompanhar", "reportar"]
   };
 
@@ -166,7 +166,7 @@
 
   function entidadeTexto(user) {
     if (!user) return "—";
-    var partes = $.grep([user.responsibleName, user.derivationName, user.teamName], function (parte) {
+    var partes = $.grep([user.responsibleName, user.derivationName], function (parte) {
       return Boolean(parte);
     });
     return partes.join(" · ") || "—";

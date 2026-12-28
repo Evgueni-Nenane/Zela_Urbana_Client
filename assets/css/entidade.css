@@ -1,5 +1,5 @@
 /* Zela Urbana · área da entidade
-   Painel, fila operacional, detalhe de ocorrência e triagem. */
+   Painel, fila de ocorrências, detalhe de ocorrência e distribuição. */
 
 .entidade-topo {
   display: flex;
@@ -296,20 +296,20 @@
   background: var(--superficie);
 }
 
-/* Triagem */
-.triagem-grade {
+/* Distribuição */
+.distribuicao-grade {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 0.8fr);
   align-items: start;
   gap: var(--e-5);
 }
 
-.triagem-ficha {
+.distribuicao-ficha {
   display: grid;
   gap: var(--e-3);
 }
 
-.triagem-ficha__topo {
+.distribuicao-ficha__topo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -317,7 +317,7 @@
   gap: var(--e-2);
 }
 
-.triagem-sugestao {
+.distribuicao-sugestao {
   display: flex;
   gap: 9px;
   padding: 11px 12px;
@@ -329,12 +329,12 @@
   font-size: 0.78rem;
 }
 
-.triagem-sugestao .icone {
+.distribuicao-sugestao .icone {
   margin-top: 2px;
   color: var(--ocre-escuro);
 }
 
-.triagem-formulario {
+.distribuicao-formulario {
   display: grid;
   gap: var(--e-3);
   padding: var(--e-4);
@@ -343,13 +343,13 @@
   background: var(--superficie);
 }
 
-.triagem-formulario h2 {
+.distribuicao-formulario h2 {
   font-family: var(--texto);
   font-size: 0.9rem;
   letter-spacing: 0;
 }
 
-.triagem-formulario .btn {
+.distribuicao-formulario .btn {
   margin-top: 2px;
 }
 
@@ -364,7 +364,7 @@
 @media (max-width: 900px) {
   .entidade-grade,
   .detalhe-entidade,
-  .triagem-grade {
+  .distribuicao-grade {
     grid-template-columns: 1fr;
   }
 }
