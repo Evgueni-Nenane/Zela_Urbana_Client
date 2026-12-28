@@ -1,7 +1,7 @@
 <!-- </body> -->
 <div class="entidade-topo">
   <div>
-    <p class="rotulo">Fila operacional</p>
+    <p class="rotulo">Ocorrências</p>
     <h1>Fila de ocorrências</h1>
     <p>Filtre por categoria ou estado. A ordenação base é pelo maior número de dias em aberto.</p>
   </div>
@@ -12,9 +12,6 @@
     </span>
     <select data-escopo-select aria-label="Escolher derivação">
       <option value="">Todas as derivações</option>
-    </select>
-    <select data-escopo-equipa-select aria-label="Escolher equipa">
-      <option value="">Todas as equipas</option>
     </select>
     <span class="escopo__nota">0 ocorrências</span>
   </div>
@@ -31,10 +28,10 @@
     <span>Estado</span>
     <select data-filtro-fila="estado">
       <option value="todos">Todos os estados</option>
-      <option value="reportada">Reportada</option>
-      <option value="resolucao">Em resolução</option>
+      <option value="reportada">Recebida</option>
+      <option value="resolucao">Em acompanhamento</option>
       <option value="resolvida">Resolvida</option>
-      <option value="cancelada">Cancelada</option>
+      <option value="cancelada">Recusada</option>
     </select>
   </label>
   <p class="contagem" data-contagem-fila aria-live="polite">0 ocorrências</p>
@@ -43,12 +40,12 @@
 <article class="cartao fila-cartao">
   <div class="fila-cartao__topo">
     <div>
-      <h2>Fila operacional</h2>
+      <h2>Fila de ocorrências</h2>
       <p>Ocorrências visíveis para a conta, ordenadas pelos dias em aberto.</p>
     </div>
-    <a class="btn btn--pequeno btn--secundario" href="#/entidade/triagem">
+    <a class="btn btn--pequeno btn--secundario" href="#/entidade/distribuicao">
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-sliders"></use></svg>
-      Ir para triagem
+      Ir para distribuição
     </a>
   </div>
 

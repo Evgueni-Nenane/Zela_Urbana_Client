@@ -307,13 +307,9 @@
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta);
         ui.toast(dados.accepted ?
-          "Atribuição aceite. A ocorrência segue para triagem." :
-          "Recusa registada. A ocorrência será redistribuída.");
-        if (!dados.accepted && ZELA.app === "entidade") {
-          window.location.hash = util.hrefRota("fila");
-        } else {
-          recarregarDetalhe();
-        }
+          "Atribuição aceite. A ocorrência passa a estar em acompanhamento." :
+          "Recusa registada. A ocorrência regressa à distribuição.");
+        recarregarDetalhe();
       })
       .fail(function (xhr) {
         var mensagem = window.ZelaAPI.mensagemErro ?
@@ -350,6 +346,24 @@
     }, $botao, $erro);
   });
 
+  function preencherMotivosRecusa($select) {
+    if (!$select.length) return;
+    var rotulos = (ZELA.dominio && ZELA.dominio.rotulosMotivosRecusa) || {};
+    var actual = $select.val() || "";
+    $select.empty().append($("<option>").val("").text("Escolher motivo"));
+    $.each([
+      "OUTSIDE_COMPETENCE",
+      "TERRITORIAL_IMPOSSIBILITY",
+      "DUPLICATE_OCCURRENCE",
+      "INSUFFICIENT_INFORMATION",
+      "OTHER"
+    ], function (_, chave) {
+      if (!rotulos[chave]) return;
+      $select.append($("<option>").val(chave).text(rotulos[chave]));
+    });
+    $select.val(actual);
+  }
+
   function prepararRespostaEntidade(id) {
     var $form = $("#app [data-form-resposta]");
     if (!$form.length) return;
@@ -358,6 +372,7 @@
       $form.prop("hidden", true);
       return;
     }
+    preencherMotivosRecusa($form.find("[name='motivo-recusa']"));
     var user = ZELA.sessao.utilizador() || {};
     if (!window.ZelaAPI || typeof window.ZelaAPI.atribuicoes !== "function") {
       $form.prop("hidden", true);
@@ -408,7 +423,7 @@
         ui.toast("Ocorrência removida.");
         var rotaActual = util.parametros().rota;
         if (rotaActual === "detalhe" || rotaActual === "acompanhar" ||
-            rotaActual === "ocorrencia" || rotaActual === "triagem") {
+            rotaActual === "ocorrencia" || rotaActual === "distribuicao") {
           window.location.hash = util.hrefRota(ZELA.app === "entidade" ? "fila" :
             (ZELA.app === "cidadao" ? "inicio" : "mapa"));
         } else {

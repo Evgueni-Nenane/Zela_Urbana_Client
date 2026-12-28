@@ -68,10 +68,10 @@
       diasAberto: isFinite(dias) ? dias : "—",
       entidade: textoOuVazio(dados.responsibleEntityName),
       derivacao: textoOuVazio(dados.derivationName),
-      equipa: textoOuVazio(dados.teamName),
+      derivacaoContacto: textoOuVazio(dados.derivationContact),
+      derivacaoActiva: dados.derivationActive == null ? true : Boolean(dados.derivationActive),
       responsibleEntityId: dados.responsibleEntityId == null ? null : dados.responsibleEntityId,
       derivationId: dados.derivationId == null ? null : dados.derivationId,
-      teamId: dados.teamId == null ? null : dados.teamId,
       routingIssue: textoOuVazio(dados.routingIssue),
       fotos: fotografias,
       fotografias: fotografias,
@@ -129,9 +129,7 @@
     filtro = filtro || {};
     ZELA.filtroEscopoEntidade = {
       derivacaoId: filtro.derivacaoId == null || filtro.derivacaoId === "" ? null : Number(filtro.derivacaoId),
-      derivacao: filtro.derivacao || "",
-      equipaId: filtro.equipaId == null || filtro.equipaId === "" ? null : Number(filtro.equipaId),
-      equipa: filtro.equipa || ""
+      derivacao: filtro.derivacao || ""
     };
     var escopo = ZELA.filtroEscopoEntidade;
     var todos = ZELA.ocorrenciasTodas || {};
@@ -139,8 +137,6 @@
     $.each(todos, function (id, o) {
       if (escopo.derivacaoId !== null && Number(o.derivationId) !== escopo.derivacaoId) return;
       if (escopo.derivacao && o.derivacao !== escopo.derivacao) return;
-      if (escopo.equipaId !== null && Number(o.teamId) !== escopo.equipaId) return;
-      if (escopo.equipa && o.equipa !== escopo.equipa) return;
       mapa[id] = o;
     });
     ZELA.ocorrencias = mapa;
@@ -256,7 +252,7 @@
 
   function escolherOcorrenciaParaDetalhe(lista, rota) {
     if (!lista || !lista.length) return null;
-    if (rota === "triagem" || rota === "detalhe") {
+    if (rota === "distribuicao" || rota === "detalhe") {
       var pendente = null;
       $.each(lista, function (_, o) {
         if (!pendente && o.estado === "reportada") pendente = o;
@@ -268,7 +264,7 @@
 
   function prepararDadosOcorrencias(rota, params) {
     var id = params && params.id;
-    var rotasDetalhe = { ocorrencia: true, acompanhar: true, detalhe: true, triagem: true };
+    var rotasDetalhe = { ocorrencia: true, acompanhar: true, detalhe: true, distribuicao: true };
     var rotasLista = {
       inicio: ZELA.app === "publico" || ZELA.app === "cidadao",
       mapa: true,

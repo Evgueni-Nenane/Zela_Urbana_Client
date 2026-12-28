@@ -127,7 +127,7 @@
     if ($aberto.length) {
       $aberto.text(emAberto);
       $("[data-kpi-aberto-meta]").text(
-        contagens.PENDING + " reportadas · " + contagens.IN_PROGRESS + " em resolução"
+        contagens.PENDING + " recebidas · " + contagens.IN_PROGRESS + " em acompanhamento"
       );
       $("[data-kpi-resolucao]").text(contagens.IN_PROGRESS);
       $("[data-kpi-resolvidas]").text(contagens.RESOLVED);

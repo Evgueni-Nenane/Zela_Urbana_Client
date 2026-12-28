@@ -104,17 +104,17 @@
     var total = lista.length;
     var acompanhamento = 0;
     var resolvidas = 0;
-    var triagem = 0;
+    var recebidas = 0;
     $.each(lista, function (_, o) {
       if (o.estado === "resolvida") resolvidas += 1;
-      else if (o.estado === "reportada") triagem += 1;
+      else if (o.estado === "reportada") recebidas += 1;
       else if (o.estado === "resolucao") acompanhamento += 1;
     });
     var $resumo = $(".cidadao-resumo > div strong");
     $resumo.eq(0).text(total);
     $resumo.eq(1).text(acompanhamento);
     $resumo.eq(2).text(resolvidas);
-    $resumo.eq(3).text(triagem);
+    $resumo.eq(3).text(recebidas);
 
     $lista.empty();
     if (!lista.length) {
@@ -126,7 +126,7 @@
       return;
     }
 
-    var passos = ["Registada", "Triagem", "Resolução", "Encerrada"];
+    var passos = ["Registada", "Recebida", "Em acompanhamento", "Encerrada"];
     var indiceActual = { reportada: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
     $.each(lista, function (_, o) {
       var href = util.hrefRota("acompanhar", { id: o.id });
@@ -196,8 +196,8 @@
     });
     $("[data-contagem-fila]").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
     $(".escopo__nota").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
-    var podeTriar = ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
-      ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE", "TRIAGE_OCCURRENCE"]);
+    var podeDistribuir = ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
+      ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE"]);
     $corpos.each(function () {
       var $tbody = $(this);
       var lista = rota === "fila" ? ordenadasFila : ordenadasFila.slice(0, 5);
@@ -239,9 +239,9 @@
         $linha.append($("<td>").addClass("num").attr("data-label", "Dias")
           .append($("<strong>").text(o.diasAberto)));
         var $acoes = $("<span>").addClass("flex");
-        if (podeTriar) {
+        if (podeDistribuir) {
           $acoes.append($("<a>").addClass("btn btn--pequeno btn--texto")
-            .attr("href", util.hrefRota("triagem", { id: o.id })).text("Triagem"));
+            .attr("href", util.hrefRota("distribuicao", { id: o.id })).text("Distribuir"));
         }
         $acoes.append($("<a>").addClass("btn btn--pequeno btn--secundario")
           .attr("href", util.hrefRota("detalhe", { id: o.id })).text("Abrir"));
@@ -265,7 +265,7 @@
     if (ZELA.detalhe && ZELA.detalhe.mostrarVazio) ZELA.detalhe.mostrarVazio(rota, params);
     if (ZELA.publicoAgregados && ZELA.publicoAgregados.preparar) ZELA.publicoAgregados.preparar(rota, params);
     if (ZELA.entidadePainel && ZELA.entidadePainel.preparar) ZELA.entidadePainel.preparar(rota, params);
-    if (ZELA.triagem && ZELA.triagem.preparar) ZELA.triagem.preparar();
+    if (ZELA.distribuicao && ZELA.distribuicao.preparar) ZELA.distribuicao.preparar();
     if (ZELA.detalhe && ZELA.detalhe.injetarAcoes) ZELA.detalhe.injetarAcoes();
   }
 
