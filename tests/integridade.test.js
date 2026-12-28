@@ -175,3 +175,123 @@ test("os fragmentos privados usam rotas canónicas com prefixo da sua área", ()
   );
   assert.ok(publicoConfirmacao.includes("app/index.html#/cidadao/acompanhar"));
 });
+
+test("as páginas operacionais não repetem blocos tutoriais nem duplicam estrutura", () => {
+  const paginas = [
+    "paginas/admin/derivacoes.html",
+    "paginas/entidade/detalhe.html",
+    "paginas/entidade/distribuicao.html",
+    "paginas/admin/entidades.html"
+  ];
+  const proibidos = [
+    "Como o âmbito afecta o acesso",
+    "Visível apenas para utilizadores com acesso",
+    "As acções disponíveis dependem das permissões da conta",
+    "Cada entidade organiza as suas derivações"
+  ];
+  for (const relativo of paginas) {
+    const conteudo = fs.readFileSync(path.join(raiz, relativo), "utf8");
+    for (const frase of proibidos) {
+      assert.ok(!conteudo.includes(frase), `${relativo} não deve conter "${frase}"`);
+    }
+  }
+  assert.equal(
+    fs.existsSync(path.join(raiz, "paginas", "entidade", "estrutura.html")),
+    false,
+    "estrutura e derivações devem partilhar o mesmo fragmento"
+  );
+  const router = fs.readFileSync(
+    path.join(raiz, "assets", "js", "nucleo", "router.js"),
+    "utf8"
+  );
+  assert.match(router, /estrutura:\s*\{\s*arquivo:\s*"admin\/derivacoes"/);
+});
+
+test("a mesa de distribuição usa lista dinâmica e preserva o contexto", () => {
+  const html = fs.readFileSync(
+    path.join(raiz, "paginas", "entidade", "distribuicao.html"),
+    "utf8"
+  );
+  assert.ok(html.includes("data-pagina-distribuicao"));
+  assert.ok(html.includes("data-distribuicao-lista"));
+  assert.ok(html.includes("data-filtro-distribuicao=\"texto\""));
+  assert.ok(html.includes("data-filtro-distribuicao=\"categoria\""));
+  assert.ok(html.includes("data-cartao-distribuicao"));
+  assert.ok(html.includes("data-recusas-distribuicao"));
+  assert.ok(!/<tbody[\s\S]*data-distribuicao/i.test(html));
+
+  const js = fs.readFileSync(
+    path.join(raiz, "assets", "js", "entidade", "distribuicao.js"),
+    "utf8"
+  );
+  for (const trecho of [
+    "data-distribuicao-item",
+    "salvarScrollLista",
+    "estado.scrollLista",
+    "irParaProxima",
+    "rolar: false",
+    "refusalReason",
+    "refusalDetails"
+  ]) {
+    assert.ok(js.includes(trecho), `distribuicao.js deve preservar ${trecho}`);
+  }
+});
+
+test("a adição múltipla de âmbitos usa o lote atómico e mostra conflitos", () => {
+  const api = fs.readFileSync(
+    path.join(raiz, "assets", "js", "api", "institucional.js"),
+    "utf8"
+  );
+  assert.ok(api.includes("/scopes/batch"));
+  assert.ok(api.includes("api.adicionarEscoposEntidade"));
+  assert.ok(api.includes("api.adicionarEscoposDerivacao"));
+
+  const escopos = fs.readFileSync(
+    path.join(raiz, "assets", "js", "admin", "escopos.js"),
+    "utf8"
+  );
+  for (const trecho of [
+    "data-escopo-pesquisa",
+    "data-escopo-opcao",
+    "type: \"checkbox\"",
+    "data-escopo-todos",
+    "data-escopo-copiar",
+    "data-escopo-limpar",
+    "marcarConflitos",
+    "mensagemConflitos"
+  ]) {
+    assert.ok(escopos.includes(trecho), `escopos.js deve ter ${trecho}`);
+  }
+
+  const entidades = fs.readFileSync(
+    path.join(raiz, "assets", "js", "admin", "entidades.js"),
+    "utf8"
+  );
+  assert.ok(entidades.includes("adicionarEscoposEntidade"));
+  assert.ok(entidades.includes("resultado.conflicts"));
+  assert.ok(entidades.includes("resultado.entity"));
+
+  const derivacoes = fs.readFileSync(
+    path.join(raiz, "assets", "js", "admin", "derivacoes.js"),
+    "utf8"
+  );
+  assert.ok(derivacoes.includes("adicionarEscoposDerivacao"));
+  assert.ok(derivacoes.includes("resultado.derivation"));
+  assert.ok(derivacoes.includes("permitirCopiaEntidade: true"));
+});
+
+test("o reencaminhamento é moderado por permissão e ignora derivações inactivas", () => {
+  const encaminhamento = fs.readFileSync(
+    path.join(raiz, "assets", "js", "ocorrencias", "encaminhamento.js"),
+    "utf8"
+  );
+  const detalhe = fs.readFileSync(
+    path.join(raiz, "assets", "js", "ocorrencias", "detalhe.js"),
+    "utf8"
+  );
+  assert.ok(encaminhamento.includes("temPermissao(\"FORWARD_OCCURRENCE\")"));
+  assert.ok(encaminhamento.includes("derivacao.active !== false"));
+  assert.ok(encaminhamento.includes("ZELA.encaminhamento = {"));
+  assert.ok(detalhe.includes("ZELA.encaminhamento.podeReencaminhar(o)"));
+  assert.ok(!detalhe.includes("return Boolean(user.responsibleId)"));
+});

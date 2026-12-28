@@ -33,45 +33,17 @@
     </div>
 
     <section class="cartao cartao--papel detalhe-relato" aria-labelledby="relato-entidade">
-      <div class="cartao__topo">
-        <div>
-          <span class="rotulo">Relato do cidadão</span>
-          <h2 class="cartao__titulo" id="relato-entidade">O que foi descrito</h2>
-        </div>
-        <span class="selo selo--neutro" data-galeria-contagem>Sem fotografias</span>
-      </div>
+      <h2 class="cartao__titulo" id="relato-entidade">Descrição</h2>
       <p class="detalhe-descricao margem-topo" data-campo="descricao">Seleccione uma ocorrência na fila para consultar os detalhes.</p>
     </section>
 
     <section class="detalhe-fotos" aria-labelledby="fotos-entidade">
       <div class="cartao__topo">
-        <div>
-          <span class="rotulo">Anexos</span>
-          <h2 class="cartao__titulo" id="fotos-entidade">Fotografias enviadas pelo cidadão</h2>
-        </div>
-        <span class="texto-fraco texto-pequeno">Abrir para ampliar</span>
+        <h2 class="cartao__titulo" id="fotos-entidade">Fotografias</h2>
+        <span class="selo selo--neutro" data-galeria-contagem>Sem fotografias</span>
       </div>
       <div class="galeria galeria--larga margem-topo" data-galeria-detalhe></div>
     </section>
-
-    <div class="entidade-grade">
-      <div class="cartao">
-        <span class="rotulo">Entidade</span>
-        <strong class="margem-topo" data-campo="entidade">—</strong>
-      </div>
-      <div class="cartao">
-        <span class="rotulo">Derivação</span>
-        <strong class="margem-topo" data-campo="derivacao">—</strong>
-      </div>
-      <div class="cartao">
-        <span class="rotulo">Contacto da derivação</span>
-        <strong class="margem-topo" data-campo="derivacaoContacto">—</strong>
-      </div>
-      <div class="cartao">
-        <span class="rotulo">Dias em aberto</span>
-        <strong class="margem-topo" data-campo="diasAberto">—</strong>
-      </div>
-    </div>
 
     <form class="cartao actualizacao formulario" data-form-resposta hidden>
       <div class="cartao__topo">
@@ -137,13 +109,8 @@
     </div>
 
     <div class="cartao">
-      <div class="cartao__topo">
-        <div>
-          <h2 class="cartao__titulo">Histórico da ocorrência</h2>
-          <p class="cartao__nota">Visível apenas para utilizadores com acesso à ocorrência.</p>
-        </div>
-      </div>
-      <div class="timeline" data-historico></div>
+      <h2 class="cartao__titulo">Histórico da ocorrência</h2>
+      <div class="timeline margem-topo" data-historico></div>
     </div>
   </div>
 
@@ -176,14 +143,13 @@
           <dd data-campo="routing">—</dd>
         </div>
       </dl>
-      <p class="cartao__nota margem-topo">A entidade responde à atribuição e pode reencaminhar a ocorrência para outra derivação ou entidade elegível.</p>
     </div>
 
     <div class="cartao" data-whatsapp-partilha hidden>
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Partilhar por WhatsApp</h2>
-          <p class="cartao__nota">Contacto institucional da derivação activa.</p>
+          <p class="cartao__nota">Contacto institucional da derivação.</p>
         </div>
       </div>
       <p class="texto-pequeno margem-topo" data-whatsapp-destino>—</p>
@@ -239,11 +205,6 @@
       </dl>
     </div>
 
-    <div class="cartao cartao--papel">
-      <h2 class="cartao__titulo">Acesso</h2>
-      <p class="cartao__nota margem-topo">As acções disponíveis dependem das permissões da conta. O histórico de estados fica registado com data e autor.</p>
-      <a class="btn btn--secundario btn--bloco margem-topo" href="#/entidade/fila">Voltar à fila</a>
-    </div>
   </aside>
 </div>
 

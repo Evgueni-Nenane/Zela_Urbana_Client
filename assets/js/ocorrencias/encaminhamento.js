@@ -21,17 +21,11 @@
     if (!o) return false;
     if (ZELA.sessao && ZELA.sessao.temPermissao &&
         ZELA.sessao.temPermissao("MANAGE_OCCURRENCES")) return true;
-    if (!ZELA.sessao || !ZELA.sessao.temAlgumaPermissao) return false;
-    if (!ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "FORWARD_OCCURRENCE"])) return false;
+    if (!ZELA.sessao || !ZELA.sessao.temPermissao) return false;
+    if (!ZELA.sessao.temPermissao("FORWARD_OCCURRENCE")) return false;
     var user = ZELA.sessao.utilizador() || {};
-    if (user.derivationId && o.derivationId != null) {
-      return Number(user.derivationId) === Number(o.derivationId);
-    }
-    return Boolean(user.responsibleId);
-  }
-
-  function podeReencaminharOcorrencia(o) {
-    return podeReencaminhar(o);
+    return Boolean(user.derivationId && o.derivationId != null &&
+      Number(user.derivationId) === Number(o.derivationId));
   }
 
   function aplicarTipo($form) {
@@ -59,7 +53,7 @@
     window.ZelaAPI.derivacoesEntidade(o.responsibleEntityId)
       .done(function (lista) {
         var opcoes = $.grep($.isArray(lista) ? lista : [], function (derivacao) {
-          return Number(derivacao.id) !== Number(o.derivationId);
+          return Number(derivacao.id) !== Number(o.derivationId) && derivacao.active !== false;
         });
         $select.empty();
         if (!opcoes.length) {
@@ -136,6 +130,7 @@
         if (String($form.find("[name='entidadeDestino']").val()) !== String(entidadeId)) return;
         $select.empty().append($("<option>").val("").text("Automática (derivação elegível)"));
         $.each($.isArray(lista) ? lista : [], function (_, derivacao) {
+          if (derivacao.active === false) return;
           $select.append(
             $("<option>").val(derivacao.id).text(derivacao.name || ("Derivação #" + derivacao.id))
           );
@@ -268,6 +263,6 @@
 
   ZELA.encaminhamento = {
     abrir: abrirDialogo,
-    podeReencaminhar: podeReencaminharOcorrencia
+    podeReencaminhar: podeReencaminhar
   };
 })(window, jQuery);

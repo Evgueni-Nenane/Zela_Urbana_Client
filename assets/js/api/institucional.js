@@ -25,6 +25,9 @@
   function adicionarEscopoEntidade(id, dados) {
     return api.pedido("POST", "/responsible-entities/" + enc(id) + "/scopes", dados);
   }
+  function adicionarEscoposEntidade(id, scopes) {
+    return api.pedido("POST", "/responsible-entities/" + enc(id) + "/scopes/batch", { scopes: scopes });
+  }
   function removerEscopoEntidade(id, scopeId) {
     return api.pedido("DELETE", "/responsible-entities/" + enc(id) + "/scopes/" + enc(scopeId));
   }
@@ -43,6 +46,9 @@
   function removerDerivacao(id) { return api.pedido("DELETE", "/derivations/" + enc(id)); }
   function adicionarEscopoDerivacao(id, dados) {
     return api.pedido("POST", "/derivations/" + enc(id) + "/scopes", dados);
+  }
+  function adicionarEscoposDerivacao(id, scopes) {
+    return api.pedido("POST", "/derivations/" + enc(id) + "/scopes/batch", { scopes: scopes });
   }
   function removerEscopoDerivacao(id, scopeId) {
     return api.pedido("DELETE", "/derivations/" + enc(id) + "/scopes/" + enc(scopeId));
@@ -88,6 +94,7 @@
   api.criarEntidade = criarEntidade;
   api.atualizarEntidade = atualizarEntidade;
   api.adicionarEscopoEntidade = adicionarEscopoEntidade;
+  api.adicionarEscoposEntidade = adicionarEscoposEntidade;
   api.removerEscopoEntidade = removerEscopoEntidade;
   api.derivacoesEntidade = derivacoesEntidade;
   api.criarDerivacaoEntidade = criarDerivacaoEntidade;
@@ -95,6 +102,7 @@
   api.atualizarDerivacao = atualizarDerivacao;
   api.removerDerivacao = removerDerivacao;
   api.adicionarEscopoDerivacao = adicionarEscopoDerivacao;
+  api.adicionarEscoposDerivacao = adicionarEscoposDerivacao;
   api.removerEscopoDerivacao = removerEscopoDerivacao;
   api.listarUtilizadores = listarUtilizadores;
   api.obterUtilizador = obterUtilizador;

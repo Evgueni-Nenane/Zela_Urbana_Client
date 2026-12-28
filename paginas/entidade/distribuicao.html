@@ -1,9 +1,8 @@
 <!-- </body> -->
 <div class="entidade-topo">
   <div>
-    <p class="rotulo">Distribuição e encaminhamento</p>
-    <h1>Distribuir ocorrência</h1>
-    <p>Consulte os dados reais da ocorrência, atribua a entidade responsável e acompanhe o histórico de atribuições.</p>
+    <p class="rotulo">Distribuição</p>
+    <h1>Mesa de distribuição</h1>
   </div>
   <a class="btn btn--secundario" href="#/entidade/fila">
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
@@ -11,102 +10,86 @@
   </a>
 </div>
 
-<div class="distribuicao-grade" data-detalhe data-pagina-distribuicao>
+<div class="distribuicao-mesa" data-detalhe data-pagina-distribuicao>
+  <aside class="distribuicao-lista cartao" aria-label="Ocorrências pendentes de distribuição">
+    <div class="distribuicao-lista__topo">
+      <div class="flex flex--entre">
+        <h2 class="cartao__titulo">Pendentes</h2>
+        <span class="contagem" data-contagem-distribuicao>0</span>
+      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Pesquisar</span>
+        <input class="input" type="search" data-filtro-distribuicao="texto"
+          placeholder="Protocolo, título, bairro…">
+      </label>
+      <label class="campo">
+        <span class="campo__rotulo">Categoria</span>
+        <select class="select" data-filtro-categoria data-filtro-distribuicao="categoria">
+          <option value="todas">Todas as categorias</option>
+        </select>
+      </label>
+    </div>
+    <div class="distribuicao-lista__itens" data-distribuicao-lista>
+      <p class="texto-suave texto-pequeno">A carregar ocorrências…</p>
+    </div>
+  </aside>
+
   <div class="distribuicao-ficha">
     <div class="cartao">
       <div class="distribuicao-ficha__topo">
         <span data-campo="estado">—</span>
         <span class="mono" data-campo="protocolo">—</span>
       </div>
-      <h2 class="margem-topo" data-campo="titulo">Ocorrência para distribuição</h2>
+      <h2 class="margem-topo" data-campo="titulo">Ocorrência</h2>
       <div class="detalhe-meta margem-topo">
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg" data-campo="icone-categoria"></use></svg><span data-campo="categoria">—</span></span>
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-road"></use></svg><span data-campo="rua">—</span></span>
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-location-dot"></use></svg><span data-campo="bairro">—</span></span>
         <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg><span data-campo="data">—</span></span>
       </div>
-      <p class="detalhe-descricao margem-topo" data-campo="descricao">Seleccione uma ocorrência para consultar os detalhes.</p>
+      <p class="detalhe-descricao margem-topo" data-campo="descricao">—</p>
 
       <section class="margem-topo" aria-labelledby="fotos-distribuicao">
         <div class="cartao__topo">
-          <div>
-            <h2 class="cartao__titulo" id="fotos-distribuicao">Fotografias</h2>
-            <p class="cartao__nota" data-galeria-contagem>Sem fotografias</p>
-          </div>
+          <h2 class="cartao__titulo" id="fotos-distribuicao">Fotografias</h2>
+          <span class="texto-fraco texto-pequeno" data-galeria-contagem>Sem fotografias</span>
         </div>
         <div class="galeria" data-galeria-detalhe></div>
       </section>
     </div>
 
     <div class="cartao">
-      <div class="cartao__topo">
-        <div>
-          <h2 class="cartao__titulo">Atribuição actual</h2>
-          <p class="cartao__nota">Entidade e derivação actualmente associadas à ocorrência.</p>
-        </div>
-      </div>
-      <dl class="margem-topo">
-        <div class="detalhe-linha">
-          <dt>Entidade responsável</dt>
-          <dd data-campo="entidade">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Derivação</dt>
-          <dd data-campo="derivacao">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Observação de encaminhamento</dt>
-          <dd data-campo="routing">—</dd>
-        </div>
-      </dl>
+      <h2 class="cartao__titulo">Localização</h2>
+      <div class="mapa mapa--detalhe" data-mapa-detalhe role="application"
+        aria-label="Mapa da ocorrência em distribuição"></div>
     </div>
 
     <div class="cartao">
-      <div class="cartao__topo">
-        <div>
-          <h2 class="cartao__titulo">Localização</h2>
-          <p class="cartao__nota">Localização da ocorrência.</p>
-        </div>
-      </div>
-      <div class="mapa mapa--detalhe" data-mapa-detalhe role="application" aria-label="Mapa da ocorrência em distribuição"></div>
-    </div>
-
-    <div class="cartao">
-      <div class="cartao__topo">
-        <div>
-          <h2 class="cartao__titulo">Histórico de atribuições</h2>
-          <p class="cartao__nota">Registo das atribuições a entidades e do resultado de cada resposta.</p>
-        </div>
-      </div>
+      <h2 class="cartao__titulo">Histórico de atribuições</h2>
       <dl class="margem-topo" data-distribuicao-atribuicoes></dl>
     </div>
 
     <div class="cartao">
-      <div class="cartao__topo">
-        <div>
-          <h2 class="cartao__titulo">Histórico de estados</h2>
-          <p class="cartao__nota">Cada alteração de estado fica registada com data e utilizador.</p>
-        </div>
-      </div>
+      <h2 class="cartao__titulo">Histórico de estados</h2>
       <div class="timeline margem-topo" data-historico></div>
     </div>
   </div>
 
-  <div class="distribuicao-formulario">
-    <div class="cartao cartao--papel" data-cartao-distribuicao>
-      <h2 class="cartao__titulo">Distribuir ocorrência</h2>
-      <p class="cartao__nota margem-topo">Escolha uma entidade elegível para a categoria e localização da ocorrência, ou execute a distribuição automática.</p>
+  <aside class="distribuicao-acoes">
+    <div class="cartao" data-cartao-distribuicao hidden>
+      <h2 class="cartao__titulo">Atribuir entidade</h2>
 
       <form class="formulario margem-topo" data-form-escolher-entidade>
         <label class="campo">
-          <span class="campo__rotulo">Entidade responsável</span>
+          <span class="campo__rotulo">Entidade responsável *</span>
           <select class="select" name="responsibleEntityId" required>
             <option value="">A carregar entidades…</option>
           </select>
           <span class="campo__ajuda" data-ajuda-entidades></span>
         </label>
+        <div class="distribuicao-recusas" data-recusas-distribuicao hidden></div>
         <div class="acoes">
-          <button class="btn" type="submit">Atribuir entidade</button>
+          <button class="btn btn--bloco" type="submit">Atribuir e próximo</button>
         </div>
       </form>
 
@@ -118,13 +101,26 @@
       </div>
     </div>
 
-    <div class="aviso">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg>
-      <span>A entidade responde à atribuição. O reencaminhamento institucional e as acções disponíveis dependem das permissões da conta.</span>
-    </div>
+    <p class="aviso" data-aviso-distribuicao hidden></p>
 
-    <div class="acoes">
-      <a class="btn btn--secundario" href="#/entidade/detalhe" data-campo="link-ficha" hidden>Abrir ficha da ocorrência</a>
+    <div class="cartao">
+      <h2 class="cartao__titulo">Atribuição actual</h2>
+      <dl class="margem-topo">
+        <div class="detalhe-linha">
+          <dt>Entidade responsável</dt>
+          <dd data-campo="entidade">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Derivação</dt>
+          <dd data-campo="derivacao">—</dd>
+        </div>
+        <div class="detalhe-linha">
+          <dt>Observação</dt>
+          <dd data-campo="routing">—</dd>
+        </div>
+      </dl>
+      <a class="btn btn--secundario btn--bloco margem-topo" href="#/entidade/detalhe"
+        data-campo="link-ficha" hidden>Abrir ficha da ocorrência</a>
     </div>
-  </div>
+  </aside>
 </div>

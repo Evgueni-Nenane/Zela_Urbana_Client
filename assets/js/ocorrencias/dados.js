@@ -250,9 +250,25 @@
     return $pronto.promise();
   }
 
+  function ordenarPendentesDistribuicao(lista) {
+    return $.grep(lista || [], function (o) {
+      return o.estado === "reportada" && !o.responsibleEntityId;
+    }).sort(function (a, b) {
+      var registoA = Number(a.registoMs);
+      var registoB = Number(b.registoMs);
+      if (!isFinite(registoA)) registoA = 0;
+      if (!isFinite(registoB)) registoB = 0;
+      if (registoA !== registoB) return registoA - registoB;
+      return String(a.id).localeCompare(String(b.id));
+    });
+  }
+
   function escolherOcorrenciaParaDetalhe(lista, rota) {
     if (!lista || !lista.length) return null;
-    if (rota === "distribuicao" || rota === "detalhe") {
+    if (rota === "distribuicao") {
+      return ordenarPendentesDistribuicao(lista)[0] || null;
+    }
+    if (rota === "detalhe") {
       var pendente = null;
       $.each(lista, function (_, o) {
         if (!pendente && o.estado === "reportada") pendente = o;
@@ -273,6 +289,25 @@
       "painel-todas": true,
       fila: true
     };
+    if (rota === "distribuicao") {
+      if (!ZELA.sessao.activa()) return $.Deferred().resolve(null).promise();
+      return carregarOcorrenciasApi(rota).then(function () {
+        if (id) return carregarOcorrenciaApi(id, rota);
+        var todas = $.map(ZELA.ocorrenciasTodas || ZELA.ocorrencias || {},
+          function (o) { return o; });
+        var escolhida = escolherOcorrenciaParaDetalhe(todas, rota);
+        if (!escolhida) return null;
+        if (params) params.id = escolhida.id;
+        try {
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(null, "", util.hrefRota(rota, { id: escolhida.id }));
+          }
+        } catch (erro) {
+          /* o endereço mantém-se; a ocorrência escolhida continua visível */
+        }
+        return carregarOcorrenciaApi(escolhida.id, rota);
+      });
+    }
     if (rotasDetalhe[rota]) {
       if (id) return carregarOcorrenciaApi(id, rota);
       if (rota === "ocorrencia" && ZELA.app === "publico") {

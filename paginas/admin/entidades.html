@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Estrutura</p>
     <h1>Entidades responsáveis</h1>
-    <p>Entidades que respondem pelas ocorrências na plataforma, com contacto, chefe, categorias e âmbito territorial.</p>
   </div>
   <button class="btn" type="button" data-nova-entidade>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
@@ -13,7 +12,6 @@
 
 <div class="fita">
   <span><strong data-total-entidades>0</strong> entidades registadas</span>
-  <span class="texto-fraco">Cada entidade organiza as suas derivações e utilizadores.</span>
 </div>
 
 <article class="cartao cartao--plano">
@@ -94,12 +92,12 @@
   </div>
 </dialog>
 
-<dialog class="dialogo" id="dialogo-escopo-entidade" aria-labelledby="titulo-escopo-entidade">
+<dialog class="dialogo dialogo--largo" id="dialogo-escopo-entidade" aria-labelledby="titulo-escopo-entidade">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
         <span class="rotulo">Âmbito territorial</span>
-        <h2 id="titulo-escopo-entidade">Adicionar âmbito</h2>
+        <h2 id="titulo-escopo-entidade">Adicionar âmbitos</h2>
         <p class="texto-pequeno texto-suave" data-nome-escopo-entidade>—</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
@@ -108,14 +106,17 @@
     </div>
 
     <form class="formulario" data-form-escopo-entidade novalidate>
-      <div data-escopo-territorio-container></div>
       <div class="fieldset">
         <span class="campo__rotulo">Âmbitos actuais</span>
         <div class="escopo-tags" data-escopos-actuais></div>
       </div>
+      <div class="fieldset">
+        <span class="campo__rotulo">Adicionar âmbitos</span>
+        <div data-escopo-territorio-container></div>
+      </div>
       <p class="aviso aviso--erro" data-erro-escopo-entidade hidden></p>
       <div class="acoes">
-        <button class="btn" type="submit">Adicionar âmbito</button>
+        <button class="btn" type="submit">Adicionar seleccionados</button>
         <button class="btn btn--texto" type="button" data-fechar>Cancelar</button>
       </div>
     </form>

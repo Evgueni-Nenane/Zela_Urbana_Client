@@ -348,6 +348,34 @@
     });
   }
 
+  function contextoEscopoDerivacao(derivacao) {
+    var entidade = derivacao ? encontrarEntidade(derivacao.responsibleEntityId) : null;
+    var irmaos = [];
+    if (derivacao) {
+      $.each(estado.derivacoes[derivacao.responsibleEntityId] || [], function (_, irma) {
+        if (Number(irma.id) !== Number(derivacao.id)) {
+          irmaos = irmaos.concat(irma.scopes || []);
+        }
+      });
+    }
+    return {
+      existentes: derivacao ? (derivacao.scopes || []) : [],
+      irmaos: irmaos,
+      entidadeEscopos: entidade ? (entidade.scopes || []) : [],
+      exigirConteudoEntidade: true,
+      permitirCopiaEntidade: true
+    };
+  }
+
+  function montarPickerDerivacao($bloco, derivacao) {
+    if (!derivacao) {
+      $bloco.empty().append($("<p>").addClass("texto-suave texto-pequeno")
+        .text("Escolha uma derivação para gerir os seus âmbitos."));
+      return;
+    }
+    admin.escopos.montar($bloco, contextoEscopoDerivacao(derivacao));
+  }
+
   function preencherSelectDerivacoes($select, seleccionada) {
     $select.empty().append($("<option>").val("").text("Escolher derivação"));
     $.each(todasDerivacoes(), function (_, derivacao) {
@@ -365,8 +393,9 @@
     $form.find(".campo--erro").removeClass("campo--erro");
     $dialogo.find("[data-erro-escopo-derivacao]").prop("hidden", true).text("");
     preencherSelectDerivacoes($form.find("[name='derivacaoEscopo']"), id || "");
-    renderizarEscoposDerivacao(derivacaoSelecionadaEscopo());
-    admin.escopos.montar($form.find("[data-escopo-derivacao-container]"));
+    var derivacao = derivacaoSelecionadaEscopo();
+    renderizarEscoposDerivacao(derivacao);
+    montarPickerDerivacao($form.find("[data-escopo-derivacao-container]"), derivacao);
     if (!$dialogo[0].open) $dialogo[0].showModal();
   }
 
@@ -460,7 +489,9 @@
   $(document).on("change", "#dialogo-escopo-derivacao [name='derivacaoEscopo']", function () {
     var $form = $(this).closest("form");
     $form.find("[data-erro-escopo-derivacao]").prop("hidden", true).text("");
-    renderizarEscoposDerivacao(derivacaoSelecionadaEscopo());
+    var derivacao = derivacaoSelecionadaEscopo();
+    renderizarEscoposDerivacao(derivacao);
+    montarPickerDerivacao($form.find("[data-escopo-derivacao-container]"), derivacao);
   });
 
   $(document).on("submit", "[data-form-escopo-derivacao]", function (evento) {
@@ -469,6 +500,7 @@
     var $dialogo = $form.closest("dialog");
     var derivacao = derivacaoSelecionadaEscopo();
     var $erro = $dialogo.find("[data-erro-escopo-derivacao]");
+    var $bloco = $form.find("[data-escopo-derivacao-container]");
     $erro.prop("hidden", true).text("");
     if (!derivacao) {
       $erro.text("Escolha a derivação onde quer adicionar o âmbito.").prop("hidden", false);
@@ -478,24 +510,33 @@
       $erro.text("Apenas o chefe da entidade pode gerir a estrutura organizacional.").prop("hidden", false);
       return;
     }
-    var payload = admin.escopos.ler($form.find("[data-escopo-derivacao-container]"));
-    if (!payload) {
-      $form.find("[data-territorio='province']").closest(".campo").addClass("campo--erro");
-      $erro.text("Escolha pelo menos a província do âmbito.").prop("hidden", false);
+    var payload = admin.escopos.ler($bloco);
+    if (!payload || !payload.length) {
+      $bloco.addClass("campo--erro");
+      $erro.text("Seleccione pelo menos um âmbito territorial.").prop("hidden", false);
       return;
     }
+    $bloco.removeClass("campo--erro");
     var $botao = $form.find("button[type='submit']");
     $botao.prop("disabled", true);
-    API.adicionarEscopoDerivacao(derivacao.id, payload)
-      .done(function (actualizada) {
+    API.adicionarEscoposDerivacao(derivacao.id, payload)
+      .done(function (resultado) {
+        if (resultado.conflicts && resultado.conflicts.length) {
+          admin.escopos.marcarConflitos($bloco, resultado.conflicts);
+          $erro.text(admin.escopos.mensagemConflitos(resultado.conflicts)).prop("hidden", false);
+          return;
+        }
+        var actualizada = resultado.derivation;
         estado.derivacoes[derivacao.responsibleEntityId] = $.map(
           estado.derivacoes[derivacao.responsibleEntityId] || [],
           function (item) { return Number(item.id) === Number(actualizada.id) ? actualizada : item; }
         );
         renderizarEscoposDerivacao(actualizada);
         renderizarGrupos();
-        admin.escopos.montar($form.find("[data-escopo-derivacao-container]"));
-        admin.toast("Âmbito adicionado.");
+        montarPickerDerivacao($bloco, actualizada);
+        admin.toast(resultado.added === 1
+          ? "Âmbito adicionado."
+          : resultado.added + " âmbitos adicionados.");
       })
       .fail(function (xhr) {
         $erro.text(API.mensagemErro(xhr)).prop("hidden", false);
@@ -521,6 +562,10 @@
         );
         renderizarEscoposDerivacao(actualizada);
         renderizarGrupos();
+        var $dialogo = $("#dialogo-escopo-derivacao");
+        if ($dialogo.length && $dialogo[0].open) {
+          montarPickerDerivacao($dialogo.find("[data-escopo-derivacao-container]"), actualizada);
+        }
         admin.toast("Âmbito removido.");
       })
       .fail(function (xhr) {

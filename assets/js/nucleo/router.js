@@ -29,7 +29,7 @@
       fila: { arquivo: "entidade/fila", titulo: "Ocorrências" },
       detalhe: { arquivo: "entidade/detalhe", titulo: "Detalhe da ocorrência" },
       distribuicao: { arquivo: "entidade/distribuicao", titulo: "Distribuição e encaminhamento" },
-      estrutura: { arquivo: "entidade/estrutura", titulo: "Estrutura e derivações" },
+      estrutura: { arquivo: "admin/derivacoes", titulo: "Estrutura e derivações" },
       perfis: { arquivo: "entidade/perfis", titulo: "Perfis e permissões" },
       utilizadores: { arquivo: "entidade/utilizadores", titulo: "Utilizadores" },
       mapa: { arquivo: "entidade/mapa", titulo: "Mapa público" }

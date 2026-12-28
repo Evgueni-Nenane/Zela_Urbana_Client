@@ -160,7 +160,9 @@
     $dialogo.data("entidade-id", entidade.id);
     $dialogo.find("[data-nome-escopo-entidade]").text(entidade.name || "—");
     $dialogo.find("[data-erro-escopo-entidade]").prop("hidden", true).text("");
-    admin.escopos.montar($dialogo.find("[data-escopo-territorio-container]"));
+    admin.escopos.montar($dialogo.find("[data-escopo-territorio-container]"), {
+      existentes: entidade.scopes || []
+    });
     renderizarEscoposDialogo(entidade);
     if (!$dialogo[0].open) $dialogo[0].showModal();
   }
@@ -261,24 +263,33 @@
     var $dialogo = $form.closest("dialog");
     var id = $dialogo.data("entidade-id");
     var $erro = $dialogo.find("[data-erro-escopo-entidade]");
-    var payload = admin.escopos.ler($form.find("[data-escopo-territorio-container]"));
+    var $bloco = $form.find("[data-escopo-territorio-container]");
+    var payload = admin.escopos.ler($bloco);
     $erro.prop("hidden", true).text("");
-    if (!payload) {
-      $form.find("[data-territorio='province']").closest(".campo").addClass("campo--erro");
-      $erro.text("Escolha pelo menos a província do âmbito.").prop("hidden", false);
+    if (!payload || !payload.length) {
+      $bloco.addClass("campo--erro");
+      $erro.text("Seleccione pelo menos um âmbito territorial.").prop("hidden", false);
       return;
     }
+    $bloco.removeClass("campo--erro");
     var $botao = $form.find("button[type='submit']");
     $botao.prop("disabled", true);
-    API.adicionarEscopoEntidade(id, payload)
-      .done(function (actualizada) {
+    API.adicionarEscoposEntidade(id, payload)
+      .done(function (resultado) {
+        if (resultado.conflicts && resultado.conflicts.length) {
+          admin.escopos.marcarConflitos($bloco, resultado.conflicts);
+          $erro.text(admin.escopos.mensagemConflitos(resultado.conflicts)).prop("hidden", false);
+          return;
+        }
+        var actualizada = resultado.entity;
         var idx = $.map(entidadesLista, function (e, i) { return Number(e.id) === Number(id) ? i : null; })[0];
         if (idx !== undefined && idx !== null) entidadesLista[idx] = actualizada;
         renderizarEntidades();
         renderizarEscoposDialogo(actualizada);
-        $form.find("[data-escopo-territorio-container]").empty();
-        admin.escopos.montar($form.find("[data-escopo-territorio-container]"));
-        admin.toast("Âmbito adicionado.");
+        admin.escopos.montar($bloco, { existentes: actualizada.scopes || [] });
+        admin.toast(resultado.added === 1
+          ? "Âmbito adicionado."
+          : resultado.added + " âmbitos adicionados.");
       })
       .fail(function (xhr) {
         $erro.text(API.mensagemErro(xhr)).prop("hidden", false);
@@ -298,9 +309,13 @@
         var idx = $.map(entidadesLista, function (e, i) { return Number(e.id) === Number(entidadeId) ? i : null; })[0];
         if (idx !== undefined && idx !== null) entidadesLista[idx] = actualizada;
         renderizarEntidades();
-        if ($("#dialogo-escopo-entidade")[0].open) {
-          $("#dialogo-escopo-entidade").data("entidade-id", actualizada.id);
+        var $dialogo = $("#dialogo-escopo-entidade");
+        if ($dialogo.length && $dialogo[0].open) {
+          $dialogo.data("entidade-id", actualizada.id);
           renderizarEscoposDialogo(actualizada);
+          admin.escopos.montar($dialogo.find("[data-escopo-territorio-container]"), {
+            existentes: actualizada.scopes || []
+          });
         }
         admin.toast("Âmbito removido.");
       })

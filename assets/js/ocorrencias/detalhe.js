@@ -23,14 +23,9 @@
   }
 
   function podeReencaminhar(o) {
-    if (podeGerir()) return true;
-    if (!ZELA.sessao || !ZELA.sessao.temAlgumaPermissao) return false;
-    if (!ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "FORWARD_OCCURRENCE"])) return false;
-    var user = ZELA.sessao.utilizador() || {};
-    if (user.derivationId && o && o.derivationId != null) {
-      return Number(user.derivationId) === Number(o.derivationId);
-    }
-    return Boolean(user.responsibleId);
+    return Boolean(ZELA.encaminhamento &&
+      typeof ZELA.encaminhamento.podeReencaminhar === "function" &&
+      ZELA.encaminhamento.podeReencaminhar(o));
   }
 
   function valorCampo(o, chave) {
