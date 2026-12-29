@@ -1,9 +1,11 @@
 # Rotas e capacidades do frontend
 
-Estado da Fase 2: shell autenticado único em `app/index.html`, com rotas
-canónicas prefixadas por área e navegação gerada a partir das capacidades do
-utilizador. A autorização efectiva continua a ser do backend; a UI apenas
-esconde acções e navegação que o utilizador não pode usar.
+Estado da Fase 3: shell autenticado único em `app/index.html`, com rotas
+canónicas prefixadas por área, navegação gerada a partir das capacidades do
+utilizador e modelo institucional de resposta, encaminhamento e acompanhamento
+(sem equipas operacionais nem triagem). A autorização efectiva continua a ser
+do backend; a UI apenas esconde acções e navegação que o utilizador não pode
+usar.
 
 ## Entradas
 
@@ -74,9 +76,9 @@ problema (diálogo no shell) e Mapa público.
 
 A navegação lateral, a gaveta móvel e a navegação inferior são geradas a partir
 das capacidades. Painel, fila e mapa público estão sempre disponíveis para
-contas com vínculo/capacidade de entidade. Triagem só aparece com
-`TRIAGE_OCCURRENCE`, `DISTRIBUTE_OCCURRENCE` ou `MANAGE_OCCURRENCES`. Estrutura,
-perfis e utilizadores só aparecem ao chefe da entidade.
+contas com vínculo/capacidade de entidade. Distribuição só aparece com
+`DISTRIBUTE_OCCURRENCE` ou `MANAGE_OCCURRENCES`. Estrutura, perfis e utilizadores
+só aparecem ao chefe da entidade.
 
 | Rota | Fragmento | Visibilidade principal |
 |---|---|---|
@@ -84,7 +86,7 @@ perfis e utilizadores só aparecem ao chefe da entidade.
 | `#/entidade/painel-todas` | `entidade/painel-todas` | Sessão com vínculo/capacidade de entidade |
 | `#/entidade/fila` | `entidade/fila` | Sessão com vínculo/capacidade de entidade |
 | `#/entidade/detalhe?id=...` | `entidade/detalhe` | Sessão com vínculo/capacidade de entidade |
-| `#/entidade/triagem?id=...` | `entidade/triagem` | `TRIAGE_OCCURRENCE`, `DISTRIBUTE_OCCURRENCE` ou `MANAGE_OCCURRENCES` na navegação |
+| `#/entidade/distribuicao?id=...` | `entidade/distribuicao` | `DISTRIBUTE_OCCURRENCE` ou `MANAGE_OCCURRENCES` na navegação |
 | `#/entidade/estrutura` | `entidade/estrutura` | Chefe da entidade (módulo partilhado com administração) |
 | `#/entidade/perfis` | `entidade/perfis` | Chefe da entidade (módulo partilhado com administração) |
 | `#/entidade/utilizadores` | `entidade/utilizadores` | Chefe da entidade (módulo partilhado com administração) |
@@ -92,6 +94,21 @@ perfis e utilizadores só aparecem ao chefe da entidade.
 
 O chefe da entidade é identificado no frontend comparando `entidade.headUserId`
 com `user.id`. O backend valida novamente todas as operações.
+
+O hash legado `#/entidade/triagem` é redireccionado para `#/entidade/distribuicao`.
+
+### Acções institucionais no detalhe
+
+- **Reencaminhamento** (`data-acao-reencaminhar`): visível apenas com
+  `FORWARD_OCCURRENCE` (ou `MANAGE_OCCURRENCES`) e correspondência com a
+  derivação da ocorrência; envia `POST /occurrences/{id}/forward` com
+  `destinationDerivationId`, `destinationEntityId`, `reason` e `description`.
+- **Partilha por WhatsApp** (`data-whatsapp-partilha`): visível apenas quando a
+  ocorrência traz contacto (`derivationContact`) de uma derivação activa
+  (`derivationActive`); gera um link `wa.me` com referência, categoria,
+  descrição, localização administrativa, link Google Maps (quando há
+  coordenadas) e link da ocorrência. A confirmação de envio é manual e não é
+  persistida.
 
 ### Administração (`app/index.html#/admin/...`)
 
@@ -128,7 +145,6 @@ Definidas uma única vez em `assets/js/nucleo/dominio.js`. A classificação de
 | `MANAGE_ENTITIES` | Gerir entidades e estrutura |
 | `MANAGE_GLOBAL_ROLES` | Gerir perfis globais |
 | `MANAGE_OCCURRENCES` | Gerir ocorrências |
-| `DISTRIBUTE_OCCURRENCE` | Distribuir ocorrências |
 | `VIEW_ALL_OCCURRENCES` | Consultar todas as ocorrências |
 
 ### De entidade (`entityAssignable` no backend)
@@ -136,7 +152,11 @@ Definidas uma única vez em `assets/js/nucleo/dominio.js`. A classificação de
 | Capacidade | Rótulo |
 |---|---|
 | `RESPOND_ASSIGNED_OCCURRENCE` | Responder a atribuições |
-| `TRIAGE_OCCURRENCE` | Fazer triagem na derivação |
-| `UPDATE_OCCURRENCE_STATUS` | Actualizar estado da equipa |
-| `VIEW_TEAM_OCCURRENCES` | Consultar ocorrências da equipa |
+| `UPDATE_OCCURRENCE_STATUS` | Acompanhar estado da ocorrência |
 | `VIEW_DERIVATION_OCCURRENCES` | Consultar ocorrências da derivação |
+| `DISTRIBUTE_OCCURRENCE` | Distribuir ocorrências |
+| `FORWARD_OCCURRENCE` | Reencaminhar ocorrências |
+
+Estados e motivos de recusa usam rótulos institucionais definidos no mesmo
+módulo (`PENDING → Recebida`, `IN_PROGRESS → Em acompanhamento`,
+`RESOLVED → Resolvida`, `REJECTED → Recusada`).
