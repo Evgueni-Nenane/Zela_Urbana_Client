@@ -1,6 +1,6 @@
 /* Zela Urbana · painel da entidade
-   Indicadores, gráficos, mini-mapa e contagens calculados a partir das
-   ocorrências reais visíveis para a sessão. */
+   Indicadores, gráficos e contagens calculados a partir das ocorrências
+   reais visíveis para a sessão. */
 (function (window, $) {
   "use strict";
 
@@ -28,31 +28,6 @@
     }
     $el.attr("data-labels", JSON.stringify($.map(pares, function (p) { return p.nome; })))
       .attr("data-valores", JSON.stringify($.map(pares, function (p) { return p.total; })));
-  }
-
-  function preencherMiniMapa(dados) {
-    var $mapa = $("[data-mini-mapa]");
-    if (!$mapa.length) return;
-    $mapa.find("[data-ponto-atraso]").remove();
-    var pontos = $.grep(dados, function (o) {
-      return isFinite(Number(o.lat)) && isFinite(Number(o.lng));
-    }).slice(0, 30);
-    $.each(pontos, function (_, o) {
-      $("<span>").attr({
-        hidden: true,
-        "data-ponto-atraso": "",
-        "data-id": o.id,
-        "data-titulo": o.titulo || "",
-        "data-categoria": o.categoria || "",
-        "data-categoria-nome": o.categoriaNome || "",
-        "data-estado": o.estado || "reportada",
-        "data-estado-nome": o.estadoNome || "",
-        "data-rua": o.rua || "",
-        "data-bairro": o.bairro || "",
-        "data-lat": o.lat,
-        "data-lng": o.lng
-      }).appendTo($mapa);
-    });
   }
 
   function preencherSemanal(dados) {
@@ -157,7 +132,6 @@
     preencherBarras("entidade-categorias", porCategoria, 8);
     preencherBarras("entidade-bairros", porBairro, 8);
     preencherSemanal(dados);
-    preencherMiniMapa(dados);
 
     var $fita = $("[data-fita-derivacoes]");
     if ($fita.length) {

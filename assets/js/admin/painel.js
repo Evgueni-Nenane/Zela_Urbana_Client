@@ -64,14 +64,14 @@
     var visivel = temVisibilidadeOcorrencias();
 
     if (!visivel) {
-      $("[data-mapa-nota]").text("A conta não tem permissão para consultar ocorrências.");
       $("[data-mapa-contagem]").text("—");
       $("[data-mapa-entidades]").text("—");
+      $("[data-mapa-actualizacao]").text("—");
       $("[data-mapa-distribuicao]").html($("<li>").append(
         $("<span>").addClass("texto-suave").text("Sem permissão para consultar ocorrências.")
       ));
-      $("[data-nota-grafico-entidades]").text("A conta não tem permissão para consultar ocorrências.");
-      $("[data-nota-grafico-estados]").text("A conta não tem permissão para consultar ocorrências.");
+      $("[data-grafico='admin-entidades']").removeAttr("data-labels").removeAttr("data-valores");
+      $("[data-grafico='admin-estados']").removeAttr("data-valores");
       $("[data-kpi-entidades-meta]").text("Indicador de ocorrências indisponível.");
       return;
     }
@@ -129,13 +129,6 @@
       });
     }
 
-    $("[data-mapa-nota]").text(
-      lista.length
-        ? "O mapa reúne as ocorrências visíveis para a conta. Última actualização: " +
-          (ultimaActualizacao ? util.formatarDataOcorrencia(new Date(ultimaActualizacao).toISOString(), true) : "—") + "."
-        : "Ainda não existem ocorrências visíveis para esta conta."
-    );
-
     $("[data-kpi-entidades-meta]").text(
       entidadesComOcorrencias + " com ocorrências atribuídas"
     );
@@ -151,19 +144,13 @@
     if (rotulos.length) {
       $adminEnt.attr("data-labels", JSON.stringify(rotulos))
         .attr("data-valores", JSON.stringify(series));
-      $("[data-nota-grafico-entidades]").text("Ocorrências visíveis por entidade responsável e estado.");
     } else {
       $adminEnt.removeAttr("data-labels").removeAttr("data-valores");
-      $("[data-nota-grafico-entidades]").text("Sem ocorrências visíveis para apresentar.");
     }
 
     var $adminEst = $("[data-grafico='admin-estados']");
     var valoresEstados = $.map(ORDEM_ESTADOS, function (status) { return contagens[status] || 0; });
     $adminEst.attr("data-valores", JSON.stringify(valoresEstados));
-    $("[data-nota-grafico-estados]").text(
-      lista.length ? "Distribuição global das ocorrências visíveis por estado." :
-        "Sem ocorrências visíveis para apresentar."
-    );
   }
 
   function iniciarPainel() {

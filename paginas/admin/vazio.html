@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Entidades · estado vazio</p>
     <h1>Entidades sem derivações</h1>
-    <p>Uma entidade pode existir na plataforma antes de ter a estrutura organizacional configurada. Até lá, não recebe ocorrências.</p>
   </div>
   <a class="btn btn--secundario" href="#/admin/entidades">
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-chevron-left"></use></svg>
@@ -15,57 +14,3 @@
   <p class="texto-suave">A carregar entidades…</p>
 </div>
 
-<div class="vazio">
-  <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg>
-  <h2>Ainda não há derivações numa entidade</h2>
-  <p>Abra a configuração de derivações para criar a primeira derivação e definir os âmbitos territoriais.</p>
-  <div class="acoes">
-    <a class="btn" href="#/admin/derivacoes">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
-      Gerir derivações
-    </a>
-    <a class="btn btn--texto" href="#/admin/entidades">Voltar às entidades</a>
-  </div>
-</div>
-
-<div class="grelha-2">
-  <article class="cartao">
-    <h2 class="cartao__titulo">Próximos passos</h2>
-    <ol class="passos">
-      <li>
-        <span class="passos__numero">1</span>
-        <span><strong>Criar a primeira derivação</strong><span>Defina nome, descrição e a eventual derivação superior.</span></span>
-      </li>
-      <li>
-        <span class="passos__numero">2</span>
-        <span><strong>Definir âmbitos</strong><span>Atribua o âmbito territorial contido no âmbito da entidade.</span></span>
-      </li>
-      <li>
-        <span class="passos__numero">3</span>
-        <span><strong>Associar utilizadores</strong><span>Associe utilizadores à entidade e à derivação em Utilizadores e derivações.</span></span>
-      </li>
-    </ol>
-    <div class="acoes margem-topo--grande">
-      <a class="btn" href="#/admin/derivacoes">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
-        Gerir derivações
-      </a>
-    </div>
-  </article>
-
-  <aside class="pilha">
-    <div class="cartao cartao--papel">
-      <h2 class="cartao__titulo">O que fica bloqueado</h2>
-      <ul class="lista-verificacao lista-verificacao--neutra">
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>O encaminhamento não atribui ocorrências para derivações inexistentes.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>Sem âmbitos territoriais válidos, a entidade não é considerada elegível.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg><span>Os utilizadores da entidade não têm fila de ocorrências.</span></li>
-      </ul>
-    </div>
-
-    <div class="aviso">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span>As ocorrências já registadas continuam disponíveis para consulta pública. A configuração afecta apenas o encaminhamento interno.</span>
-    </div>
-  </aside>
-</div>

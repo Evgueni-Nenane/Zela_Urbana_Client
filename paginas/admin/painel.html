@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Administração</p>
     <h1>Visão geral da plataforma</h1>
-    <p>Indicadores gerais da plataforma. O mapa e a auditoria reúnem a actividade mais recente.</p>
   </div>
 </div>
 
@@ -46,7 +45,6 @@
   <div class="cartao__topo">
     <div>
       <h2 class="cartao__titulo">Mapa das ocorrências</h2>
-      <p class="cartao__nota">Ocorrências sob gestão da plataforma, com estado e entidade responsável.</p>
     </div>
     <div class="mapa-legenda" aria-label="Legenda de estados">
       <span><i class="ponto-estado ponto-estado--reportada"></i>Recebida</span>
@@ -71,6 +69,10 @@
             <strong data-mapa-entidades>—</strong>
             <span>entidades responsáveis</span>
           </div>
+          <div>
+            <strong data-mapa-actualizacao>—</strong>
+            <span>última actualização</span>
+          </div>
         </div>
       </div>
 
@@ -83,10 +85,6 @@
         </ul>
       </div>
 
-      <div class="admin-mapa__bloco admin-mapa__bloco--nota">
-        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <p data-mapa-nota>O mapa reúne as ocorrências visíveis para a conta.</p>
-      </div>
     </aside>
   </div>
 </article>
@@ -96,7 +94,6 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por estado e entidade</h2>
-        <p class="cartao__nota" data-nota-grafico-entidades>Sem dados disponíveis.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
@@ -108,7 +105,6 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Estado global</h2>
-        <p class="cartao__nota" data-nota-grafico-estados>Sem dados disponíveis.</p>
       </div>
     </div>
     <div class="grafico">
@@ -116,42 +112,3 @@
     </div>
   </article>
 </div>
-
-<article class="auditoria-cartao">
-  <div class="auditoria-cartao__topo">
-    <div>
-      <h2>Registos recentes da auditoria</h2>
-      <p>A auditoria ainda não é exposta por endpoint do backend; não existem registos carregados.</p>
-    </div>
-    <label class="auditoria-filtro">
-      <span class="rotulo">Nível</span>
-      <select data-filtro-auditoria aria-label="Filtrar auditoria por nível">
-        <option value="todos">Todos</option>
-        <option value="info">Informação</option>
-        <option value="atencao">Atenção</option>
-        <option value="erro">Erro</option>
-      </select>
-    </label>
-  </div>
-
-  <div class="tabela-rolavel">
-    <table class="tabela tabela--cartoes">
-      <thead>
-        <tr>
-          <th>Data</th>
-          <th>Utilizador</th>
-          <th>Acção</th>
-          <th>Entidade afectada</th>
-          <th>Nível</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="5" class="texto-suave">Sem registos para mostrar.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="auditoria-cartao__topo">
-    <p><span data-contagem-auditoria>0 registos</span> visíveis com o filtro actual.</p>
-    <a class="btn btn--texto" href="#/admin/auditoria">Ver auditoria completa</a>
-  </div>
-</article>

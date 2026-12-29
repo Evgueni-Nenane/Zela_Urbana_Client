@@ -4,7 +4,7 @@
     <div>
       <p class="rotulo">Novo registo</p>
       <h1>Reportar um problema urbano</h1>
-      <p>Descreva o que encontrou e marque o local no mapa. Não precisa de indicar entidade nem derivação: o encaminhamento é feito internamente.</p>
+      <p>Descreva o problema e marque o local no mapa. O encaminhamento é interno.</p>
     </div>
     <a class="btn btn--texto" href="#/mapa">
       <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-chevron-left"></use></svg>
@@ -14,18 +14,11 @@
 
   <div class="reportar-grade">
     <form class="reportar-formulario" data-form-reportar novalidate>
-      <div class="reportar-passos" aria-hidden="true">
-        <span class="atual">1. Dados</span>
-        <span>2. Localização</span>
-        <span>3. Confirmação</span>
-      </div>
-
       <h2>O que aconteceu?</h2>
 
       <label class="campo">
         <span class="campo__rotulo">Título da ocorrência</span>
         <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Resumo do problema" required>
-        <span class="campo__ajuda">Um resumo curto e concreto. Máximo de 90 caracteres.</span>
         <span class="campo__erro">Indique um título.</span>
       </label>
 
@@ -63,22 +56,15 @@
           <input class="input" name="fotos" type="file" accept="image/png,image/jpeg" multiple>
         </label>
         <div class="foto-preview" data-foto-preview hidden></div>
-        <span class="campo__ajuda">Pode juntar até 4 fotografias. A primeira será usada como miniatura.</span>
       </div>
 
       <label class="campo">
         <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
-        <span class="campo__ajuda">Não serão publicados o seu nome, telefone ou outros dados pessoais.</span>
         <span class="campo__erro">É necessário confirmar antes de enviar.</span>
       </label>
 
       <input type="hidden" name="lat" value="">
       <input type="hidden" name="lng" value="">
-
-      <div class="aviso">
-        <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
-        <span>Depois de enviar, recebe um protocolo. Guarde-o para acompanhar a ocorrência.</span>
-      </div>
 
       <button class="btn btn--bloco" type="submit">
         <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-arrow-right"></use></svg>
@@ -90,33 +76,18 @@
       <div class="reportar-mapa">
         <div class="reportar-mapa__topo">
           <h2>Marcar no mapa</h2>
-          <p>Clique no ponto exacto</p>
         </div>
         <div class="mapa mapa--form" data-mapa-form role="application" aria-label="Mapa para marcar a localização da ocorrência"></div>
         <button class="btn btn--secundario btn--pequeno botao-localizacao" type="button" data-usar-localizacao>
           <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-location-crosshairs"></use></svg>
           Usar a minha localização
         </button>
-        <p class="texto-pequeno texto-fraco" data-form-coordenadas>Seleccione um ponto no mapa.</p>
-        <div class="aviso">
-          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-location-dot"></use></svg>
-          <span>Clique no mapa para ajustar o local. Também pode arrastar o marcador.</span>
-        </div>
-      </div>
-
-      <div class="cartao cartao--papel">
-        <h2 class="cartao__titulo">O que acontece a seguir</h2>
-        <ol class="pilha--pequena margem-topo">
-          <li class="flex flex--topo"><span class="selo selo--reportada">1</span><span class="texto-pequeno">A ocorrência é registada e recebe um protocolo.</span></li>
-          <li class="flex flex--topo"><span class="selo selo--resolucao">2</span><span class="texto-pequeno">A ocorrência é encaminhada para a entidade e a derivação responsáveis.</span></li>
-          <li class="flex flex--topo"><span class="selo selo--resolvida">3</span><span class="texto-pequeno">Pode acompanhar o estado e o histórico com o seu protocolo.</span></li>
-        </ol>
+        <p class="texto-pequeno texto-fraco" data-form-coordenadas>Seleccione um ponto no mapa. Pode arrastar o marcador para ajustar.</p>
       </div>
 
       <div class="cartao">
         <h2 class="cartao__titulo">Privacidade</h2>
-        <p class="cartao__nota margem-topo">A localização e a descrição ficam visíveis publicamente. O seu nome, contacto e fotografia original não são mostrados a outros cidadãos.</p>
-        <a class="btn btn--texto margem-topo" href="#/transparencia">Como os dados são usados</a>
+        <p class="cartao__nota margem-topo">Localização e descrição são públicas. Nome, contacto e fotografias originais não são mostrados.</p>
       </div>
     </aside>
   </div>

@@ -47,20 +47,12 @@
   </div>
 </article>
 
-<div class="cartao cartao--papel">
-  <div class="flex flex--entre">
-    <p class="texto-pequeno texto-suave"><strong>Nota:</strong> a remoção de uma conta é definitiva. O sistema impede remover o utilizador com que está autenticado.</p>
-    <a class="btn btn--texto" href="#/admin/categorias">Gerir categorias</a>
-  </div>
-</div>
-
 <dialog class="dialogo" id="dialogo-utilizador" aria-labelledby="titulo-utilizador">
   <div class="dialogo__conteudo">
     <div class="dialogo__topo">
       <div>
         <span class="rotulo">Conta de acesso</span>
         <h2 id="titulo-utilizador">Novo utilizador</h2>
-        <p class="texto-pequeno texto-suave">Os campos assinalados com * são obrigatórios.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -93,7 +85,6 @@
       <label class="campo" data-campo-password>
         <span class="campo__rotulo">Palavra-passe *</span>
         <input class="input" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
-        <span class="campo__ajuda">Defina uma palavra-passe segura. Só é pedida ao criar a conta.</span>
       </label>
 
       <label class="campo">
@@ -116,7 +107,6 @@
         <select class="select" name="derivationId" disabled>
           <option value="">Sem derivação</option>
         </select>
-        <span class="campo__ajuda">Opcional. A derivação tem de pertencer à entidade do utilizador.</span>
       </label>
 
       <label class="interruptor">

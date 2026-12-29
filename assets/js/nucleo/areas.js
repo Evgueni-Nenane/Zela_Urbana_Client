@@ -73,11 +73,6 @@
           {
             rota: "cidadaos", nav: "cidadaos", rotulo: "Cidadãos",
             icone: "fa-user", permissoes: ["MANAGE_USERS"]
-          },
-          {
-            rota: "auditoria", nav: "auditoria", rotulo: "Auditoria",
-            icone: "fa-file-lines",
-            permissoes: ["MANAGE_GLOBAL_ROLES", "MANAGE_ENTITIES", "MANAGE_USERS"]
           }
         ]
       }

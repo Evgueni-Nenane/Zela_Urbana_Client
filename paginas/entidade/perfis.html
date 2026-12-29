@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Entidade · perfis e permissões</p>
     <h1>Perfis e permissões</h1>
-    <p>Os perfis da entidade reúnem permissões atribuíveis e definem o que cada utilizador pode fazer na sua área.</p>
   </div>
   <button class="btn" type="button" data-novo-perfil hidden>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
@@ -27,7 +26,6 @@
 <div class="cartao__topo">
   <div>
     <h2 class="cartao__titulo">Perfis</h2>
-    <p class="cartao__nota">Perfis de sistema não podem ser alterados nem removidos. Perfis de entidade só aceitam permissões atribuíveis a entidades.</p>
   </div>
 </div>
 
@@ -38,17 +36,11 @@
 <div class="cartao__topo">
   <div>
     <h2 class="cartao__titulo">Catálogo de permissões</h2>
-    <p class="cartao__nota">Permissões devolvidas pelo backend para o utilizador autenticado.</p>
   </div>
 </div>
 
 <div data-catalogo-permissoes>
   <p class="texto-suave">A carregar permissões…</p>
-</div>
-
-<div class="aviso">
-  <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-  <span>Uma permissão sem escopo não dá acesso a nada. Se um utilizador tiver «Acompanhar estado da ocorrência» mas nenhuma derivação atribuída, a fila aparece vazia até o chefe configurar o acesso.</span>
 </div>
 
 <dialog class="dialogo dialogo--largo" id="dialogo-perfil" aria-labelledby="titulo-perfil">
@@ -57,7 +49,6 @@
       <div>
         <span class="rotulo">Perfil de acesso</span>
         <h2 id="titulo-perfil">Novo perfil</h2>
-        <p class="texto-pequeno texto-suave">Defina o nome, a descrição e as permissões do perfil.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -87,7 +78,6 @@
       <fieldset class="campo">
         <legend class="campo__rotulo">Permissões</legend>
         <div class="pilha" data-permissoes-perfil></div>
-        <span class="campo__ajuda">Os perfis de entidade só podem receber permissões marcadas como atribuíveis a entidades.</span>
       </fieldset>
 
       <p class="aviso aviso--erro" data-erro-perfil hidden></p>

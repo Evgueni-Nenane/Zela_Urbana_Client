@@ -390,6 +390,17 @@
   min-width: 0;
 }
 
+.distribuicao-vazio {
+  grid-column: 2 / -1;
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .distribuicao-vazio {
+    grid-column: 1;
+  }
+}
+
 .distribuicao-ficha__topo {
   display: flex;
   flex-wrap: wrap;

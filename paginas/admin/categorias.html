@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Catálogo</p>
     <h1>Categorias</h1>
-    <p>As categorias organizam o registo público e o encaminhamento. Cada ocorrência pertence a uma única categoria.</p>
   </div>
   <button class="btn" type="button" data-nova-categoria>
     <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-plus"></use></svg>
@@ -23,8 +22,7 @@
   <p class="contagem" data-contagem-categorias aria-live="polite">0 de 0 categorias</p>
 </div>
 
-<div class="grade">
-  <article class="cartao cartao--plano col-8">
+<article class="cartao cartao--plano">
     <div class="tabela-rolavel">
       <table class="tabela tabela--cartoes">
         <thead>
@@ -41,28 +39,7 @@
         </tbody>
       </table>
     </div>
-    <div class="cartao__rodape">
-      <span>Uma categoria em uso por ocorrências não pode ser removida.</span>
-      <a class="btn btn--texto" href="#/admin/utilizadores">Gerir utilizadores</a>
-    </div>
-  </article>
-
-  <aside class="pilha col-4">
-    <div class="cartao cartao--papel">
-      <h2 class="cartao__titulo">Como as categorias funcionam</h2>
-      <ul class="lista-verificacao">
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-tag"></use></svg><span>O nome identifica a categoria no registo público e nos filtros.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-layer-group"></use></svg><span>A descrição ajuda o cidadão a escolher o tipo de problema correcto.</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-triangle-exclamation"></use></svg><span>Uma categoria associada a ocorrências não pode ser removida.</span></li>
-      </ul>
-    </div>
-
-    <div class="aviso">
-      <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-      <span>As categorias ficam disponíveis no registo público e nos filtros do mapa.</span>
-    </div>
-  </aside>
-</div>
+</article>
 
 <dialog class="dialogo" id="dialogo-categoria" aria-labelledby="titulo-categoria">
   <div class="dialogo__conteudo">
@@ -70,7 +47,6 @@
       <div>
         <span class="rotulo">Catálogo</span>
         <h2 id="titulo-categoria">Nova categoria</h2>
-        <p class="texto-pequeno texto-suave" data-categoria-nota>A categoria fica disponível no registo público depois de guardada.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>
@@ -104,7 +80,6 @@
       <div>
         <span class="rotulo">Catálogo</span>
         <h2 id="titulo-remover-categoria">Remover categoria</h2>
-        <p class="texto-pequeno texto-suave">Esta acção remove a categoria do catálogo público.</p>
       </div>
       <button class="botao-icone" type="button" aria-label="Fechar" data-fechar>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-xmark"></use></svg>

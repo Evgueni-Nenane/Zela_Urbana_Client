@@ -3,7 +3,6 @@
   <div>
     <p class="rotulo">Visão global</p>
     <h1>Todas as derivações</h1>
-    <p>Conjunto autorizado de derivações.</p>
   </div>
   <div class="escopo">
     <span class="escopo__etiqueta">
@@ -21,7 +20,6 @@
   <div class="cartao__topo">
     <div>
       <h2 class="cartao__titulo">Ocorrências no mapa</h2>
-      <p class="cartao__nota">Todas as ocorrências das derivações autorizadas. Clique num ponto para abrir a ficha.</p>
     </div>
     <a class="btn btn--pequeno btn--secundario" href="#/entidade/fila">Abrir fila</a>
   </div>
@@ -35,9 +33,7 @@
 </article>
 
 <div class="fita">
-  <span><svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-shield-halved"></use></svg> A visualizar todas as derivações autorizadas</span>
   <span data-fita-derivacoes>0 derivações · 0 ocorrências</span>
-  <span>Os dados de outras entidades não estão incluídos.</span>
 </div>
 
 <div class="kpis">
@@ -56,7 +52,6 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-wrench"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-resolucao>—</strong>
-    <span class="kpi__meta">Ocorrências em acompanhamento</span>
   </article>
 
   <article class="kpi kpi--verde">
@@ -65,7 +60,6 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-check"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-resolvidas>—</strong>
-    <span class="kpi__meta">Ocorrências concluídas</span>
   </article>
 
   <article class="kpi">
@@ -74,7 +68,6 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-ban"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-canceladas>—</strong>
-    <span class="kpi__meta">Ocorrências recusadas e encerradas</span>
   </article>
 </div>
 
@@ -83,7 +76,6 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por estado</h2>
-        <p class="cartao__nota">Situação actual das ocorrências da entidade.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
@@ -95,13 +87,11 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por derivação</h2>
-        <p class="cartao__nota">Peso de cada derivação no total da entidade.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
       <canvas data-grafico="entidade-derivacoes" role="img" aria-label="Ocorrências por derivação"></canvas>
     </div>
-    <p class="cartao__nota margem-topo">A soma das derivações corresponde ao total da entidade.</p>
   </article>
 </div>
 
@@ -110,7 +100,6 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por categoria</h2>
-        <p class="cartao__nota">Peso de cada categoria no total autorizado.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
@@ -122,7 +111,6 @@
     <div class="cartao__topo">
       <div>
         <h2 class="cartao__titulo">Ocorrências por bairro</h2>
-        <p class="cartao__nota">Distribuição territorial das ocorrências.</p>
       </div>
     </div>
     <div class="grafico grafico--alto">
@@ -131,40 +119,21 @@
   </article>
 </div>
 
-<div class="entidade-grade entidade-grade--mapa">
-  <article class="cartao">
-    <div class="cartao__topo">
-      <div>
-        <h2 class="cartao__titulo">Evolução semanal</h2>
-        <p class="cartao__nota">Recebidas e encerradas nas últimas oito semanas.</p>
-      </div>
+<article class="cartao margem-topo">
+  <div class="cartao__topo">
+    <div>
+      <h2 class="cartao__titulo">Evolução semanal</h2>
     </div>
-    <div class="grafico">
-      <canvas data-grafico="entidade-semanal" role="img" aria-label="Linhas de ocorrências recebidas e encerradas por semana"></canvas>
-    </div>
-  </article>
-
-  <article class="cartao mini-mapa-cartao">
-    <div class="cartao__topo">
-      <div>
-        <h2 class="cartao__titulo">Ocorrências no mapa</h2>
-        <p class="cartao__nota">Pontos das derivações autorizadas.</p>
-      </div>
-      <a class="btn btn--texto" href="#/entidade/fila">Abrir fila</a>
-    </div>
-    <div class="mapa" data-mini-mapa role="application" aria-label="Mini mapa com ocorrências"></div>
-    <div class="mini-mapa-cartao__nota">
-      <span>Clique num ponto para abrir a ocorrência.</span>
-      <a href="#/entidade/fila">Ver fila completa</a>
-    </div>
-  </article>
-</div>
+  </div>
+  <div class="grafico">
+    <canvas data-grafico="entidade-semanal" role="img" aria-label="Linhas de ocorrências recebidas e encerradas por semana"></canvas>
+  </div>
+</article>
 
 <article class="cartao fila-cartao">
   <div class="fila-cartao__topo">
     <div>
       <h2>Ocorrências recentes</h2>
-      <p>Últimas cinco ocorrências das derivações autorizadas.</p>
     </div>
     <a class="btn btn--pequeno btn--secundario" href="#/entidade/fila">Ver todas</a>
   </div>

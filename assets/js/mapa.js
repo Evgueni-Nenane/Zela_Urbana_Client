@@ -848,48 +848,6 @@
     iniciarMarcadorFormulario($elemento, { mostrarCoordenadas: true, zoom: 14 });
   }
 
-  function iniciarMini($elemento) {
-    var mapa = criarMapa($elemento[0], { zoom: 13 });
-    mosaicos(mapa);
-    mapa.dragging.disable();
-    mapa.doubleClickZoom.disable();
-    mapa.boxZoom.disable();
-    mapa.keyboard.disable();
-    mapa.zoomControl.remove();
-
-    var grupo = L.layerGroup().addTo(mapa);
-    var pontos = [];
-    $elemento.find("[data-ponto-atraso]").each(function () {
-      var $ponto = $(this);
-      var item = {
-        id: $ponto.data("id") || "",
-        titulo: $ponto.data("titulo") || "",
-        categoria: $ponto.data("categoria") || "",
-        categoriaNome: $ponto.data("categoriaNome") || "",
-        estado: $ponto.data("estado") || "reportada",
-        estadoNome: $ponto.data("estadoNome") || "",
-        rua: $ponto.data("rua") || "",
-        bairro: $ponto.data("bairro") || "",
-        lat: Number($ponto.data("lat")),
-        lng: Number($ponto.data("lng"))
-      };
-      var marcador = adicionarMarcador(mapa, item, grupo, { semLink: true });
-      if (marcador) {
-        pontos.push([item.lat, item.lng]);
-        marcador.on("click", function () {
-          if (item.id) window.location.hash = hrefRota("detalhe", { id: item.id });
-        });
-      }
-    });
-
-    if (pontos.length) {
-      mapa.fitBounds(pontos, { padding: [28, 28], maxZoom: 14 });
-    }
-
-    mapa.on("click", function () { window.location.hash = hrefRota("fila"); });
-    invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
-  }
-
   function iniciarEntidade($elemento) {
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
     var mapa = criarMapa($elemento[0], { zoom: 12 });
@@ -986,7 +944,6 @@
     $("[data-mapa-entidade]").each(function () { iniciarEntidade($(this)); });
     $("[data-mapa-detalhe]").each(function () { iniciarDetalhe($(this)); });
     $("[data-mapa-form]").each(function () { iniciarFormulario($(this)); });
-    $("[data-mini-mapa]").each(function () { iniciarMini($(this)); });
 
     $("[data-ocorrencia-item]").on("mouseenter focusin", function () {
       var $item = $(this);

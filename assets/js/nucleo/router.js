@@ -43,8 +43,7 @@
       vazio: { arquivo: "admin/vazio", titulo: "Entidade sem derivações" },
       categorias: { arquivo: "admin/categorias", titulo: "Categorias" },
       cidadaos: { arquivo: "admin/cidadaos", titulo: "Cidadãos" },
-      perfis: { arquivo: "admin/permissoes", titulo: "Perfis e permissões" },
-      auditoria: { arquivo: "admin/auditoria", titulo: "Auditoria" }
+      perfis: { arquivo: "admin/permissoes", titulo: "Perfis e permissões" }
     }
   };
 
@@ -80,8 +79,7 @@
       vazio: "entidades",
       categorias: "categorias",
       cidadaos: "cidadaos",
-      perfis: "permissoes",
-      auditoria: "auditoria"
+      perfis: "permissoes"
     }
   };
 

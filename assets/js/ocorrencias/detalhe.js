@@ -79,6 +79,7 @@
     if (!o) return;
     $detalhe.attr("data-detalhe-id", o.id || id);
     $detalhe.prop("hidden", false);
+    $detalhe.find(".distribuicao-ficha, .distribuicao-acoes").prop("hidden", false);
     $("[data-vazio-detalhe]").remove();
 
     $detalhe.find("[data-campo]").each(function () {
@@ -229,7 +230,6 @@
     var o = id ? (ZELA.ocorrencias || {})[id] : null;
     if (o) return;
 
-    $detalhe.prop("hidden", true);
     $("[data-vazio-detalhe]").remove();
     var semId = !id;
     var titulo = "Ocorrência não encontrada";
@@ -242,10 +242,11 @@
       texto = "Registe um problema para consultar aqui o estado e o histórico.";
       acao = "Ver as minhas ocorrências";
     } else if (rota === "distribuicao" && semId) {
-      titulo = "Sem ocorrências para distribuição";
-      texto = "As ocorrências registadas aparecerão aqui para distribuição e encaminhamento.";
-      acao = "Voltar à fila";
-    } else if ((rota === "detalhe" || rota === "distribuicao") && semId) {
+      titulo = "Seleccione uma ocorrência";
+      texto = "Escolha uma ocorrência pendente na lista para atribuir ou redistribuir.";
+      href = "";
+      acao = "";
+    } else if (rota === "detalhe" && semId) {
       titulo = "Sem ocorrências na fila";
       texto = "Quando existirem ocorrências visíveis para a conta, a ficha da ocorrência aparecerá aqui.";
       acao = "Voltar à fila";
@@ -259,7 +260,17 @@
     $vazio.append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>');
     $vazio.append($("<h2>").text(titulo));
     $vazio.append($("<p>").text(texto));
-    $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", href).text(acao));
+    if (acao) $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", href).text(acao));
+
+    if (rota === "distribuicao") {
+      var $ficha = $detalhe.find(".distribuicao-ficha");
+      $detalhe.find(".distribuicao-acoes").prop("hidden", true);
+      $ficha.prop("hidden", true);
+      $ficha.before($vazio.addClass("distribuicao-vazio"));
+      return;
+    }
+
+    $detalhe.prop("hidden", true);
     $detalhe.before($vazio);
   }
 

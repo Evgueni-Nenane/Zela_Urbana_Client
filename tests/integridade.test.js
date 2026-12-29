@@ -298,3 +298,75 @@ test("o reencaminhamento é moderado por permissão e ignora derivações inacti
   assert.ok(detalhe.includes("ZELA.encaminhamento.podeReencaminhar(o)"));
   assert.ok(!detalhe.includes("return Boolean(user.responsibleId)"));
 });
+
+test("a mesa de distribuição mantém lista e filtros visíveis no estado vazio", () => {
+  const detalhe = fs.readFileSync(
+    path.join(raiz, "assets", "js", "ocorrencias", "detalhe.js"),
+    "utf8"
+  );
+  assert.ok(detalhe.includes("distribuicao-vazio"));
+  assert.ok(detalhe.includes("distribuicao-ficha"));
+  assert.ok(detalhe.includes("distribuicao-acoes"));
+  const css = fs.readFileSync(
+    path.join(raiz, "assets", "css", "entidade.css"),
+    "utf8"
+  );
+  assert.match(css, /\.distribuicao-vazio\s*\{[^}]*grid-column:\s*2 \/ -1;/);
+  assert.ok(
+    detalhe.indexOf("$detalhe.find(\".distribuicao-ficha, .distribuicao-acoes\").prop(\"hidden\", false)") >= 0,
+    "preencherDetalhe deve voltar a mostrar ficha e acções da distribuição"
+  );
+});
+
+test("as páginas públicas e os painéis mostram dados sem heroes ou tutoriais", () => {
+  const inicio = fs.readFileSync(
+    path.join(raiz, "paginas", "publico", "inicio.html"),
+    "utf8"
+  );
+  for (const frase of [
+    "Sobre a plataforma",
+    "Percurso de uma ocorrência",
+    "Conta gratuita",
+    "hero__prova",
+    "Ocorrências activas"
+  ]) {
+    assert.ok(!inicio.includes(frase), `inicio.html não deve conter "${frase}"`);
+  }
+  for (const seletor of ["data-mapa-hero", "data-mapa-cidade", "data-faixa-registadas", "data-resumo-registadas"]) {
+    assert.ok(inicio.includes(seletor), `inicio.html deve manter ${seletor}`);
+  }
+
+  const confirmacao = fs.readFileSync(
+    path.join(raiz, "paginas", "publico", "confirmacao.html"),
+    "utf8"
+  );
+  assert.ok(!confirmacao.includes("confirmacao__proximo"));
+  assert.ok(!confirmacao.includes("Protocolo único"));
+
+  for (const relativo of [
+    "paginas/admin/painel.html",
+    "paginas/entidade/painel.html",
+    "paginas/entidade/painel-todas.html"
+  ]) {
+    const conteudo = fs.readFileSync(path.join(raiz, relativo), "utf8");
+    assert.ok(!conteudo.includes("data-mini-mapa"), `${relativo} não deve repetir mini-mapa`);
+    assert.ok(!conteudo.includes("data-mapa-nota"), `${relativo} não deve repetir nota do mapa`);
+  }
+
+  const mapa = fs.readFileSync(
+    path.join(raiz, "assets", "js", "mapa.js"),
+    "utf8"
+  );
+  assert.ok(!mapa.includes("data-mini-mapa"));
+
+  assert.equal(
+    fs.existsSync(path.join(raiz, "paginas", "admin", "auditoria.html")),
+    false,
+    "a auditoria não deve expor uma página sem dados reais"
+  );
+  const areas = fs.readFileSync(
+    path.join(raiz, "assets", "js", "nucleo", "areas.js"),
+    "utf8"
+  );
+  assert.ok(!areas.includes('rota: "auditoria"'));
+});

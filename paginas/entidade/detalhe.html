@@ -30,6 +30,14 @@
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-calendar-days"></use></svg>
         <span data-campo="data">—</span>
       </span>
+      <span>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg>
+        Actualizada a <span data-campo="actualizacao">—</span>
+      </span>
+      <span>
+        <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clock"></use></svg>
+        <span data-campo="diasAberto">—</span> dias em aberto
+      </span>
     </div>
 
     <section class="cartao cartao--papel detalhe-relato" aria-labelledby="relato-entidade">
@@ -50,7 +58,7 @@
         <div>
           <span class="rotulo">Atribuição pendente</span>
           <h2 class="cartao__titulo">Responder à atribuição</h2>
-          <p class="cartao__nota">Entidade atribuída: <strong data-form-resposta-entidade>—</strong></p>
+          <p class="texto-pequeno texto-suave">Entidade atribuída: <strong data-form-resposta-entidade>—</strong></p>
         </div>
       </div>
       <div class="acoes margem-topo">
@@ -72,7 +80,6 @@
       <div class="acoes">
         <button class="btn btn--secundario" type="button" data-resposta-recusar>Recusar atribuição</button>
       </div>
-      <p class="campo__ajuda">Ao aceitar, a ocorrência fica em acompanhamento na entidade. Ao recusar, a fundamentação fica registada e a ocorrência regressa à distribuição.</p>
     </form>
 
     <form class="actualizacao formulario" data-form-estado>
@@ -95,7 +102,6 @@
           <input class="input" name="motivo" type="text" maxlength="255" placeholder="Actualização de estado">
         </label>
       </div>
-      <p class="campo__ajuda">O motivo fica registado no histórico interno. Se ficar vazio, é usado "Actualização de estado".</p>
       <div class="acoes">
         <button class="btn" type="submit">Guardar actualização</button>
       </div>
@@ -149,7 +155,6 @@
       <div class="cartao__topo">
         <div>
           <h2 class="cartao__titulo">Partilhar por WhatsApp</h2>
-          <p class="cartao__nota">Contacto institucional da derivação.</p>
         </div>
       </div>
       <p class="texto-pequeno margem-topo" data-whatsapp-destino>—</p>
@@ -159,8 +164,7 @@
       </a>
       <p class="aviso aviso--erro texto-pequeno margem-topo" data-whatsapp-invalido hidden></p>
       <div class="margem-topo" data-whatsapp-confirmacao hidden>
-        <p class="texto-suave texto-pequeno">Depois de enviar a mensagem no WhatsApp, confirme aqui.</p>
-        <button class="btn btn--pequeno btn--secundario margem-topo" type="button" data-confirmar-whatsapp>Confirmo que enviei a mensagem</button>
+        <button class="btn btn--pequeno btn--secundario" type="button" data-confirmar-whatsapp>Confirmo que enviei a mensagem</button>
       </div>
       <p class="texto-pequeno texto-suave margem-topo" data-whatsapp-estado hidden></p>
     </div>
@@ -179,28 +183,6 @@
         <div class="detalhe-linha" data-localizacao-linha>
           <dt data-localizacao-rotulo>Bairro</dt>
           <dd data-localizacao-valor>—</dd>
-        </div>
-      </dl>
-    </div>
-
-    <div class="cartao">
-      <h2 class="cartao__titulo">Resumo</h2>
-      <dl class="margem-topo">
-        <div class="detalhe-linha">
-          <dt>Registada</dt>
-          <dd data-campo="data">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Última actualização</dt>
-          <dd data-campo="actualizacao">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Estado</dt>
-          <dd data-campo="estado">—</dd>
-        </div>
-        <div class="detalhe-linha">
-          <dt>Dias em aberto</dt>
-          <dd data-campo="diasAberto">—</dd>
         </div>
       </dl>
     </div>
@@ -251,7 +233,6 @@
           <select class="select" name="derivacaoEntidadeDestino">
             <option value="">Automática (derivação elegível)</option>
           </select>
-          <span class="campo__ajuda">Se ficar em automático, a derivação é escolhida pela elegibilidade territorial e categoria.</span>
         </label>
       </div>
 

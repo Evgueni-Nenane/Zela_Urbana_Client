@@ -389,7 +389,7 @@ async function executar() {
       await verificarAlias(cdp, "alias-admin-ent", "#/fila", "#/entidade/fila", sessoes.admin, falhas);
       await verificarNavegacao(cdp, "nav-admin", "#/admin/painel", sessoes.admin, {
         area: "admin",
-        inclui: ["painel", "entidades", "derivacoes", "utilizadores", "permissoes", "categorias", "cidadaos", "auditoria"],
+        inclui: ["painel", "entidades", "derivacoes", "utilizadores", "permissoes", "categorias", "cidadaos"],
         exclui: ["fila", "distribuicao", "inicio"],
         reportar: false,
         dialogo: true
