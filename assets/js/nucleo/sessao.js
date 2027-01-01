@@ -62,11 +62,22 @@
       limparSessao();
       window.location.replace(ZELA.base + "entrar.html");
     };
-    if (window.ZelaAPI && window.ZelaAPI.sessaoActiva()) {
-      window.ZelaAPI.logout().always(terminar);
-    } else {
-      terminar();
+    var logout = function () {
+      if (window.ZelaAPI && window.ZelaAPI.sessaoActiva()) {
+        window.ZelaAPI.logout().always(terminar);
+      } else {
+        terminar();
+      }
+    };
+    if (ZELA.formularios && typeof ZELA.formularios.confirmarSaida === "function") {
+      ZELA.formularios.confirmarSaida({
+        mensagem: "Tem alterações não guardadas. Se terminar sessão agora, os dados introduzidos serão perdidos.",
+        origem: "logout",
+        aoDescartar: logout
+      });
+      return;
     }
+    logout();
   }
 
   function utilizadorSessaoActual() {

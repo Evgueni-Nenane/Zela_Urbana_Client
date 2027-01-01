@@ -954,6 +954,30 @@ button.chip {
   width: min(820px, calc(100% - 28px));
 }
 
+.dialogo--confirmacao {
+  width: min(460px, calc(100% - 28px));
+}
+
+.dialogo--confirmacao .dialogo__conteudo {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.dialogo--confirmacao .dialogo__topo {
+  margin-bottom: 0;
+}
+
+.confirmacao-alteracoes__texto {
+  margin: 0;
+  color: var(--tinta-2);
+  line-height: 1.5;
+}
+
+.confirmacao-alteracoes__acoes {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
 .dialogo::backdrop {
   background: rgba(28, 36, 31, 0.48);
 }

@@ -429,7 +429,7 @@
     }).append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-trash"></use></svg>')
       .append($("<span>").text("Remover"));
 
-    var $acoes = $detalhe.find(".actualizacao .acoes").first();
+    var $acoes = $detalhe.find("[data-form-estado] .acoes").first();
     if ($acoes.length) {
       $acoes.append($editar).append($remover);
       return;

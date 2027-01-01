@@ -124,6 +124,62 @@
     $form.find("[data-foto-preview]").prop("hidden", true).empty();
   }
 
+  function instantaneoReporte($form) {
+    var fotos = [];
+    $.each(fotosReporte($form), function (_, ficheiro) {
+      ficheiro = ficheiro || {};
+      fotos.push([
+        String(ficheiro.name || ""),
+        Number(ficheiro.size) || 0,
+        String(ficheiro.type || ""),
+        Number(ficheiro.lastModified) || 0
+      ]);
+    });
+    return JSON.stringify({
+      fotos: fotos,
+      lat: $.trim($form.find("[name='lat']").val() || ""),
+      lng: $.trim($form.find("[name='lng']").val() || "")
+    });
+  }
+
+  function limparFormularioReporte($form) {
+    if (!$form || !$form.length) return;
+    limparFotosReporte($form);
+    $form.removeData("reporteRegisto");
+    var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
+    if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+    if (ZELA.mapas && typeof ZELA.mapas.limparMarcadorFormulario === "function") {
+      ZELA.mapas.limparMarcadorFormulario($form);
+    } else {
+      $form.find("[name='lat'], [name='lng']").val("");
+    }
+    $form.find("[name='rua']")
+      .val("")
+      .attr("placeholder", "Preenchida pelo ponto no mapa")
+      .removeClass("input--aviso");
+    $form.find(".campo--erro").removeClass("campo--erro");
+    if (ZELA.formularios && typeof ZELA.formularios.limparFeedback === "function") {
+      ZELA.formularios.limparFeedback($form.find("[data-operacao-feedback]").first());
+    }
+  }
+
+  function registarFormularioReporte($form) {
+    if (!$form || !$form.length) return;
+    if (!ZELA.formularios || typeof ZELA.formularios.proteger !== "function") return;
+    if ($form.data("zelaReporteProtegido")) return;
+    $form.data("zelaReporteProtegido", true);
+    ZELA.formularios.proteger($form, {
+      instantaneo: instantaneoReporte,
+      limpar: limparFormularioReporte
+    });
+  }
+
+  function registarFormulariosReporte() {
+    $("[data-form-reportar]").each(function () {
+      registarFormularioReporte($(this));
+    });
+  }
+
   function guardarProtocolo(protocolo) {
     try {
       window.sessionStorage.setItem("zela-protocolo", protocolo || "");
@@ -179,6 +235,9 @@
     op.concluir({ limparFeedback: true });
     $form.removeData("reporteRegisto");
     limparFotosReporte($form);
+    if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
+      ZELA.formularios.marcarLimpo($form);
+    }
     var encontrado = painelSucesso($form);
     if (encontrado.$dialogo.length) {
       var configurado = configurarPainelSucesso($form, protocolo);
@@ -272,6 +331,9 @@
     });
     guardarProtocolo(protocolo);
     var configurado = configurarPainelSucesso($form, protocolo);
+    if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
+      ZELA.formularios.marcarLimpo($form);
+    }
     var $fotosArea = configurado.$sucesso.find("[data-reportar-fotos]").first();
     if (!$fotosArea.length) return;
     $fotosArea.prop("hidden", false);
@@ -665,23 +727,24 @@
     $(this).closest(".campo").removeClass("campo--erro");
   });
 
+  $(document).on("app:pagina", registarFormulariosReporte);
+
+  registarFormulariosReporte();
+
   $("#dialogo-reportar").on("close", function () {
     var $dialogo = $(this);
     var $form = $dialogo.find("[data-form-reportar]");
     if (!$form.length) return;
-    $form[0].reset();
+    try { $form[0].reset(); } catch (erro) { /* formulário sem reset nativo */ }
     $form.prop("hidden", false);
-    $form.removeData("reporteRegisto");
-    $form.find(".campo--erro").removeClass("campo--erro");
-    limparFotosReporte($form);
-    ZELA.formularios.limparFeedback($form.find("[data-operacao-feedback]").first());
-    $form.find("[name='rua']").attr("placeholder", "Preenchida pelo ponto no mapa").removeClass("input--aviso");
-    var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
-    if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+    limparFormularioReporte($form);
     var $sucesso = $dialogo.find("[data-reportar-sucesso]");
     $sucesso.prop("hidden", true);
     $sucesso.find("[data-reportar-protocolo]").text("Por atribuir");
     $sucesso.find("[data-reportar-fotos]").empty().prop("hidden", true);
     $dialogo.find("[data-reportar-continuar]").prop("hidden", true);
+    if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
+      ZELA.formularios.marcarLimpo($form);
+    }
   });
 })(window, jQuery);

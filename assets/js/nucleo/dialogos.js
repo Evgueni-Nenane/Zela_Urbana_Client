@@ -11,6 +11,14 @@
       ZELA.formularios.dialogoBloqueado(dialogo));
   }
 
+  function fechar(dialogo) {
+    if (ZELA.formularios && typeof ZELA.formularios.fecharDialogo === "function") {
+      return ZELA.formularios.fecharDialogo(dialogo);
+    }
+    if (dialogo && dialogo.open) dialogo.close();
+    return true;
+  }
+
   function garantirRetornoFoco(dialogo) {
     if (!dialogo || dialogo.__zelaRetornoFoco || typeof dialogo.addEventListener !== "function") return;
     dialogo.__zelaRetornoFoco = true;
@@ -60,17 +68,20 @@
   $(document).on("click", "dialog", function (evento) {
     if (evento.target !== this) return;
     if (bloqueado(this)) return;
-    this.close();
+    fechar(this);
   });
 
   $(document).on("click", "[data-fechar]", function (evento) {
     var $dialogo = $(this).closest("dialog");
     if (!$dialogo.length) return;
+    var $link = $(this).is("a[href]");
     if (bloqueado($dialogo[0])) {
-      evento.preventDefault();
+      if ($link) evento.preventDefault();
       return;
     }
-    $dialogo[0].close();
+    if (!fechar($dialogo[0])) {
+      if ($link) evento.preventDefault();
+    }
   });
 
   $(document).on("click", "[data-recarregar]", function () {

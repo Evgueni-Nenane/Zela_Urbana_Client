@@ -24,6 +24,210 @@
     }
   }
 
+  function mensagemResultado(resultado, fallback) {
+    return resultado && resultado.erro && resultado.erro.mensagem ?
+      resultado.erro.mensagem : fallback;
+  }
+
+  function limparFormularioEdicao($form) {
+    if (!$form || !$form.length) return;
+    var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
+    if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+    if (ZELA.mapas && typeof ZELA.mapas.limparMarcadorFormulario === "function") {
+      ZELA.mapas.limparMarcadorFormulario($form);
+    } else {
+      $form.find("[name='lat'], [name='lng']").val("");
+    }
+    $form.find("[name='rua']").val("").removeClass("input--aviso");
+    $form.find("option[data-categoria-fallback]").remove();
+    $form.find(".campo--erro").removeClass("campo--erro");
+    $form.find("[data-erro-ocorrencia]").prop("hidden", true).text("");
+    if (ZELA.formularios && typeof ZELA.formularios.limparFeedback === "function") {
+      ZELA.formularios.limparFeedback($form.find("[data-operacao-feedback]").first());
+    }
+  }
+
+  function alteracoesAplicadas(actual, dados) {
+    if (!actual || !dados) return false;
+    if (dados.title !== undefined && String(actual.titulo || "") !== String(dados.title || "")) return false;
+    if (dados.description !== undefined && String(actual.descricao || "") !== String(dados.description || "")) return false;
+    if (dados.street !== undefined &&
+        $.trim(String(actual.rua || "")) !== $.trim(String(dados.street || ""))) return false;
+    if (dados.categoryId !== undefined &&
+        Number(actual.categoryId) !== Number(dados.categoryId)) return false;
+    if (dados.latitude !== undefined &&
+        Math.abs(Number(actual.lat) - Number(dados.latitude)) > 0.00001) return false;
+    if (dados.longitude !== undefined &&
+        Math.abs(Number(actual.lng) - Number(dados.longitude)) > 0.00001) return false;
+    return true;
+  }
+
+  function confirmarRetentativaEdicao($form, op, id, dados, contexto) {
+    var $feedback = $form.find("[data-operacao-feedback]").first();
+    var resultado = (contexto && contexto.resultado) || {};
+    ZELA.formularios.feedback($feedback, {
+      tipo: "incerto",
+      titulo: "Confirmar nova tentativa de actualização",
+      mensagem: "A tentativa anterior pode já ter actualizado a ocorrência. " +
+        "Repetir agora pode aplicar alterações duplicadas. Confirme apenas se pretender repetir.",
+      classificacao: resultado.erro && resultado.erro.classificacao,
+      acoes: [
+        {
+          rotulo: "Confirmar nova tentativa",
+          classe: "btn btn--pequeno",
+          onClick: function () {
+            if (op.estado !== "incerto") return;
+            op.retomar({ limparFeedback: true });
+            $form.trigger("submit");
+          }
+        },
+        {
+          rotulo: "Manter como está",
+          classe: "btn btn--pequeno btn--secundario",
+          onClick: function () {
+            mostrarEdicaoIncerta($form, op, id, dados, contexto);
+          }
+        }
+      ]
+    });
+  }
+
+  function mostrarEdicaoIncerta($form, op, id, dados, contexto) {
+    contexto = contexto || {};
+    var resultado = contexto.resultado || {};
+    var motivo = contexto.motivo ||
+      mensagemResultado(resultado, "O tempo de espera terminou antes de o serviço confirmar a operação.");
+    var mensagem = motivo + (contexto.mensagem ||
+      " A ocorrência pode já ter sido actualizada; não repetimos o pedido automaticamente.");
+    op.incerto({
+      titulo: contexto.titulo || "Não foi possível confirmar se a ocorrência foi actualizada",
+      mensagem: mensagem,
+      classificacao: resultado.erro && resultado.erro.classificacao,
+      acoes: [
+        {
+          rotulo: "Verificar estado actual",
+          classe: "btn btn--pequeno",
+          onClick: function () {
+            verificarEstadoEdicao($form, op, id, dados, resultado);
+          }
+        },
+        {
+          rotulo: "Tentar novamente",
+          classe: "btn btn--pequeno btn--secundario",
+          onClick: function () {
+            confirmarRetentativaEdicao($form, op, id, dados, { resultado: resultado });
+          }
+        }
+      ]
+    });
+  }
+
+  function verificarEstadoEdicao($form, op, id, dados, resultadoOriginal) {
+    if (op.estado !== "incerto") return;
+    if (!window.ZelaAPI || typeof window.ZelaAPI.obterOcorrencia !== "function") {
+      mostrarEdicaoIncerta($form, op, id, dados, {
+        resultado: resultadoOriginal,
+        motivo: "Não foi possível verificar o estado actual da ocorrência."
+      });
+      return;
+    }
+    var $feedback = $form.find("[data-operacao-feedback]").first();
+    ZELA.formularios.feedback($feedback, {
+      tipo: "carregando",
+      mensagem: "A verificar o estado actual da ocorrência…"
+    });
+    ZELA.pedidos.ler("ocorrencia:verificar:" + id, function () {
+      return window.ZelaAPI.obterOcorrencia(id);
+    }, {
+      origem: "ocorrencia:verificar"
+    }).done(function (resultado) {
+      if (resultado.situacao === "cancelado") {
+        mostrarEdicaoIncerta($form, op, id, dados, { resultado: resultadoOriginal });
+        return;
+      }
+      if (resultado.situacao !== "sucesso") {
+        var motivo = mensagemResultado(resultado, "Não foi possível verificar o estado actual da ocorrência.");
+        mostrarEdicaoIncerta($form, op, id, dados, {
+          resultado: resultadoOriginal,
+          motivo: motivo + " A operação anterior continua por confirmar."
+        });
+        return;
+      }
+      ZELA.dadosOcorrencias.guardar(resultado.dados);
+      var actual = ZELA.dadosOcorrencias.mapear(resultado.dados || {});
+      var aplicadas = alteracoesAplicadas(actual, dados);
+      if (aplicadas) {
+        ZELA.formularios.feedback($feedback, {
+          tipo: "info",
+          titulo: "As alterações constam do estado actual",
+          mensagem: "A leitura confirma que a ocorrência já tem os dados que tentou guardar.",
+          classificacao: resultadoOriginal && resultadoOriginal.erro && resultadoOriginal.erro.classificacao,
+          acoes: [
+            {
+              rotulo: "Continuar a edição",
+              classe: "btn btn--pequeno",
+              onClick: function () {
+                if (op.estado !== "incerto") return;
+                op.retomar({ limparFeedback: true });
+                ZELA.formularios.marcarLimpo($form);
+              }
+            },
+            {
+              rotulo: "Fechar e actualizar",
+              classe: "btn btn--pequeno btn--secundario",
+              onClick: function () {
+                if (op.estado !== "incerto") return;
+                op.retomar({ limparFeedback: true });
+                ZELA.formularios.marcarLimpo($form);
+                var $dialogo = $form.closest("dialog");
+                if ($dialogo.length && $dialogo[0].open) $dialogo[0].close();
+                ui.toast("As alterações já constavam da ocorrência.");
+                recarregarDetalhe();
+              }
+            }
+          ]
+        });
+        return;
+      }
+      ZELA.formularios.feedback($feedback, {
+        tipo: "incerto",
+        titulo: "As alterações ainda não constam do estado actual",
+        mensagem: "A ocorrência no servidor difere das alterações por guardar. " +
+          "Pode tentar guardar novamente ou descartar as alterações.",
+        classificacao: resultadoOriginal && resultadoOriginal.erro && resultadoOriginal.erro.classificacao,
+        acoes: [
+          {
+            rotulo: "Confirmar nova tentativa",
+            classe: "btn btn--pequeno",
+            onClick: function () {
+              if (op.estado !== "incerto") return;
+              op.retomar({ limparFeedback: true });
+              $form.trigger("submit");
+            }
+          },
+          {
+            rotulo: "Descartar alterações e fechar",
+            classe: "btn btn--pequeno btn--secundario",
+            onClick: function () {
+              if (op.estado !== "incerto") return;
+              op.retomar({ limparFeedback: true });
+              ZELA.formularios.descartar($form);
+              var $dialogo = $form.closest("dialog");
+              if ($dialogo.length && $dialogo[0].open) $dialogo[0].close();
+            }
+          },
+          {
+            rotulo: "Manter como está",
+            classe: "btn btn--pequeno btn--secundario",
+            onClick: function () {
+              mostrarEdicaoIncerta($form, op, id, dados, { resultado: resultadoOriginal });
+            }
+          }
+        ]
+      });
+    });
+  }
+
   function garantirDialogoEdicaoOcorrencia() {
     var $dialogo = $("#dialogo-editar-ocorrencia");
     if ($dialogo.length) return $dialogo;
@@ -70,6 +274,7 @@
               '<input type="hidden" name="lng" value="">' +
             '</div>' +
             '<p class="aviso aviso--erro" data-erro-ocorrencia hidden></p>' +
+            '<div class="operacao-feedback" data-operacao-feedback hidden></div>' +
             '<div class="acoes">' +
               '<button class="btn" type="submit">Guardar alterações</button>' +
               '<button class="btn btn--texto" type="button" data-fechar>Cancelar</button>' +
@@ -79,10 +284,19 @@
       '</dialog>'
     );
     $dialogo.appendTo("body");
+    var $form = $dialogo.find("[data-form-editar-ocorrencia]").first();
+    if (ZELA.formularios && typeof ZELA.formularios.proteger === "function") {
+      ZELA.formularios.proteger($form, {
+        limpar: limparFormularioEdicao
+      });
+    }
     $dialogo.on("close", function () {
-      var $form = $dialogo.find("[data-form-editar-ocorrencia]").first();
-      var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
-      if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+      try { $form[0].reset(); } catch (erro) { /* formulário sem reset nativo */ }
+      limparFormularioEdicao($form);
+      $dialogo.removeData("ocorrencia-id");
+      if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
+        ZELA.formularios.marcarLimpo($form);
+      }
     });
     return $dialogo;
   }
@@ -152,9 +366,8 @@
     if (!o) return;
     var $dialogo = garantirDialogoEdicaoOcorrencia();
     var $form = $dialogo.find("[data-form-editar-ocorrencia]");
-    $form[0].reset();
-    $form.find(".campo--erro").removeClass("campo--erro");
-    $dialogo.find("[data-erro-ocorrencia]").prop("hidden", true).text("");
+    try { $form[0].reset(); } catch (erro) { /* formulário sem reset nativo */ }
+    limparFormularioEdicao($form);
     $dialogo.data("ocorrencia-id", id);
     $form.find("[name='titulo']").val(o.titulo || "");
     $form.find("[name='descricao']").val(o.descricao || "");
@@ -170,17 +383,24 @@
       ZELA.categoriasApi.garantir().always(function () {
         if (ZELA.categoriasApi.lista().length) ZELA.categoriasApi.preencherSelects();
         var $select = $form.find("[name='categoria']");
+        $select.find("option[data-categoria-fallback]").remove();
         if (o.categoria && !$select.find("option").filter(function () {
           return $(this).val() === o.categoria;
         }).length) {
           $select.append($("<option>")
             .val(o.categoria)
             .attr("data-category-id", o.categoryId == null ? "" : o.categoryId)
+            .attr("data-categoria-fallback", "")
             .text(o.categoriaNome || "Categoria"));
         }
         $select.val(o.categoria);
         if (!$dialogo[0].open) $dialogo[0].showModal();
         prepararMapaEdicaoOcorrencia($dialogo, o);
+        if (ZELA.formularios && typeof ZELA.formularios.proteger === "function") {
+          ZELA.formularios.proteger($form, {
+            limpar: limparFormularioEdicao
+          });
+        }
         window.setTimeout(function () {
           $(document).trigger("zela:redimensionar");
         }, 90);
@@ -248,6 +468,11 @@
       $erro.text("Não foi possível actualizar a ocorrência.").prop("hidden", false);
       return;
     }
+    if (!ZELA.formularios || typeof ZELA.formularios.iniciar !== "function" ||
+        typeof ZELA.formularios.estaOcupado !== "function" ||
+        ZELA.formularios.estaOcupado($form)) {
+      return;
+    }
     var dados = {
       title: $.trim($form.find("[name='titulo']").val()),
       description: $.trim($form.find("[name='descricao']").val()),
@@ -266,24 +491,47 @@
       }
     }
 
-    var $botao = $form.find("button[type='submit']");
     $erro.prop("hidden", true).text("");
-    $botao.prop("disabled", true);
-    window.ZelaAPI.atualizarOcorrencia(id, dados)
-      .done(function (resposta) {
-        ZELA.dadosOcorrencias.guardar(resposta);
-        $dialogo[0].close();
-        ui.toast("Ocorrência actualizada.");
-        ZELA.router.recarregar();
-      })
-      .fail(function (xhr) {
-        var mensagem = window.ZelaAPI.mensagemErro ?
-          window.ZelaAPI.mensagemErro(xhr) : "Não foi possível actualizar a ocorrência.";
-        $erro.text(mensagem).prop("hidden", false);
-      })
-      .always(function () {
-        $botao.prop("disabled", false);
-      });
+    var op = ZELA.formularios.iniciar($form, {
+      escopo: $dialogo,
+      rotuloOcupado: "A guardar…",
+      mensagem: "A guardar alterações…"
+    });
+    if (!op) return;
+
+    ZELA.pedidos.escrever(function () {
+      return window.ZelaAPI.atualizarOcorrencia(id, dados);
+    }, {
+      tipo: "escrita",
+      origem: "ocorrencia:editar"
+    }).done(function (resultado) {
+      if (resultado.situacao === "cancelado") {
+        op.retomar({ limparFeedback: true });
+        return;
+      }
+      if (resultado.situacao === "falha") {
+        op.falhar({
+          titulo: "Não foi possível actualizar a ocorrência",
+          mensagem: mensagemResultado(resultado, "Não foi possível actualizar a ocorrência. Tente novamente."),
+          classificacao: resultado.erro && resultado.erro.classificacao
+        });
+        return;
+      }
+      if (resultado.situacao === "incerto") {
+        mostrarEdicaoIncerta($form, op, id, dados, {
+          resultado: resultado
+        });
+        return;
+      }
+      op.concluir({ limparFeedback: true });
+      ZELA.dadosOcorrencias.guardar(resultado.dados);
+      if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
+        ZELA.formularios.marcarLimpo($form);
+      }
+      if ($dialogo.length && $dialogo[0].open) $dialogo[0].close();
+      ui.toast("Ocorrência actualizada.");
+      recarregarDetalhe();
+    });
   });
 
   $(document).on("click", "[data-remover-ocorrencia]", function (evento) {

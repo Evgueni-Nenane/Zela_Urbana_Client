@@ -8,6 +8,9 @@
   var ZELA = window.ZELA = window.ZELA || {};
   var operacoesActivas = [];
   var sequencia = 0;
+  var formularios = [];
+  var dialogoConfirmacao = null;
+  var confirmacaoAtual = null;
 
   function dialogoBloqueado(dialogo) {
     return Boolean(dialogo && dialogo.getAttribute &&
@@ -63,7 +66,7 @@
 
   if (window.addEventListener) {
     window.addEventListener("beforeunload", function (evento) {
-      if (!temOperacaoActiva()) return;
+      if (!temOperacaoActiva() && !temAlteracoes()) return;
       evento.preventDefault();
       evento.returnValue = "";
       return "";
@@ -198,6 +201,16 @@
     return $alvo;
   }
 
+  function campoDeEntrada(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var nome = String(el.tagName || "").toUpperCase();
+    if (nome === "SELECT" || nome === "TEXTAREA") return !el.disabled;
+    if (nome === "INPUT") {
+      return !el.disabled && String(el.getAttribute("type") || "").toLowerCase() !== "hidden";
+    }
+    return Boolean(el.isContentEditable);
+  }
+
   function controloInteractivo(el) {
     if (!el || el.nodeType !== 1) return false;
     var nome = String(el.tagName || "").toUpperCase();
@@ -205,7 +218,8 @@
       return true;
     }
     if (nome === "A" && el.hasAttribute && el.hasAttribute("href")) return true;
-    return Boolean(el.hasAttribute && el.hasAttribute("data-mapa-form"));
+    return Boolean(el.hasAttribute &&
+      (el.hasAttribute("data-mapa-form") || el.hasAttribute("data-mapa-edicao")));
   }
 
   function guardarAtributo(el, nome) {
@@ -244,7 +258,7 @@
   function bloquearEscopo(op, $escopo) {
     $escopo = normalizarSelecao($escopo);
     if (!$escopo.length) return;
-    var seletor = "input, select, textarea, button, a[href], [data-mapa-form]";
+    var seletor = "input, select, textarea, button, a[href], [data-mapa-form], [data-mapa-edicao]";
     $escopo.find(seletor).add($escopo.filter(seletor)).each(function () {
       bloquearElemento(op, this);
     });
@@ -422,12 +436,419 @@
     return Boolean(op && (op.estado === "pendente" || op.estado === "incerto"));
   }
 
+  function texto(valor) {
+    return valor === null || valor === undefined ? "" : String(valor);
+  }
+
+  function instantaneoCampo(el, indice) {
+    var nome = el.name || el.id || ("campo-" + indice);
+    var tag = String(el.tagName || "").toUpperCase();
+    var tipo = String(el.type || "").toLowerCase();
+    if (tipo === "file") {
+      var ficheiros = [];
+      var lista = el.files || [];
+      for (var i = 0; i < lista.length; i += 1) {
+        var ficheiro = lista[i] || {};
+        ficheiros.push([
+          texto(ficheiro.name),
+          Number(ficheiro.size) || 0,
+          texto(ficheiro.type),
+          Number(ficheiro.lastModified) || 0
+        ]);
+      }
+      return nome + "=" + JSON.stringify(ficheiros);
+    }
+    if (tag === "SELECT" && el.multiple) {
+      var selecionados = [];
+      for (var j = 0; j < el.options.length; j += 1) {
+        if (el.options[j].selected) selecionados.push(el.options[j].value);
+      }
+      return nome + "=" + JSON.stringify(selecionados);
+    }
+    if (tipo === "checkbox" || tipo === "radio") {
+      return nome + "=" + (el.checked ? "1" : "0") + ":" + texto(el.value);
+    }
+    return nome + "=" + texto(el.value);
+  }
+
+  function instantaneoFormulario($form, registo) {
+    var partes = [];
+    $form.find("input, select, textarea").each(function (indice, el) {
+      var tipo = String(el.type || "").toLowerCase();
+      if (tipo === "button" || tipo === "submit" || tipo === "reset" || tipo === "image") return;
+      partes.push(instantaneoCampo(el, indice));
+    });
+    if (registo && typeof registo.opcoes.instantaneo === "function") {
+      var extra = registo.opcoes.instantaneo($form);
+      partes.push("extra=" + (typeof extra === "string" ? extra : JSON.stringify(extra === undefined ? null : extra)));
+    }
+    return partes.join("\n");
+  }
+
+  function registoDoFormulario(form) {
+    var alvo = form && form.jquery ? form[0] : form;
+    if (!alvo) return null;
+    for (var i = 0; i < formularios.length; i += 1) {
+      if (formularios[i].form === alvo) return formularios[i];
+    }
+    return null;
+  }
+
+  function registoDentroDe(elemento) {
+    if (!elemento || elemento.nodeType !== 1) return null;
+    for (var i = 0; i < formularios.length; i += 1) {
+      var reg = formularios[i];
+      if (reg.form && reg.form.contains && reg.form.contains(elemento)) return reg;
+    }
+    return null;
+  }
+
+  function registoVisivel(reg) {
+    if (!reg || !reg.form || !reg.form.isConnected) return false;
+    if (reg.form.hidden) return false;
+    var dialogo = reg.form.closest ? reg.form.closest("dialog") : null;
+    if (dialogo && !dialogo.open) return false;
+    return true;
+  }
+
+  function estaAlterado(form) {
+    var reg = registoDoFormulario(form);
+    if (!reg || !registoVisivel(reg)) return false;
+    return instantaneoFormulario(reg.$form, reg) !== reg.base;
+  }
+
+  function temAlteracoes() {
+    for (var i = 0; i < formularios.length; i += 1) {
+      if (estaAlterado(formularios[i].form)) return true;
+    }
+    return false;
+  }
+
+  function formularioAlteradoEm(dialogo) {
+    var alvo = dialogo && dialogo.jquery ? dialogo[0] : dialogo;
+    if (!alvo || !alvo.contains) return null;
+    for (var i = 0; i < formularios.length; i += 1) {
+      var reg = formularios[i];
+      if (alvo.contains(reg.form) && estaAlterado(reg.form)) return reg;
+    }
+    return null;
+  }
+
+  function prepararDialogoProtegido(dialogo) {
+    if (!dialogo || dialogo.__zelaGuardaPreparada) return;
+    dialogo.__zelaGuardaPreparada = true;
+    dialogo.setAttribute("closedby", "none");
+    dialogo.setAttribute("data-guarda-alteracoes", "");
+    dialogo.addEventListener("cancel", function (evento) {
+      evento.preventDefault();
+      if (!dialogoBloqueado(dialogo)) fecharDialogo(dialogo);
+    });
+    dialogo.addEventListener("keydown", function (evento) {
+      if (evento.key !== "Escape" && evento.key !== "Esc") return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      if (!dialogoBloqueado(dialogo)) fecharDialogo(dialogo);
+    });
+  }
+
+  function proteger(form, opcoes) {
+    var $form = normalizarSelecao(form);
+    if (!$form.length) return null;
+    opcoes = opcoes || {};
+    var reg = registoDoFormulario($form);
+    if (!reg) {
+      reg = {
+        form: $form[0],
+        $form: $form,
+        opcoes: {},
+        base: "",
+        ultimoFoco: null
+      };
+      formularios.push(reg);
+    }
+    reg.opcoes = $.extend({}, reg.opcoes, opcoes);
+    var dialogo = reg.form.closest ? reg.form.closest("dialog") : null;
+    if (dialogo) prepararDialogoProtegido(dialogo);
+    reg.base = instantaneoFormulario($form, reg);
+    return reg;
+  }
+
+  function marcarLimpo(form) {
+    var reg = registoDoFormulario(form);
+    if (!reg) return false;
+    reg.base = instantaneoFormulario(reg.$form, reg);
+    return true;
+  }
+
+  function descartar(form) {
+    var reg = registoDoFormulario(form);
+    if (!reg) return;
+    var $form = reg.$form;
+    try {
+      if (reg.form && typeof reg.form.reset === "function") reg.form.reset();
+    } catch (erro) {
+      /* formulário sem reset nativo */
+    }
+    $form.find(".campo--erro").removeClass("campo--erro");
+    $form.find("[data-erro-ocorrencia]").prop("hidden", true).text("");
+    limparFeedback($form.find("[data-operacao-feedback]").first());
+    if (typeof reg.opcoes.limpar === "function") reg.opcoes.limpar($form);
+    reg.base = instantaneoFormulario($form, reg);
+  }
+
+  function descartarTudo() {
+    $.each(formularios.slice(), function (_, reg) {
+      if (estaAlterado(reg.form)) descartar(reg.$form);
+    });
+    $("dialog[data-guarda-alteracoes]").each(function () {
+      if (this.open) {
+        try { this.close(); } catch (erro) { this.removeAttribute("open"); }
+      }
+    });
+  }
+
+  function focoFormularioAlterado() {
+    for (var i = 0; i < formularios.length; i += 1) {
+      var reg = formularios[i];
+      if (!estaAlterado(reg.form)) continue;
+      if (reg.ultimoFoco && reg.ultimoFoco.isConnected) return reg.ultimoFoco;
+      var primeiro = reg.$form.find("input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])").first()[0];
+      return primeiro || reg.form;
+    }
+    return window.document.activeElement || null;
+  }
+
+  function garantirDialogoConfirmacao() {
+    if (dialogoConfirmacao && dialogoConfirmacao.isConnected) return dialogoConfirmacao;
+    var d = window.document.createElement("dialog");
+    d.className = "dialogo dialogo--confirmacao";
+    d.id = "dialogo-confirmar-alteracoes";
+    d.setAttribute("aria-labelledby", "titulo-confirmar-alteracoes");
+    d.setAttribute("aria-describedby", "texto-confirmar-alteracoes");
+    d.setAttribute("closedby", "none");
+    d.innerHTML =
+      '<div class="dialogo__conteudo">' +
+        '<div class="dialogo__topo">' +
+          '<div>' +
+            '<span class="rotulo">Alterações não guardadas</span>' +
+            '<h2 id="titulo-confirmar-alteracoes">Quer continuar a edição?</h2>' +
+          '</div>' +
+        '</div>' +
+        '<p id="texto-confirmar-alteracoes" class="confirmacao-alteracoes__texto"></p>' +
+        '<div class="acoes confirmacao-alteracoes__acoes">' +
+          '<button class="btn" type="button" data-confirmar-continuar>Continuar a edição</button>' +
+          '<button class="btn btn--secundario" type="button" data-confirmar-descartar>Descartar alterações</button>' +
+        '</div>' +
+      '</div>';
+    window.document.body.appendChild(d);
+    d.addEventListener("cancel", function (evento) {
+      evento.preventDefault();
+      resolverConfirmacao(false);
+    });
+    d.addEventListener("keydown", function (evento) {
+      if (evento.key !== "Escape" && evento.key !== "Esc") return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      resolverConfirmacao(false);
+    });
+    d.addEventListener("click", function (evento) {
+      if (evento.target === d) {
+        evento.preventDefault();
+        resolverConfirmacao(false);
+      }
+    });
+    var $d = $(d);
+    $d.find("[data-confirmar-continuar]").on("click", function (evento) {
+      evento.preventDefault();
+      resolverConfirmacao(false);
+    });
+    $d.find("[data-confirmar-descartar]").on("click", function (evento) {
+      evento.preventDefault();
+      resolverConfirmacao(true);
+    });
+    d.addEventListener("close", function () {
+      if (confirmacaoAtual) {
+        var pendente = confirmacaoAtual;
+        confirmacaoAtual = null;
+        if (typeof pendente.aoContinuar === "function") pendente.aoContinuar();
+      }
+    });
+    dialogoConfirmacao = d;
+    return d;
+  }
+
+  function confirmacaoAberta() {
+    return Boolean(confirmacaoAtual || (dialogoConfirmacao && dialogoConfirmacao.open));
+  }
+
+  function abrirConfirmacao(opcoes) {
+    opcoes = opcoes || {};
+    if (confirmacaoAtual) return false;
+    var d = garantirDialogoConfirmacao();
+    var mensagem = d.querySelector("#texto-confirmar-alteracoes");
+    if (mensagem) {
+      mensagem.textContent = opcoes.mensagem ||
+        "Tem alterações não guardadas. Se sair agora, os dados introduzidos serão perdidos.";
+    }
+    confirmacaoAtual = {
+      aoContinuar: opcoes.aoContinuar,
+      aoDescartar: opcoes.aoDescartar,
+      focoRetorno: opcoes.focoRetorno || null,
+      origem: opcoes.origem || ""
+    };
+    if (typeof d.showModal === "function") {
+      if (!d.open) d.showModal();
+    } else {
+      d.setAttribute("open", "");
+    }
+    var continuar = d.querySelector("[data-confirmar-continuar]");
+    if (continuar) focarElemento($(continuar));
+    return true;
+  }
+
+  function resolverConfirmacao(descartar) {
+    var atual = confirmacaoAtual;
+    if (!atual) return;
+    confirmacaoAtual = null;
+    var d = dialogoConfirmacao;
+    if (d && d.open) {
+      try { d.close(); } catch (erro) { d.removeAttribute("open"); }
+    } else if (d) {
+      d.removeAttribute("open");
+    }
+    if (!descartar) {
+      var foco = atual.focoRetorno;
+      if (foco && foco.isConnected && !foco.disabled) {
+        focarElemento($(foco));
+      }
+      if (typeof atual.aoContinuar === "function") atual.aoContinuar();
+      return;
+    }
+    if (typeof atual.aoDescartar === "function") atual.aoDescartar();
+  }
+
+  function cancelarConfirmacao() {
+    resolverConfirmacao(false);
+  }
+
+  function fecharDialogo(dialogo, opcoes) {
+    opcoes = opcoes || {};
+    var alvo = dialogo && dialogo.jquery ? dialogo[0] : dialogo;
+    if (!alvo) return false;
+    if (dialogoBloqueado(alvo)) return false;
+    var reg = formularioAlteradoEm(alvo);
+    if (!reg) {
+      if (alvo.open) alvo.close();
+      return true;
+    }
+    if (confirmacaoAtual) return false;
+    var foco = reg.ultimoFoco && reg.ultimoFoco.isConnected ? reg.ultimoFoco : null;
+    if (!foco) {
+      var $primeiro = reg.$form.find(
+        "input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])"
+      ).first();
+      foco = $primeiro.length ? $primeiro[0] : null;
+    }
+    if (!foco && window.document.activeElement && alvo.contains(window.document.activeElement)) {
+      foco = window.document.activeElement;
+    }
+    abrirConfirmacao({
+      mensagem: opcoes.mensagem ||
+        "Tem alterações não guardadas neste formulário. Se fechar agora, os dados introduzidos serão perdidos.",
+      focoRetorno: foco,
+      origem: "dialogo",
+      aoDescartar: function () {
+        descartar(reg.$form);
+        if (alvo.open) alvo.close();
+      }
+    });
+    return false;
+  }
+
+  function confirmarSaida(opcoes) {
+    opcoes = opcoes || {};
+    if (!temAlteracoes()) {
+      if (typeof opcoes.aoDescartar === "function") opcoes.aoDescartar();
+      return false;
+    }
+    if (confirmacaoAtual) return true;
+    abrirConfirmacao({
+      mensagem: opcoes.mensagem ||
+        "Tem alterações não guardadas. Se sair agora, os dados introduzidos serão perdidos.",
+      focoRetorno: opcoes.focoRetorno || focoFormularioAlterado(),
+      origem: opcoes.origem || "navegacao",
+      aoContinuar: opcoes.aoContinuar,
+      aoDescartar: function () {
+        descartarTudo();
+        if (typeof opcoes.aoDescartar === "function") opcoes.aoDescartar();
+      }
+    });
+    return true;
+  }
+
+  function interceptarNavegacaoLinks(evento) {
+    if (evento.defaultPrevented) return;
+    if (evento.button && evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    var alvo = evento.target && typeof evento.target.closest === "function" ?
+      evento.target.closest("a[href]") : null;
+    if (!alvo) return;
+    if (alvo.hasAttribute("data-abrir") || alvo.hasAttribute("data-terminar-sessao")) return;
+    if (alvo.closest("[data-operacao-bloqueado]")) return;
+    var href = alvo.getAttribute("href");
+    if (!href) return;
+    var destino = null;
+    if (href.indexOf("#") === 0) {
+      destino = href;
+    } else {
+      try {
+        var url = new window.URL(href, window.location.href);
+        if (url.origin === window.location.origin &&
+            url.pathname === window.location.pathname &&
+            url.search === window.location.search) {
+          destino = url.hash;
+        }
+      } catch (erro) {
+        destino = null;
+      }
+    }
+    if (!destino || destino === "#" || destino === window.location.hash) return;
+    if (!temAlteracoes()) return;
+    evento.preventDefault();
+    if (confirmacaoAtual) return;
+    confirmarSaida({
+      mensagem: "Tem alterações não guardadas. Se sair desta página, os dados introduzidos serão perdidos.",
+      origem: "navegacao",
+      aoDescartar: function () {
+        window.location.hash = destino;
+      }
+    });
+  }
+
+  if (window.document && typeof window.document.addEventListener === "function") {
+    window.document.addEventListener("click", interceptarNavegacaoLinks, true);
+    window.document.addEventListener("focusin", function (evento) {
+      var reg = registoDentroDe(evento.target);
+      if (reg && campoDeEntrada(evento.target)) reg.ultimoFoco = evento.target;
+    });
+  }
+
   ZELA.formularios = {
     iniciar: iniciar,
     estaOcupado: estaOcupado,
     dialogoBloqueado: dialogoBloqueado,
     feedback: escreverFeedback,
     limparFeedback: limparFeedback,
-    focar: focarElemento
+    focar: focarElemento,
+    proteger: proteger,
+    marcarLimpo: marcarLimpo,
+    estaAlterado: estaAlterado,
+    temAlteracoes: temAlteracoes,
+    descartar: descartar,
+    descartarTudo: descartarTudo,
+    fecharDialogo: fecharDialogo,
+    confirmarSaida: confirmarSaida,
+    cancelarConfirmacao: cancelarConfirmacao,
+    confirmacaoAberta: confirmacaoAberta
   };
 })(window, jQuery);

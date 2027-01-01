@@ -757,6 +757,8 @@
     var geracaoRua = 0;
     var ultimaChaveRua = "";
     var placeholderRuaInicial = opcoes.placeholderRua || PLACEHOLDER_RUA;
+    var textoNotaVazia = opcoes.notaVazia ||
+      (opcoes.mostrarCoordenadas === false ? "Localização seleccionada no mapa." : "Seleccione um ponto no mapa.");
     if ($rua.length) {
       $rua.attr("placeholder", placeholderRuaInicial).removeClass("input--aviso");
     }
@@ -776,6 +778,12 @@
       geracaoRua += 1;
     }
     $form.data("cancelar-geocodificacao", cancelarGeocodificacao);
+
+    function interacaoBloqueada() {
+      if ($elemento.attr("data-operacao-bloqueado") !== undefined) return true;
+      var op = $form.length ? $form.data("zelaOperacao") : null;
+      return Boolean(op && (op.estado === "pendente" || op.estado === "incerto"));
+    }
 
     var latValor = $.trim($lat.val() || "");
     var lngValor = $.trim($lng.val() || "");
@@ -874,6 +882,15 @@
       if (marcador) return marcador;
       marcador = L.marker(latlng, { icon: icone, draggable: true }).addTo(mapa);
       marcador.on("dragend", function () {
+        if (interacaoBloqueada()) {
+          var latActual = $.trim($lat.val() || "");
+          var lngActual = $.trim($lng.val() || "");
+          if (latActual !== "" && lngActual !== "" &&
+              isFinite(Number(latActual)) && isFinite(Number(lngActual))) {
+            marcador.setLatLng(L.latLng(Number(latActual), Number(lngActual)));
+          }
+          return;
+        }
         var ponto = marcador.getLatLng();
         escreverCampos(ponto);
         actualizarNota(ponto);
@@ -883,11 +900,30 @@
     }
 
     function colocar(latlng) {
+      if (interacaoBloqueada()) return;
       garantirMarcador(latlng).setLatLng(latlng);
       escreverCampos(latlng);
       actualizarNota(latlng);
       actualizarRua(latlng);
     }
+
+    function limparMarcadorFormulario() {
+      cancelarGeocodificacao();
+      ultimaChaveRua = "";
+      if (marcador) {
+        try { mapa.removeLayer(marcador); } catch (erro) { /* mapa já destruído */ }
+        marcador = null;
+      }
+      $lat.val("");
+      $lng.val("");
+      if ($rua.length) {
+        $rua.val("").attr("placeholder", placeholderRuaInicial).removeClass("input--aviso");
+      }
+      if ($nota.length) {
+        $nota.text(textoNotaVazia).removeClass("texto-suave");
+      }
+    }
+    if ($form.length) $form.data("limpar-marcador-formulario", limparMarcadorFormulario);
 
     if (temInicial) {
       garantirMarcador(L.latLng(latInicial, lngInicial));
@@ -910,7 +946,10 @@
         usarLocalizacaoAtual(mapa, $nota, $botaoLocalizacao, colocar);
       });
 
-    mapa.on("click", function (evento) { colocar(evento.latlng); });
+    mapa.on("click", function (evento) {
+      if (interacaoBloqueada()) return;
+      colocar(evento.latlng);
+    });
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
   }
 
@@ -1087,5 +1126,17 @@
   window.ZELA.mapas.iniciarMarcadorFormulario = function ($elemento, opcoes) {
     if (!disponivel() || !$elemento || !$elemento.length) return;
     iniciarMarcadorFormulario($elemento, opcoes);
+  };
+  window.ZELA.mapas.limparMarcadorFormulario = function (alvo) {
+    var $alvo = alvo && alvo.jquery ? alvo : $(alvo);
+    if (!$alvo || !$alvo.length) return;
+    var $form = $alvo.is("form") ? $alvo : $alvo.closest("form");
+    if (!$form.length) $form = $alvo;
+    var limpar = $form.data("limpar-marcador-formulario");
+    if (typeof limpar === "function") {
+      limpar();
+      return;
+    }
+    $form.find("[name='lat'], [name='lng']").val("");
   };
 })(window, jQuery);
