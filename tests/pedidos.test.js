@@ -230,6 +230,24 @@ test("escritas classificam rejeição conhecida como falha e ambiguidade como in
   }
 });
 
+test("envio de fotografias classifica rejeições conhecidas e ambiguidades", async () => {
+  const pedidos = carregarPedidos();
+  const casos = [
+    { tipo: "ficheiros", status: 400, esperado: "falha" },
+    { tipo: "ficheiros", status: 422, esperado: "falha" },
+    { tipo: "ficheiros", status: 408, esperado: "incerto" },
+    { tipo: "ficheiros", status: 500, esperado: "incerto" },
+    { tipo: "ficheiros", status: 0, esperado: "incerto" }
+  ];
+  for (const caso of casos) {
+    const pedido = pedidoControlado();
+    const promessa = pedidos.escrever(() => pedido.jq, { tipo: caso.tipo });
+    pedido.rejeitar({ status: caso.status, mensagem: "Resposta" });
+    const resultado = await esperarPromessa(promessa);
+    assert.equal(resultado.situacao, caso.esperado, `ficheiros status ${caso.status}`);
+  }
+});
+
 test("timeout de escrita produz incerto sem repetir o pedido", async () => {
   const pedidos = carregarPedidos();
   let chamadas = 0;

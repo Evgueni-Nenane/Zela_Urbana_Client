@@ -1886,6 +1886,119 @@ button.chip {
   margin: var(--e-4);
 }
 
+/* Feedback de operações de formulário */
+.operacao-feedback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--azul);
+  border-radius: 8px;
+  background: var(--azul-claro);
+  color: var(--tinta);
+  font-size: 0.85rem;
+}
+
+.operacao-feedback:focus {
+  outline: 0;
+  box-shadow: var(--anel);
+}
+
+.operacao-feedback > .icone,
+.operacao-feedback__spinner {
+  margin-top: 2px;
+}
+
+.operacao-feedback__corpo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.operacao-feedback__corpo strong {
+  font-size: 0.875rem;
+}
+
+.operacao-feedback__corpo p {
+  margin: 0;
+  color: var(--tinta-2);
+  line-height: 1.45;
+}
+
+.operacao-feedback__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+.operacao-feedback--info {
+  border-left-color: var(--azul);
+  background: var(--azul-claro);
+}
+
+.operacao-feedback--carregando {
+  border-left-color: var(--verde);
+  background: var(--verde-suave);
+}
+
+.operacao-feedback--erro {
+  border-left-color: var(--vermelho);
+  background: var(--vermelho-claro);
+}
+
+.operacao-feedback--erro > .icone {
+  color: var(--vermelho);
+}
+
+.operacao-feedback--incerto {
+  border-left-color: var(--ocre);
+  background: var(--ocre-claro);
+}
+
+.operacao-feedback--incerto > .icone {
+  color: var(--ocre-escuro);
+}
+
+.operacao-feedback--sucesso {
+  border-left-color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.operacao-feedback--sucesso > .icone {
+  color: var(--verde);
+}
+
+.operacao-feedback__spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--linha-forte);
+  border-top-color: var(--verde);
+  border-radius: 50%;
+  animation: rodar 0.85s linear infinite;
+}
+
+.reportar-fotos {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: var(--e-4);
+  text-align: left;
+}
+
+.mapa[data-operacao-bloqueado] {
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.formulario[aria-busy="true"] .dropzone,
+.reportar-formulario[aria-busy="true"] .dropzone {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 /* Utilitários */
 .flex {
   display: flex;

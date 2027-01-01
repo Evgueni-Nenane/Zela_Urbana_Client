@@ -1,6 +1,8 @@
 /* Zela Urbana · reporte de ocorrências
    Validação e envio do formulário de reporte, gestão de fotografias
-   (limites e pré-visualização) e confirmação do protocolo. */
+   (limites e pré-visualização), bloqueio de submissão, feedback persistente
+   e confirmação do protocolo. Os resultados incertos nunca são apresentados
+   como falha e não repetem o pedido automaticamente. */
 (function (window, $) {
   "use strict";
 
@@ -122,22 +124,12 @@
     $form.find("[data-foto-preview]").prop("hidden", true).empty();
   }
 
-  function mostrarSucessoReporte($form, protocolo) {
-    var $dialogoReportar = $form.closest("#dialogo-reportar");
-    if ($dialogoReportar.length) {
-      $form.prop("hidden", true);
-      var $sucesso = $dialogoReportar.find("[data-reportar-sucesso]");
-      $sucesso.find("[data-reportar-protocolo]").text(protocolo || "Por atribuir");
-      $sucesso.prop("hidden", false);
-      return;
-    }
-
+  function guardarProtocolo(protocolo) {
     try {
       window.sessionStorage.setItem("zela-protocolo", protocolo || "");
     } catch (erro) {
       /* a confirmação fica sem protocolo se a sessão não estiver disponível */
     }
-    window.location.hash = util.hrefRota("confirmacao");
   }
 
   function preencherProtocolo() {
@@ -153,18 +145,398 @@
     $("#app [data-protocolo-copia]").attr("data-copiar", "#app [data-protocolo-novo]");
   }
 
-  ZELA.reporte = {
-    preencherProtocolo: preencherProtocolo,
-    limparFotos: limparFotosReporte,
-    validarFotos: validarFotosReporte
-  };
+  function areaReporte($form) {
+    var $dialogo = $form.closest("#dialogo-reportar");
+    if ($dialogo.length) {
+      return { $dialogo: $dialogo, $area: $dialogo };
+    }
+    var $principal = $form.closest(".reportar-principal");
+    return {
+      $dialogo: $(),
+      $area: $principal.length ? $principal : $form.closest(".reportar-grade")
+    };
+  }
 
-  $(document).on("submit", "[data-form-reportar]", function (evento) {
-    evento.preventDefault();
-    var $form = $(this);
-    if ($form.data("a-submeter")) return;
+  function painelSucesso($form) {
+    var partes = areaReporte($form);
+    var $painel = partes.$area.find("[data-reportar-sucesso]").first();
+    return { $dialogo: partes.$dialogo, $painel: $painel };
+  }
+
+  function configurarPainelSucesso($form, protocolo) {
+    var encontrado = painelSucesso($form);
+    var $sucesso = encontrado.$painel;
+    if (!$sucesso.length) return { $dialogo: encontrado.$dialogo, $sucesso: $() };
+    $form.prop("hidden", true);
+    $sucesso.find("[data-reportar-protocolo]").text(protocolo || "Por atribuir");
+    $sucesso.attr("tabindex", "-1").prop("hidden", false);
+    var $continuar = $sucesso.find("[data-reportar-continuar]");
+    if ($continuar.length) $continuar.prop("hidden", false);
+    return { $dialogo: encontrado.$dialogo, $sucesso: $sucesso };
+  }
+
+  function concluirSucessoTotal($form, op, protocolo) {
+    op.concluir({ limparFeedback: true });
+    $form.removeData("reporteRegisto");
+    limparFotosReporte($form);
+    var encontrado = painelSucesso($form);
+    if (encontrado.$dialogo.length) {
+      var configurado = configurarPainelSucesso($form, protocolo);
+      if (configurado.$sucesso.length) {
+        configurado.$sucesso.find("[data-reportar-fotos]").empty().prop("hidden", true);
+        ZELA.formularios.focar(configurado.$sucesso);
+      }
+      ui.toast("Ocorrência recebida.");
+    } else {
+      guardarProtocolo(protocolo);
+      window.location.hash = util.hrefRota("confirmacao");
+    }
+    if (ZELA.listaOcorrencias && typeof ZELA.listaOcorrencias.sincronizarPagina === "function") {
+      ZELA.listaOcorrencias.sincronizarPagina();
+    }
+  }
+
+  function mensagemResultado(resultado, fallback) {
+    return resultado && resultado.erro && resultado.erro.mensagem ?
+      resultado.erro.mensagem : fallback;
+  }
+
+  function iniciarEnvioFotos($form, protocolo, fotografias) {
+    if (ZELA.formularios.estaOcupado($form)) return;
+    var $dialogo = $form.closest("#dialogo-reportar");
+    var $principal = $form.closest(".reportar-principal");
+    var $area = $dialogo.length ? $dialogo : ($principal.length ? $principal : $form);
+    var $sucesso = $area.find("[data-reportar-sucesso]").first();
+    var $fotosArea = $sucesso.find("[data-reportar-fotos]").first();
+    if (!$fotosArea.length) return;
+    var op = ZELA.formularios.iniciar($form, {
+      escopo: $sucesso.length ? $sucesso : $area,
+      feedback: $fotosArea,
+      dialogo: $dialogo.length ? $dialogo : null,
+      mensagem: "A enviar fotografias…"
+    });
+    if (!op) return;
+    enviarFotosOperacao($form, op, protocolo, fotografias);
+  }
+
+  function mostrarConfirmacaoReenvioFotos($form, $fotosArea, protocolo, fotografias, estado) {
+    ZELA.formularios.feedback($fotosArea, {
+      tipo: "incerto",
+      titulo: "Confirmar novo envio de fotografias",
+      mensagem: "As fotografias podem já estar associadas à ocorrência. " +
+        "Enviar novamente pode duplicá-las. Confirme apenas se pretender repetir o envio.",
+      classificacao: estado.classificacao,
+      acoes: [
+        {
+          rotulo: "Confirmar reenvio das fotografias",
+          classe: "btn btn--pequeno",
+          onClick: function () { iniciarEnvioFotos($form, protocolo, fotografias); }
+        },
+        {
+          rotulo: "Manter como está",
+          classe: "btn btn--pequeno btn--secundario",
+          onClick: function () {
+            mostrarFotosIncerto($form, $fotosArea, protocolo, fotografias, estado);
+          }
+        }
+      ]
+    });
+  }
+
+  function mostrarFotosIncerto($form, $fotosArea, protocolo, fotografias, estado) {
+    var motivo = mensagemResultado(estado, "");
+    var mensagem = (motivo ? motivo + " " : "") +
+      "A ocorrência já está registada com o protocolo " + (protocolo || "atribuído") +
+      ". As fotografias podem já ter sido recebidas; não repetimos o envio automaticamente.";
+    ZELA.formularios.feedback($fotosArea, {
+      tipo: "incerto",
+      titulo: "Não foi possível confirmar se as fotografias foram enviadas",
+      mensagem: mensagem,
+      classificacao: estado.classificacao,
+      acoes: [
+        {
+          rotulo: "Enviar fotografias novamente",
+          classe: "btn btn--pequeno btn--secundario",
+          onClick: function () {
+            mostrarConfirmacaoReenvioFotos($form, $fotosArea, protocolo, fotografias, estado);
+          }
+        }
+      ]
+    });
+  }
+
+  function mostrarSucessoParcial($form, protocolo, fotografias, estado) {
+    $form.data("reporteRegisto", {
+      protocolo: protocolo,
+      fotografias: fotografias.slice ? fotografias.slice() : fotografias
+    });
+    guardarProtocolo(protocolo);
+    var configurado = configurarPainelSucesso($form, protocolo);
+    var $fotosArea = configurado.$sucesso.find("[data-reportar-fotos]").first();
+    if (!$fotosArea.length) return;
+    $fotosArea.prop("hidden", false);
+
+    if (estado.situacao === "falha") {
+      var motivo = mensagemResultado(estado, "");
+      ZELA.formularios.feedback($fotosArea, {
+        tipo: "erro",
+        titulo: "Ocorrência registada, mas as fotografias não foram enviadas",
+        mensagem: (motivo ? motivo + " " : "") +
+          "A ocorrência já está registada; pode tentar enviar apenas as fotografias.",
+        classificacao: estado.classificacao,
+        acoes: [
+          {
+            rotulo: "Tentar enviar fotografias novamente",
+            classe: "btn btn--pequeno",
+            onClick: function () { iniciarEnvioFotos($form, protocolo, fotografias); }
+          }
+        ]
+      });
+    } else {
+      mostrarFotosIncerto($form, $fotosArea, protocolo, fotografias, estado);
+    }
+
+    if (ZELA.listaOcorrencias && typeof ZELA.listaOcorrencias.sincronizarPagina === "function") {
+      ZELA.listaOcorrencias.sincronizarPagina();
+    }
+  }
+
+  function enviarFotosOperacao($form, op, protocolo, fotografias) {
+    if (!window.ZelaAPI || typeof window.ZelaAPI.enviarImagens !== "function") {
+      op.retomar({ limparFeedback: true });
+      mostrarSucessoParcial($form, protocolo, fotografias, {
+        situacao: "falha",
+        classificacao: "programacao",
+        erro: { mensagem: "O envio de fotografias não está disponível." }
+      });
+      return;
+    }
+
+    op.mensagem("carregando", "Ocorrência registada. A enviar fotografias…");
+
+    ZELA.pedidos.escrever(function () {
+      return window.ZelaAPI.enviarImagens(protocolo, fotografias);
+    }, {
+      tipo: "ficheiros",
+      origem: "reporte:fotografias"
+    }).done(function (resultado) {
+      if (resultado.situacao === "cancelado") {
+        op.retomar({ limparFeedback: true });
+        return;
+      }
+      if (resultado.situacao === "sucesso") {
+        if (resultado.dados && resultado.dados.occurrenceId) {
+          ZELA.dadosOcorrencias.guardar(resultado.dados);
+        }
+        concluirSucessoTotal($form, op, protocolo);
+        return;
+      }
+      op.retomar({ limparFeedback: true });
+      mostrarSucessoParcial($form, protocolo, fotografias, {
+        situacao: resultado.situacao,
+        classificacao: resultado.erro && resultado.erro.classificacao,
+        erro: resultado.erro
+      });
+    });
+  }
+
+  function avisarCriacaoIncerta($form, op, dados, fotografias, resultado) {
+    var motivo = mensagemResultado(resultado, "O tempo de espera terminou antes de o serviço confirmar a operação.");
+    var mensagem = motivo + " A ocorrência pode já ter sido registada. " +
+      "Verifique \"As minhas ocorrências\" antes de tentar novamente.";
+
+    function confirmarNovoEnvio() {
+      ZELA.formularios.feedback($form.find("[data-operacao-feedback]").first(), {
+        tipo: "incerto",
+        titulo: "Confirmar novo envio da ocorrência",
+        mensagem: "O envio anterior pode já ter criado uma ocorrência. Repetir agora pode gerar um registo duplicado.",
+        classificacao: resultado.erro && resultado.erro.classificacao,
+        acoes: [
+          {
+            rotulo: "Confirmar novo envio",
+            classe: "btn btn--pequeno",
+            onClick: function () {
+              op.retomar({ limparFeedback: true });
+              $form.trigger("submit");
+            }
+          },
+          {
+            rotulo: "Manter bloqueado",
+            classe: "btn btn--pequeno btn--secundario",
+            onClick: function () { avisarCriacaoIncerta($form, op, dados, fotografias, resultado); }
+          }
+        ]
+      });
+    }
+
+    op.incerto({
+      titulo: "Não foi possível confirmar se a ocorrência foi registada",
+      mensagem: mensagem,
+      classificacao: resultado.erro && resultado.erro.classificacao,
+      acoes: [
+        {
+          rotulo: "Ver as minhas ocorrências",
+          classe: "btn btn--pequeno",
+          onClick: function (evento) {
+            evento.preventDefault();
+            op.retomar({ limparFeedback: true });
+            var $dialogo = $form.closest("#dialogo-reportar");
+            if ($dialogo.length && $dialogo[0].open && typeof $dialogo[0].close === "function") {
+              $dialogo[0].close();
+            }
+            if (ZELA.shell) {
+              if (window.location.hash === "#/cidadao/inicio") {
+                if (ZELA.router && typeof ZELA.router.carregar === "function") {
+                  ZELA.router.carregar("inicio", {});
+                }
+              } else {
+                window.location.hash = "#/cidadao/inicio";
+              }
+            } else {
+              window.location.href = ZELA.base + "app/index.html#/cidadao/inicio";
+            }
+          }
+        },
+        {
+          rotulo: "Enviar novamente",
+          classe: "btn btn--pequeno btn--secundario",
+          onClick: confirmarNovoEnvio
+        }
+      ]
+    });
+  }
+
+  function assegurarCategorias() {
+    var $pronto = $.Deferred();
+    var lista = ZELA.categoriasApi && typeof ZELA.categoriasApi.lista === "function" ?
+      ZELA.categoriasApi.lista() : null;
+    if ($.isArray(lista) && lista.length) {
+      $pronto.resolve({
+        situacao: "sucesso",
+        dados: lista,
+        erro: null,
+        origem: "reporte:categorias",
+        geracao: 0
+      });
+      return $pronto.promise();
+    }
+    if (!window.ZelaAPI || typeof window.ZelaAPI.categorias !== "function") {
+      $pronto.resolve({
+        situacao: "falha",
+        dados: null,
+        erro: {
+          mensagem: "Não foi possível carregar as categorias. Tente novamente.",
+          classificacao: "programacao",
+          status: 0
+        },
+        origem: "reporte:categorias",
+        geracao: 0
+      });
+      return $pronto.promise();
+    }
+    ZELA.pedidos.ler("reporte:categorias", function () {
+      return window.ZelaAPI.categorias();
+    }, {
+      origem: "reporte:categorias"
+    }).done(function (resultado) {
+      if (resultado.situacao !== "sucesso") {
+        $pronto.resolve(resultado);
+        return;
+      }
+      var dados = $.isArray(resultado.dados) ? resultado.dados : [];
+      if (!dados.length) {
+        $pronto.resolve({
+          situacao: "falha",
+          dados: null,
+          erro: {
+            mensagem: "Não foi possível carregar as categorias. Tente novamente.",
+            classificacao: "vazio",
+            status: 0
+          },
+          origem: resultado.origem,
+          geracao: resultado.geracao
+        });
+        return;
+      }
+      ZELA.categoriasApi.aplicar(dados);
+      $pronto.resolve({
+        situacao: "sucesso",
+        dados: dados,
+        erro: null,
+        origem: resultado.origem,
+        geracao: resultado.geracao
+      });
+    });
+    return $pronto.promise();
+  }
+
+  function enviarCriacao($form, op, dados, fotografias) {
+    ZELA.pedidos.escrever(function () {
+      return window.ZelaAPI.criarOcorrencia(dados);
+    }, {
+      tipo: "escrita",
+      origem: "reporte:criar"
+    }).done(function (resultado) {
+      if (resultado.situacao === "cancelado") {
+        op.retomar({ limparFeedback: true });
+        return;
+      }
+      if (resultado.situacao === "falha") {
+        op.falhar({
+          titulo: "Não foi possível enviar a ocorrência",
+          mensagem: mensagemResultado(resultado, "Não foi possível enviar a ocorrência. Tente novamente."),
+          classificacao: resultado.erro && resultado.erro.classificacao
+        });
+        return;
+      }
+      if (resultado.situacao === "incerto") {
+        avisarCriacaoIncerta($form, op, dados, fotografias, resultado);
+        return;
+      }
+
+      var resposta = resultado.dados;
+      var protocolo = (resposta && (resposta.occurrenceId || resposta.id)) || "";
+      if (!protocolo) {
+        avisarCriacaoIncerta($form, op, dados, fotografias, {
+          erro: {
+            mensagem: "A ocorrência foi enviada, mas o protocolo não foi devolvido.",
+            classificacao: "resposta"
+          }
+        });
+        return;
+      }
+
+      ZELA.dadosOcorrencias.guardar(resposta);
+      $form.data("reporteRegisto", {
+        protocolo: protocolo,
+        fotografias: fotografias.slice ? fotografias.slice() : fotografias
+      });
+
+      if (!fotografias.length || typeof window.ZelaAPI.enviarImagens !== "function") {
+        if (!fotografias.length) {
+          concluirSucessoTotal($form, op, protocolo);
+          return;
+        }
+        // Há fotografias mas o envio não está disponível: regista o sucesso
+        // parcial sem repetir a criação.
+        op.retomar({ limparFeedback: true });
+        mostrarSucessoParcial($form, protocolo, fotografias, {
+          situacao: "falha",
+          classificacao: "programacao",
+          erro: { mensagem: "O envio de fotografias não está disponível." }
+        });
+        return;
+      }
+
+      enviarFotosOperacao($form, op, protocolo, fotografias);
+    });
+  }
+
+  function submeterReporte($form) {
+    if ($form.prop("hidden") || $form.data("reporteRegisto")) return;
+    if (ZELA.formularios.estaOcupado($form)) return;
+
     var valido = true;
-
     $form.find("[required]").each(function () {
       var $campo = $(this);
       var $caixa = $campo.closest(".campo");
@@ -202,87 +574,66 @@
       ui.toast(erroFotos, "erro");
       return;
     }
+    fotografias = fotografias.slice ? fotografias.slice() : fotografias;
 
-    var $botao = $form.find('button[type="submit"]');
-    var htmlBotao = $botao.html();
-    $form.data("a-submeter", true);
-    $botao.prop("disabled", true).attr("aria-busy", "true").text("A enviar…");
+    var $dialogo = $form.closest("#dialogo-reportar");
+    var $principal = $form.closest(".reportar-principal");
+    var $escopo = $dialogo.length ? $dialogo :
+      ($principal.length ? $principal : $form.closest(".reportar-grade"));
 
-    function finalizar() {
-      $form.removeData("a-submeter");
-      $botao.prop("disabled", false).removeAttr("aria-busy").html(htmlBotao);
-    }
+    var op = ZELA.formularios.iniciar($form, {
+      escopo: $escopo.length ? $escopo : $form,
+      rotuloOcupado: "A enviar…",
+      mensagem: "A enviar a ocorrência…"
+    });
+    if (!op) return;
 
-    ZELA.categoriasApi.garantir()
-      .done(function () {
-        var categoryId = ZELA.categoriasApi.idSelecionada($form.find("[name='categoria']"));
-        if (!categoryId) {
-          finalizar();
-          ui.toast("Não foi possível identificar a categoria. Escolha novamente a categoria.", "erro");
-          return;
-        }
+    assegurarCategorias().done(function (resultadoCategorias) {
+      if (resultadoCategorias.situacao === "cancelado") {
+        op.retomar({ limparFeedback: true });
+        return;
+      }
+      if (resultadoCategorias.situacao !== "sucesso") {
+        op.falhar({
+          titulo: "Não foi possível carregar as categorias",
+          mensagem: mensagemResultado(resultadoCategorias, "Não foi possível carregar as categorias. Tente novamente."),
+          classificacao: resultadoCategorias.erro && resultadoCategorias.erro.classificacao
+        });
+        return;
+      }
 
-        var dados = {
-          title: $.trim($form.find("[name='titulo']").val()),
-          description: $.trim($form.find("[name='descricao']").val()),
-          categoryId: categoryId,
-          latitude: latitude,
-          longitude: longitude
-        };
-        var rua = $.trim($form.find("[name='rua']").val());
-        if (rua) dados.street = rua;
+      var categoryId = ZELA.categoriasApi.idSelecionada($form.find("[name='categoria']"));
+      if (!categoryId) {
+        op.falhar({
+          titulo: "Categoria não identificada",
+          mensagem: "Não foi possível identificar a categoria. Escolha novamente a categoria."
+        });
+        return;
+      }
 
-        window.ZelaAPI.criarOcorrencia(dados)
-          .done(function (resposta) {
-            var protocolo = (resposta && (resposta.occurrenceId || resposta.id)) || "";
-            if (!protocolo) {
-              finalizar();
-              ui.toast("A ocorrência foi enviada, mas o protocolo não foi devolvido.", "erro");
-              return;
-            }
-            ZELA.dadosOcorrencias.guardar(resposta);
+      var dados = {
+        title: $.trim($form.find("[name='titulo']").val()),
+        description: $.trim($form.find("[name='descricao']").val()),
+        categoryId: categoryId,
+        latitude: latitude,
+        longitude: longitude
+      };
+      var rua = $.trim($form.find("[name='rua']").val());
+      if (rua) dados.street = rua;
 
-            var concluir = function () {
-              finalizar();
-              limparFotosReporte($form);
-              mostrarSucessoReporte($form, protocolo);
-              ZELA.listaOcorrencias.sincronizarPagina();
-              ui.toast("Ocorrência recebida.");
-            };
+      enviarCriacao($form, op, dados, fotografias);
+    });
+  }
 
-            if (!fotografias.length || typeof window.ZelaAPI.enviarImagens !== "function") {
-              concluir();
-              return;
-            }
+  ZELA.reporte = {
+    preencherProtocolo: preencherProtocolo,
+    limparFotos: limparFotosReporte,
+    validarFotos: validarFotosReporte
+  };
 
-            window.ZelaAPI.enviarImagens(protocolo, fotografias)
-              .done(function (respostaImagem) {
-                if (respostaImagem && respostaImagem.occurrenceId) {
-                  ZELA.dadosOcorrencias.guardar(respostaImagem);
-                }
-                concluir();
-              })
-              .fail(function (xhr) {
-                finalizar();
-                limparFotosReporte($form);
-                mostrarSucessoReporte($form, protocolo);
-                ZELA.listaOcorrencias.sincronizarPagina();
-                var motivo = window.ZelaAPI.mensagemErro ? window.ZelaAPI.mensagemErro(xhr) : "";
-                ui.toast("Ocorrência registada, mas as fotografias não foram enviadas." +
-                  (motivo ? " " + motivo : ""), "erro");
-              });
-          })
-          .fail(function (xhr) {
-            finalizar();
-            var mensagem = window.ZelaAPI && window.ZelaAPI.mensagemErro ?
-              window.ZelaAPI.mensagemErro(xhr) : "Não foi possível enviar a ocorrência. Tente novamente.";
-            ui.toast(mensagem, "erro");
-          });
-      })
-      .fail(function () {
-        finalizar();
-        ui.toast("Não foi possível carregar as categorias. Tente novamente.", "erro");
-      });
+  $(document).on("submit", "[data-form-reportar]", function (evento) {
+    evento.preventDefault();
+    submeterReporte($(this));
   });
 
   $(document).on("change", "[data-form-reportar] input[type='file']", function () {
@@ -317,18 +668,20 @@
   $("#dialogo-reportar").on("close", function () {
     var $dialogo = $(this);
     var $form = $dialogo.find("[data-form-reportar]");
-    if ($form.length) {
-      $form[0].reset();
-      $form.prop("hidden", false);
-      $form.find(".campo--erro").removeClass("campo--erro");
-      limparFotosReporte($form);
-      $form.find("[name='rua']").attr("placeholder", "Preenchida pelo ponto no mapa").removeClass("input--aviso");
-    }
-    if ($form.length) {
-      var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
-      if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
-    }
-    $dialogo.find("[data-reportar-sucesso]").prop("hidden", true);
-    $dialogo.find("[data-reportar-protocolo]").text("Por atribuir");
+    if (!$form.length) return;
+    $form[0].reset();
+    $form.prop("hidden", false);
+    $form.removeData("reporteRegisto");
+    $form.find(".campo--erro").removeClass("campo--erro");
+    limparFotosReporte($form);
+    ZELA.formularios.limparFeedback($form.find("[data-operacao-feedback]").first());
+    $form.find("[name='rua']").attr("placeholder", "Preenchida pelo ponto no mapa").removeClass("input--aviso");
+    var cancelarGeocodificacao = $form.data("cancelar-geocodificacao");
+    if (typeof cancelarGeocodificacao === "function") cancelarGeocodificacao();
+    var $sucesso = $dialogo.find("[data-reportar-sucesso]");
+    $sucesso.prop("hidden", true);
+    $sucesso.find("[data-reportar-protocolo]").text("Por atribuir");
+    $sucesso.find("[data-reportar-fotos]").empty().prop("hidden", true);
+    $dialogo.find("[data-reportar-continuar]").prop("hidden", true);
   });
 })(window, jQuery);

@@ -13,64 +13,85 @@
   </div>
 
   <div class="reportar-grade">
-    <form class="reportar-formulario" data-form-reportar novalidate>
-      <h2>O que aconteceu?</h2>
+    <div class="reportar-principal">
+      <form class="reportar-formulario" data-form-reportar novalidate>
+        <h2>O que aconteceu?</h2>
 
-      <label class="campo">
-        <span class="campo__rotulo">Título da ocorrência</span>
-        <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Resumo do problema" required>
-        <span class="campo__erro">Indique um título.</span>
-      </label>
-
-      <div class="campo-duplo">
         <label class="campo">
-          <span class="campo__rotulo">Categoria</span>
-          <select class="select" name="categoria" data-select-categoria required>
-            <option value="">Escolher categoria</option>
-            <option value="iluminacao">Iluminação</option>
-            <option value="agua">Água</option>
-            <option value="drenagem">Drenagem</option>
-            <option value="vias">Vias</option>
-            <option value="residuos">Resíduos</option>
-          </select>
-          <span class="campo__erro">Escolha uma categoria.</span>
+          <span class="campo__rotulo">Título da ocorrência</span>
+          <input class="input" name="titulo" type="text" maxlength="90" placeholder="Ex.: Resumo do problema" required>
+          <span class="campo__erro">Indique um título.</span>
         </label>
+
+        <div class="campo-duplo">
+          <label class="campo">
+            <span class="campo__rotulo">Categoria</span>
+            <select class="select" name="categoria" data-select-categoria required>
+              <option value="">Escolher categoria</option>
+              <option value="iluminacao">Iluminação</option>
+              <option value="agua">Água</option>
+              <option value="drenagem">Drenagem</option>
+              <option value="vias">Vias</option>
+              <option value="residuos">Resíduos</option>
+            </select>
+            <span class="campo__erro">Escolha uma categoria.</span>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">Rua ou avenida <span class="texto-fraco">(automático)</span></span>
+            <input class="input" name="rua" type="text" maxlength="150" placeholder="Preenchida pelo ponto no mapa" readonly aria-readonly="true">
+          </label>
+        </div>
+
         <label class="campo">
-          <span class="campo__rotulo">Rua ou avenida <span class="texto-fraco">(automático)</span></span>
-          <input class="input" name="rua" type="text" maxlength="150" placeholder="Preenchida pelo ponto no mapa" readonly aria-readonly="true">
+          <span class="campo__rotulo">Descrição</span>
+          <textarea class="textarea" name="descricao" rows="4" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
+          <span class="campo__erro">Descreva o problema.</span>
         </label>
-      </div>
 
-      <label class="campo">
-        <span class="campo__rotulo">Descrição</span>
-        <textarea class="textarea" name="descricao" rows="4" placeholder="Explique o problema, desde quando acontece e o que já tentou fazer." required></textarea>
-        <span class="campo__erro">Descreva o problema.</span>
-      </label>
+        <div class="campo">
+          <span class="campo__rotulo">Fotografias <span class="texto-fraco">(opcional · até 4)</span></span>
+          <label class="dropzone">
+            <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-camera"></use></svg>
+            <strong>Escolher imagens</strong>
+            <span>JPG ou PNG, até 5 MB cada · máximo 4 imagens · 15 MB no total.</span>
+            <input class="input" name="fotos" type="file" accept="image/png,image/jpeg" multiple>
+          </label>
+          <div class="foto-preview" data-foto-preview hidden></div>
+        </div>
 
-      <div class="campo">
-        <span class="campo__rotulo">Fotografias <span class="texto-fraco">(opcional · até 4)</span></span>
-        <label class="dropzone">
-          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-camera"></use></svg>
-          <strong>Escolher imagens</strong>
-          <span>JPG ou PNG, até 5 MB cada · máximo 4 imagens · 15 MB no total.</span>
-          <input class="input" name="fotos" type="file" accept="image/png,image/jpeg" multiple>
+        <label class="campo">
+          <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
+          <span class="campo__erro">É necessário confirmar antes de enviar.</span>
         </label>
-        <div class="foto-preview" data-foto-preview hidden></div>
+
+        <input type="hidden" name="lat" value="">
+        <input type="hidden" name="lng" value="">
+
+        <div class="operacao-feedback" data-operacao-feedback hidden></div>
+
+        <button class="btn btn--bloco" type="submit">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-arrow-right"></use></svg>
+          Enviar ocorrência
+        </button>
+      </form>
+
+      <div class="confirmacao" data-reportar-sucesso tabindex="-1" hidden>
+        <span class="confirmacao__carimbo">
+          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-check"></use></svg>
+        </span>
+        <p class="rotulo">Ocorrência registada</p>
+        <h2>Recebemos o seu pedido.</h2>
+        <p>A ocorrência foi registada e será encaminhada para a entidade responsável. Guarde o protocolo para acompanhar o estado.</p>
+        <div class="protocolo-caixa">
+          <span>Protocolo</span>
+          <strong class="mono" data-reportar-protocolo>Por atribuir</strong>
+        </div>
+        <div class="reportar-fotos" data-reportar-fotos hidden></div>
+        <div class="confirmacao__acoes">
+          <a class="btn btn--secundario" href="#/confirmacao" data-reportar-continuar hidden>Continuar para a confirmação</a>
+        </div>
       </div>
-
-      <label class="campo">
-        <span class="campo__rotulo"><input type="checkbox" required> Confirmo que a informação é verdadeira e pode ser consultada publicamente.</span>
-        <span class="campo__erro">É necessário confirmar antes de enviar.</span>
-      </label>
-
-      <input type="hidden" name="lat" value="">
-      <input type="hidden" name="lng" value="">
-
-      <button class="btn btn--bloco" type="submit">
-        <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-arrow-right"></use></svg>
-        Enviar ocorrência
-      </button>
-    </form>
+    </div>
 
     <aside class="pilha">
       <div class="reportar-mapa">

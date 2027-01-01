@@ -789,6 +789,12 @@
   gap: var(--e-5);
 }
 
+.reportar-principal {
+  display: grid;
+  gap: var(--e-4);
+  min-width: 0;
+}
+
 .reportar-mapa {
   display: grid;
   gap: var(--e-3);
@@ -895,7 +901,8 @@
   height: 28px;
 }
 
-.confirmacao h1 {
+.confirmacao h1,
+.confirmacao h2 {
   font-size: clamp(1.8rem, 3vw, 2.4rem);
 }
 

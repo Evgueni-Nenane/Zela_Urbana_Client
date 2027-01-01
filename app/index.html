@@ -187,6 +187,8 @@
         <input type="hidden" name="lat" value="">
         <input type="hidden" name="lng" value="">
 
+        <div class="operacao-feedback" data-operacao-feedback hidden></div>
+
         <div class="acoes">
           <button class="btn" type="submit">
             <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-arrow-right"></use></svg>
@@ -196,7 +198,7 @@
         </div>
       </form>
 
-      <div class="confirmacao" data-reportar-sucesso hidden>
+      <div class="confirmacao" data-reportar-sucesso tabindex="-1" hidden>
         <span class="confirmacao__carimbo">
           <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-check"></use></svg>
         </span>
@@ -207,6 +209,7 @@
           <span>Protocolo</span>
           <strong class="mono" data-reportar-protocolo>Por atribuir</strong>
         </div>
+        <div class="reportar-fotos" data-reportar-fotos hidden></div>
         <div class="acoes margem-topo">
           <button class="btn" type="button" data-fechar>Fechar</button>
           <a class="btn btn--secundario" href="#/cidadao/inicio" data-fechar>Ver as minhas ocorrências</a>
@@ -239,6 +242,7 @@
   <script src="../assets/js/nucleo/areas.js" defer></script>
   <script src="../assets/js/nucleo/sessao.js" defer></script>
   <script src="../assets/js/nucleo/dialogos.js" defer></script>
+  <script src="../assets/js/nucleo/formularios.js" defer></script>
   <script src="../assets/js/nucleo/contexto.js" defer></script>
   <script src="../assets/js/nucleo/router.js" defer></script>
   <script src="../assets/js/ocorrencias/dados.js" defer></script>
