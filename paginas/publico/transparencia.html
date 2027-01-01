@@ -21,6 +21,13 @@
     </div>
   </div>
 
+  <div class="transp-estado-carregamento" data-estado-transparencia role="status">
+    <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto">
+      <span class="estado-leitura__spinner" aria-hidden="true"></span>
+      <span>A carregar indicadores públicos…</span>
+    </div>
+  </div>
+
   <div class="transp-grade">
     <article class="cartao">
       <div class="cartao__topo">
@@ -39,7 +46,7 @@
               <tr><th>Mês</th><th class="num">Registadas</th><th class="num">Resolvidas</th></tr>
             </thead>
             <tbody data-transp-mensal-corpo>
-              <tr><td colspan="3" class="texto-suave">Sem dados disponíveis.</td></tr>
+              <tr><td colspan="3" class="texto-suave">A carregar dados…</td></tr>
             </tbody>
             <tfoot>
               <tr><th>Total</th><th class="num" data-transp-mensal-total-reg>—</th><th class="num" data-transp-mensal-total-res>—</th></tr>
@@ -58,17 +65,17 @@
           </div>
           <span>ocorrências em aberto</span>
         </div>
-        <div class="stack" aria-hidden="true" data-transp-barras-estado>
+        <div class="stack" aria-hidden="true" data-transp-barras-estado hidden>
           <span style="width:0%;background:var(--ocre)"></span>
           <span style="width:0%;background:var(--laranja)"></span>
           <span style="width:0%;background:var(--verde)"></span>
           <span style="width:0%;background:var(--cinza)"></span>
         </div>
         <div class="legenda">
-          <span class="legenda__item" data-transp-estado="PENDING" data-transp-rotulo="Recebida"><span class="legenda__cor" style="--cor:var(--ocre)"></span>Recebida · —</span>
-          <span class="legenda__item" data-transp-estado="IN_PROGRESS" data-transp-rotulo="Em acompanhamento"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Em acompanhamento · —</span>
-          <span class="legenda__item" data-transp-estado="RESOLVED" data-transp-rotulo="Resolvida"><span class="legenda__cor" style="--cor:var(--verde)"></span>Resolvida · —</span>
-          <span class="legenda__item" data-transp-estado="REJECTED" data-transp-rotulo="Recusada"><span class="legenda__cor" style="--cor:var(--cinza)"></span>Recusada · —</span>
+          <span class="legenda__item" data-transp-estado="PENDING" data-transp-rotulo="Recebida"><span class="legenda__cor" style="--cor:var(--ocre)"></span>Recebida · …</span>
+          <span class="legenda__item" data-transp-estado="IN_PROGRESS" data-transp-rotulo="Em acompanhamento"><span class="legenda__cor" style="--cor:var(--laranja)"></span>Em acompanhamento · …</span>
+          <span class="legenda__item" data-transp-estado="RESOLVED" data-transp-rotulo="Resolvida"><span class="legenda__cor" style="--cor:var(--verde)"></span>Resolvida · …</span>
+          <span class="legenda__item" data-transp-estado="REJECTED" data-transp-rotulo="Recusada"><span class="legenda__cor" style="--cor:var(--cinza)"></span>Recusada · …</span>
         </div>
       </div>
 
@@ -103,10 +110,9 @@
         </div>
       </div>
       <div class="barras" data-transp-tempo-bairros>
-        <div class="vazio">
-          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
-          <h2>Sem dados de tempo de resposta</h2>
-          <p>Os tempos médios por bairro aparecerão quando existirem ocorrências resolvidas.</p>
+        <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto">
+          <span class="estado-leitura__spinner" aria-hidden="true"></span>
+          <span>A carregar tempos de resposta…</span>
         </div>
       </div>
     </article>

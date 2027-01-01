@@ -38,7 +38,17 @@
     var $select = $("[data-escopo-select]");
     if (!$select.length) return;
     var filtro = ZELA.filtroEscopoEntidade || {};
-    preencherSelect($select, derivacoes(), "Todas as derivações", filtro.derivacaoId);
+    var guardado = ZELA.contexto && typeof ZELA.contexto.valorCampo === "function"
+      ? ZELA.contexto.valorCampo("escopo-select")
+      : null;
+    var valor = guardado !== null && guardado !== undefined
+      ? String(guardado)
+      : (filtro.derivacaoId == null ? "" : String(filtro.derivacaoId));
+    preencherSelect($select, derivacoes(), "Todas as derivações", valor);
+    var valorActual = filtro.derivacaoId == null ? "" : String(filtro.derivacaoId);
+    if (guardado !== null && guardado !== undefined && valor !== valorActual) {
+      aplicarFiltro();
+    }
   }
 
   function aplicarFiltro() {

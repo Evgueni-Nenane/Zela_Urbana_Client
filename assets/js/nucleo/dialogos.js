@@ -39,6 +39,10 @@
   });
 
   $(document).on("click", "[data-recarregar]", function () {
+    if (ZELA.router && typeof ZELA.router.recarregar === "function") {
+      ZELA.router.recarregar();
+      return;
+    }
     var alvo = ZELA.util.parametros();
     ZELA.router.carregar(alvo.rota, alvo.params);
   });

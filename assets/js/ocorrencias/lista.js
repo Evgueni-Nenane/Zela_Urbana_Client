@@ -6,6 +6,7 @@
 
   var ZELA = window.ZELA = window.ZELA || {};
   var util = ZELA.util;
+  var ui = ZELA.ui;
   var dados = ZELA.dadosOcorrencias;
 
   function elementoMetaOcorrencia(icone, texto) {
@@ -80,21 +81,67 @@
     return $item;
   }
 
+  function textoContagem(total) {
+    return total + (total === 1 ? " ocorrência" : " ocorrências");
+  }
+
   function renderizarListaMapa() {
     var $lista = $(".mapa-pagina__lista");
     if (!$lista.length) return;
+    var publico = ZELA.app === "publico";
+    var resultado = publico && typeof dados.estadoListaPublica === "function" ?
+      dados.estadoListaPublica() : null;
+    if (publico && resultado && resultado.situacao === "cancelado") return;
+
+    $lista.empty().removeAttr("aria-busy");
+    if (publico && (!resultado || resultado.situacao === "falha")) {
+      if (!resultado) {
+        $lista.attr("aria-busy", "true").append(ui.criarEstado({
+          tipo: "carregando",
+          compacto: true,
+          titulo: "A carregar ocorrências",
+          texto: "Aguarde enquanto obtemos as ocorrências públicas."
+        }));
+        $("[data-contagem-mapa]").text("A carregar…");
+        return;
+      }
+      var erro = resultado.erro || {};
+      var tituloErro = erro.classificacao === "tempo" ?
+        "O pedido demorou demasiado" : "Não foi possível carregar as ocorrências";
+      $lista.append(ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: tituloErro,
+        texto: erro.mensagem || "Não foi possível obter as ocorrências públicas. Tente novamente.",
+        recarregar: true
+      }));
+      $("[data-contagem-mapa]").text("Indisponível");
+      return;
+    }
+
     var lista = dados.ordenadas();
     var rota = ZELA.app === "cidadao" ? "acompanhar" : (ZELA.app === "entidade" ? "detalhe" : "ocorrencia");
-    $lista.empty();
     if (!lista.length) {
-      $lista.append($("<div>").addClass("vazio")
-        .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>')
-        .append($("<h2>").text("Sem ocorrências para mostrar"))
-        .append($("<p>").text("As ocorrências registadas aparecerão aqui e no mapa.")));
-    } else {
-      $.each(lista, function (_, o) { $lista.append(criarItemMapaOcorrencia(o, rota)); });
+      if (publico) {
+        $lista.append(ui.criarEstado({
+          tipo: "vazio",
+          titulo: "Sem ocorrências para mostrar",
+          texto: "As ocorrências registadas aparecerão aqui e no mapa."
+        }));
+      } else {
+        $lista.append($("<div>").addClass("vazio")
+          .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>')
+          .append($("<h2>").text("Sem ocorrências para mostrar"))
+          .append($("<p>").text("As ocorrências registadas aparecerão aqui e no mapa.")));
+      }
+      $("[data-contagem-mapa]").text(textoContagem(0));
+      return;
     }
-    $("[data-contagem-mapa]").text(lista.length + (lista.length === 1 ? " ocorrência" : " ocorrências"));
+    $.each(lista, function (_, o) { $lista.append(criarItemMapaOcorrencia(o, rota)); });
+    $("[data-contagem-mapa]").text(textoContagem(lista.length));
+    if (ZELA.filtrosMapa && typeof ZELA.filtrosMapa.aplicar === "function") {
+      ZELA.filtrosMapa.aplicar();
+    }
   }
 
   function renderizarMinhasOcorrencias() {
@@ -256,10 +303,18 @@
     renderizarMinhasOcorrencias();
     renderizarFilaEntidade(rota);
     if (ZELA.app === "publico" && rota === "inicio") {
-      var total = dados.ordenadas().length;
-      $(".hero__rodape-mapa span").first().text(
-        total + (total === 1 ? " ocorrência visível no mapa" : " ocorrências visíveis no mapa")
-      );
+      var resultadoLista = typeof dados.estadoListaPublica === "function" ?
+        dados.estadoListaPublica() : null;
+      if (!resultadoLista || resultadoLista.situacao === "cancelado") {
+        /* mantém o estado actual enquanto não há um resultado novo */
+      } else if (resultadoLista.situacao === "falha") {
+        $(".hero__rodape-mapa span").first().text("Não foi possível carregar as ocorrências");
+      } else {
+        var total = dados.ordenadas().length;
+        $(".hero__rodape-mapa span").first().text(
+          total + (total === 1 ? " ocorrência visível no mapa" : " ocorrências visíveis no mapa")
+        );
+      }
     }
     if (ZELA.detalhe && ZELA.detalhe.preencher) ZELA.detalhe.preencher(rota, params);
     if (ZELA.detalhe && ZELA.detalhe.mostrarVazio) ZELA.detalhe.mostrarVazio(rota, params);

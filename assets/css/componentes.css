@@ -1778,6 +1778,114 @@ button.chip {
   font-size: 0.875rem;
 }
 
+/* Estados de leitura: carregamento, erro, vazio e vazio por filtros */
+.estado-leitura {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.estado-leitura h2 {
+  font-size: 1.4rem;
+}
+
+.estado-leitura p {
+  max-width: 46ch;
+  color: var(--tinta-2);
+  font-size: 0.875rem;
+}
+
+.estado-leitura__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+.estado-leitura--compacto {
+  min-height: 0;
+  padding: var(--e-3) var(--e-4);
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.estado-leitura--compacto h2 {
+  font-size: 1rem;
+}
+
+.estado-leitura--compacto p {
+  font-size: 0.8rem;
+}
+
+.estado-leitura--erro .icone,
+.estado-leitura--erro > .icone {
+  color: var(--vermelho);
+}
+
+.estado-leitura__spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--linha-forte);
+  border-top-color: var(--verde);
+  border-radius: 50%;
+  animation: rodar 0.85s linear infinite;
+}
+
+@keyframes rodar {
+  to { transform: rotate(360deg); }
+}
+
+.mapa.mapa--estado {
+  display: grid;
+  place-items: center;
+}
+
+.mapa.mapa--estado > .estado-leitura {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.faixa-dados__estado,
+.mapa-cidade__estado,
+.transp-estado-carregamento {
+  margin-top: var(--e-3);
+}
+
+.faixa-dados__estado {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  padding: var(--e-3) var(--e-5);
+  border-top: 1px solid var(--linha);
+}
+
+.mapa-cidade__estado .estado-leitura--compacto,
+.transp-estado-carregamento .estado-leitura--compacto {
+  align-items: center;
+}
+
+.entidades-grade > .estado-leitura,
+.grafico > .estado-leitura,
+.mapa-pagina__lista > .estado-leitura,
+.detalhe-vazio + .detalhe-grade {
+  grid-column: 1 / -1;
+}
+
+.grafico > .estado-leitura {
+  height: 100%;
+}
+
+.mapa-pagina__lista > .estado-leitura {
+  margin: var(--e-4);
+}
+
 /* Utilitários */
 .flex {
   display: flex;

@@ -106,13 +106,13 @@
     if (!ZELA.shell) return;
     var destino = "#/" + area + "/" + rota + (consulta || "");
     if (window.location.hash === destino) return;
+    var url = window.location.pathname + window.location.search + destino;
     try {
+      if (ZELA.contexto && typeof ZELA.contexto.substituirUrl === "function") {
+        if (ZELA.contexto.substituirUrl(url)) return;
+      }
       if (window.history && typeof window.history.replaceState === "function") {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search + destino
-        );
+        window.history.replaceState(null, "", url);
         return;
       }
     } catch (erro) {
@@ -147,9 +147,8 @@
     return ZELA.areas ? ZELA.areas.areaInicial(user) : "cidadao";
   }
 
-  function definirPagina(rota) {
+  function marcarNavegacao(rota) {
     var grupo = (NAV[ZELA.app] || {})[rota] || "";
-    ZELA.corpo.toggleClass("rota-mapa", rota === "mapa");
     $("[data-nav]").each(function () {
       var $item = $(this);
       if (grupo && $item.data("nav") === grupo) {
@@ -160,7 +159,39 @@
     });
   }
 
+  function definirPagina(rota) {
+    marcarNavegacao(rota);
+    ZELA.corpo.toggleClass("rota-mapa", rota === "mapa");
+  }
+
+  /* Cada navegação recebe uma geração própria. Pedidos de fragmento e
+     leituras da rota anterior deixam de poder alterar o ecrã ou o endereço. */
+  var cargaActual = 0;
+  var fragmentoActual = null;
+
+  function cancelarFragmentoAnterior() {
+    cargaActual += 1;
+    window.__zelaCarga = cargaActual;
+    var anterior = fragmentoActual;
+    fragmentoActual = null;
+    if (anterior && typeof anterior.abort === "function") {
+      try {
+        anterior.abort();
+      } catch (erro) {
+        /* o pedido anterior já terminou */
+      }
+    }
+    if (ZELA.pedidos && typeof ZELA.pedidos.invalidar === "function") {
+      ZELA.pedidos.invalidar();
+    }
+    return cargaActual;
+  }
+
   function carregar(rota, params, opcoes) {
+    if (ZELA.contexto && typeof ZELA.contexto.capturar === "function") {
+      ZELA.contexto.capturar({ persistir: true });
+    }
+    var carga = cancelarFragmentoAnterior();
     var destino = (params && params.destino) || "";
     if (ZELA.app === "publico" && PAGINAS_AUTH[rota]) {
       window.location.replace(ZELA.base + PAGINAS_AUTH[rota] +
@@ -193,15 +224,18 @@
 
     $("#barra-carregamento").prop("hidden", false);
     $app.attr("aria-busy", "true");
-    var carga = (window.__zelaCarga || 0) + 1;
-    window.__zelaCarga = carga;
 
-    $.ajax({
+    var pedido = $.ajax({
       url: ZELA.base + "paginas/" + def.arquivo + ".html",
       dataType: "html",
       cache: false
-    }).done(function (html) {
+    });
+    fragmentoActual = pedido;
+
+    pedido.done(function (html) {
+      if (carga !== cargaActual) return;
       html = util.limparResposta(html);
+      $(document).trigger("app:antes-pagina", [{ rota: rota, params: params, app: ZELA.app }]);
       $app.html(html).data("carregado", true);
       document.title = def.titulo + " · Zela Urbana";
       $("[data-titulo-pagina]").text(def.titulo);
@@ -212,19 +246,35 @@
       ZELA.categoriasApi.preencherSelects();
       var sessao = ZELA.sessao.utilizador();
       if (sessao) ZELA.sessao.preencher(sessao);
+      if (ZELA.contexto && typeof ZELA.contexto.iniciarPagina === "function") {
+        ZELA.contexto.iniciarPagina(rota, params);
+      }
 
-      ZELA.dadosOcorrencias.preparar(rota, params).always(function () {
-        if (window.__zelaCarga !== carga) return;
+      var contexto = {
+        activo: function () { return carga === cargaActual; }
+      };
+      ZELA.dadosOcorrencias.preparar(rota, params, contexto).always(function () {
+        if (carga !== cargaActual) return;
         ZELA.listaOcorrencias.renderizarPagina(rota, params);
         $(document).trigger("app:pagina", [{ rota: rota, params: params, app: ZELA.app }]);
         $app.attr("tabindex", "-1").trigger("focus");
-        if (!opcoes || opcoes.rolar !== false) {
+        var deveRolar = !opcoes || opcoes.rolar !== false;
+        if (ZELA.contexto && typeof ZELA.contexto.restaurarScroll === "function") {
+          ZELA.contexto.restaurarScroll({ rolar: deveRolar });
+        } else if (deveRolar) {
           window.scrollTo(0, 0);
         }
       });
-    }).fail(function () {
+    }).fail(function (xhr, texto) {
+      if (carga !== cargaActual || texto === "abort") return;
+      $(document).trigger("app:antes-pagina", [{ rota: rota, params: params, app: ZELA.app, falha: true }]);
       $app.html('<div class="vazio"><svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-triangle-exclamation"></use></svg><h2>Esta página não abriu</h2><p>Não foi possível carregar o conteúdo. Tente novamente dentro de momentos.</p><button class="btn btn--secundario" type="button" data-recarregar>Tentar novamente</button></div>');
+      if (ZELA.contexto && typeof ZELA.contexto.iniciarPagina === "function") {
+        ZELA.contexto.iniciarPagina(rota, params, { falha: true });
+      }
     }).always(function () {
+      if (carga !== cargaActual) return;
+      fragmentoActual = null;
       $("#barra-carregamento").prop("hidden", true);
       $app.attr("aria-busy", "false");
     });
@@ -289,6 +339,7 @@
   ZELA.router = {
     carregar: carregar,
     recarregar: recarregarPagina,
+    marcarNavegacao: marcarNavegacao,
     definirPagina: definirPagina,
     processarHash: processarHash,
     iniciarShell: iniciarShell,

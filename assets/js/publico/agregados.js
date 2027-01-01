@@ -140,6 +140,7 @@
       contagensEstado[o.status] += 1;
     });
     var total = dados.length || 1;
+    $("[data-transp-barras-estado]").prop("hidden", false);
     $("[data-transp-barras-estado] span").each(function (indice) {
       var status = ORDEM_ESTADOS[indice];
       var pct = status ? Math.round((contagensEstado[status] / total) * 100) : 0;
@@ -257,11 +258,145 @@
     }
   }
 
+  function mensagemResultado(resultado, alternativa) {
+    var erro = resultado && resultado.erro ? resultado.erro : {};
+    if (erro.classificacao === "tempo") {
+      return "O serviço demorou demasiado a responder. Tente novamente.";
+    }
+    return erro.mensagem || alternativa;
+  }
+
+  function atualizarEstadoContainer($container, resultado, opcoes) {
+    if (!$container.length) return;
+    if (!resultado) return;
+    if (resultado.situacao === "cancelado") return;
+    $container.empty();
+    if (resultado.situacao === "sucesso") {
+      $container.prop("hidden", true);
+      return;
+    }
+    var erro = resultado.erro || {};
+    var titulo = erro.classificacao === "tempo" ? "O pedido demorou demasiado" : opcoes.titulo;
+    $container.prop("hidden", false).append(ZELA.ui.criarEstado({
+      tipo: "erro",
+      compacto: true,
+      titulo: titulo,
+      texto: mensagemResultado(resultado, opcoes.texto),
+      recarregar: true
+    }).attr("data-classificacao", erro.classificacao || "http"));
+  }
+
+  function mostrarEstadoGrafico($grafico, resultado) {
+    if (!$grafico.length) return;
+    var $canvas = $grafico.is("canvas") ? $grafico : $grafico.find("canvas").first();
+    var $wrapper = $canvas.closest(".grafico");
+    if (!$wrapper.length) return;
+    $wrapper.find("[data-estado-grafico]").remove();
+    if (!resultado || resultado.situacao === "sucesso") {
+      $canvas.prop("hidden", false);
+      return;
+    }
+    if (resultado.situacao === "cancelado") return;
+    $canvas.prop("hidden", true);
+    $wrapper.append(ZELA.ui.criarEstado({
+      tipo: "erro",
+      compacto: true,
+      titulo: "Não foi possível carregar o gráfico",
+      texto: mensagemResultado(resultado, "Tente novamente dentro de momentos.")
+    }).attr("data-estado-grafico", ""));
+  }
+
+  function mostrarErroInicio(resultado) {
+    var texto = mensagemResultado(resultado, "Tente novamente dentro de momentos.");
+    $("[data-faixa-registadas], [data-faixa-resolvidas], [data-faixa-tempo], [data-faixa-bairros]").text("—");
+    $("[data-resumo-registadas], [data-resumo-resolvidas], [data-resumo-aberto]").text("—");
+    $("[data-resumo-categorias], [data-resumo-bairros]").each(function () {
+      $(this).empty().append($("<li>")
+        .append($("<span>").text("Dados indisponíveis"))
+        .append($("<strong>").text("—")));
+    });
+    var $entidades = $("[data-entidades-publicas]");
+    if ($entidades.length) {
+      $entidades.empty().append(ZELA.ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: "Não foi possível carregar as entidades",
+        texto: texto
+      }));
+    }
+  }
+
+  function mostrarErroTransparencia(resultado) {
+    var texto = mensagemResultado(resultado, "Tente novamente dentro de momentos.");
+    $("[data-transp-registadas], [data-transp-resolvidas], [data-transp-taxa], [data-transp-aberto], " +
+      "[data-transp-mensal-total-reg], [data-transp-mensal-total-res]").text("—");
+    $("[data-transp-barras-estado]").prop("hidden", true);
+    $("[data-transp-barras-estado] span").css("width", "0%");
+    $("[data-transp-estado]").each(function () {
+      var $item = $(this);
+      $item.text(($item.attr("data-transp-rotulo") || "") + " · —");
+    });
+    $("[data-grafico='mensal']").removeAttr("data-labels")
+      .removeAttr("data-registadas").removeAttr("data-resolvidas");
+    mostrarEstadoGrafico($("[data-grafico='mensal']"), resultado);
+    var $mensal = $("[data-transp-mensal-corpo]");
+    if ($mensal.length) {
+      $mensal.empty().append($("<tr>").append($("<td>").attr("colspan", 3)
+        .addClass("texto-suave").text("Não foi possível carregar os dados mensais.")));
+    }
+    var $entidades = $("[data-transp-entidades]");
+    if ($entidades.length) {
+      $entidades.empty().append($("<div>").addClass("transp-lista__item")
+        .append($("<span>").text("Dados indisponíveis"))
+        .append($("<strong>").text("—")));
+    }
+    $("[data-grafico='bairros']").removeAttr("data-labels").removeAttr("data-valores");
+    mostrarEstadoGrafico($("[data-grafico='bairros']"), resultado);
+    var $tempo = $("[data-transp-tempo-bairros]");
+    if ($tempo.length) {
+      $tempo.empty().append(ZELA.ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: "Não foi possível carregar os tempos de resposta",
+        texto: texto
+      }));
+    }
+  }
+
   function preparar(rota) {
     if (ZELA.app !== "publico") return;
-    var dados = lista();
-    if (rota === "inicio") preencherInicio(dados);
-    if (rota === "transparencia") preencherTransparencia(dados);
+    var resultado = ZELA.dadosOcorrencias &&
+      typeof ZELA.dadosOcorrencias.estadoListaPublica === "function" ?
+      ZELA.dadosOcorrencias.estadoListaPublica() : null;
+    if (!resultado || resultado.situacao === "cancelado") return;
+    if (rota === "inicio") {
+      atualizarEstadoContainer($("[data-estado-faixa]"), resultado, {
+        titulo: "Não foi possível carregar os indicadores",
+        texto: "Tente novamente dentro de momentos."
+      });
+      atualizarEstadoContainer($("[data-estado-resumo]"), resultado, {
+        titulo: "Não foi possível carregar a situação actual",
+        texto: "Tente novamente dentro de momentos."
+      });
+      if (resultado.situacao !== "sucesso") {
+        mostrarErroInicio(resultado);
+        return;
+      }
+      preencherInicio(lista());
+    }
+    if (rota === "transparencia") {
+      atualizarEstadoContainer($("[data-estado-transparencia]"), resultado, {
+        titulo: "Não foi possível carregar os indicadores públicos",
+        texto: "Tente novamente dentro de momentos."
+      });
+      if (resultado.situacao !== "sucesso") {
+        mostrarErroTransparencia(resultado);
+        return;
+      }
+      mostrarEstadoGrafico($("[data-grafico='mensal']"), resultado);
+      mostrarEstadoGrafico($("[data-grafico='bairros']"), resultado);
+      preencherTransparencia(lista());
+    }
   }
 
   ZELA.publicoAgregados = {

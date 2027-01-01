@@ -12,11 +12,22 @@
     return util.chaveCategoria(categoria);
   }
 
+  function chaveContextoFiltroCategoria($select) {
+    if ($select.attr("data-filtro-distribuicao") === "categoria") return "distribuicao-categoria";
+    if ($select.attr("data-filtro-fila") === "categoria") return "filtro-fila-categoria";
+    return "filtro-categoria";
+  }
+
   function preencherFiltrosCategoria() {
     if (!categoriasApi) return;
     $("[data-filtro-categoria], [data-filtro-fila='categoria']").each(function () {
       var $select = $(this);
-      var actual = $select.val() || "todas";
+      var guardado = ZELA.contexto && typeof ZELA.contexto.valorCampo === "function"
+        ? ZELA.contexto.valorCampo(chaveContextoFiltroCategoria($select))
+        : null;
+      var actual = guardado !== null && guardado !== undefined
+        ? String(guardado)
+        : ($select.val() || "todas");
       $select.empty().append($("<option>").val("todas").text("Todas as categorias"));
       $.each(categoriasApi, function (_, categoria) {
         $("<option>")

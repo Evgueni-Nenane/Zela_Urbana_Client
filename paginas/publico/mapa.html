@@ -28,7 +28,7 @@
           <option value="cancelada">Recusada</option>
         </select>
       </label>
-      <p class="contagem" data-contagem-mapa aria-live="polite">0 ocorrências</p>
+      <p class="contagem" data-contagem-mapa aria-live="polite">A carregar…</p>
     </div>
 
     <a class="btn btn--pequeno btn--secundario mapa-cabecalho__acao" href="entrar.html?destino=reportar">
@@ -54,13 +54,11 @@
         <h2>Ocorrências recentes</h2>
       </div>
 
-      <div class="mapa-pagina__lista">
-        <div class="vazio">
-          <svg class="icone" aria-hidden="true"><use href="assets/fa/icones.svg#fa-circle-info"></use></svg>
-          <h2>Sem ocorrências para mostrar</h2>
-          <p>As ocorrências registadas aparecerão aqui e no mapa.</p>
+      <div class="mapa-pagina__lista" data-contexto-scroll="mapa-lista" aria-busy="true">
+        <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status">
+          <span class="estado-leitura__spinner" aria-hidden="true"></span>
+          <span>A carregar ocorrências…</span>
         </div>
-
       </div>
 
       <div class="mapa-pagina__rodape">

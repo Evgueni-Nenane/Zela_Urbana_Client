@@ -252,8 +252,12 @@
   }
 
   function definirAtivo(rota) {
-    if (!ZELA.router || typeof ZELA.router.definirPagina !== "function" || !rota) return;
-    ZELA.router.definirPagina(rota);
+    if (!ZELA.router || !rota) return;
+    if (typeof ZELA.router.marcarNavegacao === "function") {
+      ZELA.router.marcarNavegacao(rota);
+      return;
+    }
+    if (typeof ZELA.router.definirPagina === "function") ZELA.router.definirPagina(rota);
   }
 
   function renderizarMenu(area, user) {

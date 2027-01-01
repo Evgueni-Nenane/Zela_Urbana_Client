@@ -214,6 +214,7 @@ test("a mesa de distribuição usa lista dinâmica e preserva o contexto", () =>
   );
   assert.ok(html.includes("data-pagina-distribuicao"));
   assert.ok(html.includes("data-distribuicao-lista"));
+  assert.ok(html.includes("data-contexto-scroll=\"distribuicao-lista\""));
   assert.ok(html.includes("data-filtro-distribuicao=\"texto\""));
   assert.ok(html.includes("data-filtro-distribuicao=\"categoria\""));
   assert.ok(html.includes("data-cartao-distribuicao"));
@@ -227,7 +228,8 @@ test("a mesa de distribuição usa lista dinâmica e preserva o contexto", () =>
   for (const trecho of [
     "data-distribuicao-item",
     "salvarScrollLista",
-    "estado.scrollLista",
+    "ZELA.contexto",
+    "valorContexto",
     "irParaProxima",
     "rolar: false",
     "refusalReason",

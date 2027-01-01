@@ -12,11 +12,27 @@
   var estado = {
     filtroTexto: "",
     filtroCategoria: "todas",
-    scrollLista: 0,
     idsFiltrados: [],
     elegiveisId: null,
     elegiveisCarregando: false
   };
+
+  function valorContexto(chave) {
+    if (!ZELA.contexto || typeof ZELA.contexto.valorCampo !== "function") return null;
+    var valor = ZELA.contexto.valorCampo(chave);
+    return valor === null || valor === undefined ? null : String(valor);
+  }
+
+  function guardarContexto() {
+    if (ZELA.contexto && typeof ZELA.contexto.capturar === "function") {
+      ZELA.contexto.capturar({ persistir: true });
+    }
+  }
+
+  function rolarListaTopo() {
+    var $lista = $("[data-distribuicao-lista]");
+    if ($lista.length) $lista.scrollTop(0);
+  }
 
   function listarHtml($alvo, itens, vazio, formatar) {
     if (!$alvo.length) return;
@@ -188,27 +204,31 @@
           ? "Sem ocorrências pendentes com estes filtros."
           : "Sem ocorrências pendentes de distribuição."
       ));
-      estado.scrollLista = 0;
       return;
     }
     $.each(filtradas, function (_, o) {
       $lista.append(criarItemLista(o, idActual));
     });
-    $lista.scrollTop(estado.scrollLista);
   }
 
   function salvarScrollLista() {
-    var $lista = $("[data-distribuicao-lista]");
-    if ($lista.length) estado.scrollLista = $lista.scrollTop();
+    guardarContexto();
   }
 
   function abrirOcorrencia(id) {
     salvarScrollLista();
     var hash = util.hrefRota("distribuicao", id ? { id: id } : {});
+    var podeSubstituirUrl = Boolean(
+      (window.history && typeof window.history.replaceState === "function") ||
+      (ZELA.contexto && typeof ZELA.contexto.substituirUrl === "function")
+    );
     try {
-      if (window.history && typeof window.history.replaceState === "function" &&
-          ZELA.router && typeof ZELA.router.carregar === "function") {
-        window.history.replaceState(null, "", hash);
+      if (podeSubstituirUrl && ZELA.router && typeof ZELA.router.carregar === "function") {
+        if (ZELA.contexto && typeof ZELA.contexto.substituirUrl === "function") {
+          ZELA.contexto.substituirUrl(hash);
+        } else {
+          window.history.replaceState(null, "", hash);
+        }
         ZELA.router.carregar("distribuicao", id ? { id: id } : {}, { rolar: false });
         return;
       }
@@ -376,6 +396,10 @@
   function prepararDistribuicaoPagina() {
     var $pagina = $("#app [data-pagina-distribuicao]");
     if (!$pagina.length) return;
+    var textoGuardado = valorContexto("distribuicao-texto");
+    var categoriaGuardada = valorContexto("distribuicao-categoria");
+    estado.filtroTexto = textoGuardado !== null ? textoGuardado : "";
+    estado.filtroCategoria = categoriaGuardada !== null ? categoriaGuardada : "todas";
     var $texto = $pagina.find("[data-filtro-distribuicao='texto']");
     var $categoria = $pagina.find("[data-filtro-distribuicao='categoria']");
     if ($texto.length) $texto.val(estado.filtroTexto || "");
@@ -398,6 +422,11 @@
       if (todas.length && (estado.filtroTexto || estado.filtroCategoria !== "todas")) {
         estado.filtroTexto = "";
         estado.filtroCategoria = "todas";
+        var $texto = $("[data-filtro-distribuicao='texto']");
+        var $categoria = $("[data-filtro-distribuicao='categoria']");
+        if ($texto.length) $texto.val("");
+        if ($categoria.length) $categoria.val("todas");
+        rolarListaTopo();
         proxima = todas[0];
       }
     }
@@ -421,14 +450,16 @@
 
   $(document).on("input", "[data-filtro-distribuicao='texto']", function () {
     estado.filtroTexto = $(this).val() || "";
-    estado.scrollLista = 0;
+    rolarListaTopo();
     renderizarLista();
+    guardarContexto();
   });
 
   $(document).on("change", "[data-filtro-distribuicao='categoria']", function () {
     estado.filtroCategoria = $(this).val() || "todas";
-    estado.scrollLista = 0;
+    rolarListaTopo();
     renderizarLista();
+    guardarContexto();
   });
 
   $(document).on("click", "[data-distribuicao-item]", function () {

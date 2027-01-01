@@ -4,11 +4,51 @@
 (function (window, $) {
   "use strict";
 
+  var ZELA = window.ZELA = window.ZELA || {};
+
+  function estadoPublicoIndisponivel() {
+    if (!window.ZELA || ZELA.app !== "publico" || !ZELA.dadosOcorrencias ||
+        typeof ZELA.dadosOcorrencias.estadoListaPublica !== "function") {
+      return false;
+    }
+    var resultado = ZELA.dadosOcorrencias.estadoListaPublica();
+    return Boolean(resultado && resultado.situacao !== "sucesso");
+  }
+
+  function mostrarVazioFiltros($lista) {
+    var $vazio = $("<div>")
+      .addClass("vazio estado-leitura estado-leitura--vazio-filtros estado-leitura--compacto")
+      .attr({
+        "data-estado-leitura": "vazio-filtros",
+        "data-vazio-filtros": "",
+        role: "status"
+      });
+    $vazio.append('<svg class="icone" aria-hidden="true"><use href="' +
+      (window.ZELA && ZELA.util ? ZELA.util.sprite() : "") + 'fa-circle-info"></use></svg>');
+    $vazio.append($("<h2>").text("Sem ocorrências com estes filtros"));
+    $vazio.append($("<p>").text("Nenhuma ocorrência corresponde à categoria e ao estado seleccionados."));
+    $vazio.append($("<div>").addClass("estado-leitura__acoes")
+      .append($("<button>").attr({
+        type: "button",
+        class: "btn btn--secundario",
+        "data-limpar-filtros": ""
+      }).text("Limpar filtros")));
+    $lista.append($vazio);
+  }
+
   function aplicarFiltroMapa() {
+    var publico = Boolean(window.ZELA && ZELA.app === "publico");
+    var $itens = $("[data-ocorrencia-item]");
+    var $lista = $(".mapa-pagina__lista").first();
+    if (publico) {
+      if (estadoPublicoIndisponivel()) return;
+      if (!$itens.length && !$lista.find("[data-vazio-filtros]").length) return;
+    }
+
     var categoria = $("[data-filtro-categoria]").val() || "todas";
     var estado = $("[data-filtro-estado]").val() || "todos";
     var visiveis = 0;
-    $("[data-ocorrencia-item]").each(function () {
+    $itens.each(function () {
       var $item = $(this);
       var mostra = (categoria === "todas" || $item.data("categoria") === categoria) &&
         (estado === "todos" || $item.data("estado") === estado);
@@ -16,10 +56,37 @@
       if (mostra) visiveis += 1;
     });
     $("[data-contagem-mapa]").text(visiveis + (visiveis === 1 ? " ocorrência" : " ocorrências"));
+
+    if (publico && $lista.length) {
+      var $vazioFiltros = $lista.find("[data-vazio-filtros]");
+      if ($itens.length > 0 && visiveis === 0) {
+        if (!$vazioFiltros.length) mostrarVazioFiltros($lista);
+      } else {
+        $vazioFiltros.remove();
+      }
+    }
     $(document).trigger("zela:filtro-mapa", [categoria, estado]);
   }
 
+  function limparFiltros() {
+    $("[data-filtro-categoria]").val("todas");
+    $("[data-filtro-estado]").val("todos");
+    aplicarFiltroMapa();
+    if (window.ZELA && ZELA.contexto && typeof ZELA.contexto.capturar === "function") {
+      ZELA.contexto.capturar({ persistir: true });
+    }
+    $("[data-filtro-categoria]").trigger("focus");
+  }
+
+  ZELA.filtrosMapa = {
+    aplicar: aplicarFiltroMapa
+  };
+
   $(document).on("change", "[data-filtro-categoria], [data-filtro-estado]", aplicarFiltroMapa);
+  $(document).on("click", "[data-limpar-filtros]", function (evento) {
+    evento.preventDefault();
+    limparFiltros();
+  });
 
   $(document).on("click", "[data-vista-botao]", function () {
     var vista = $(this).data("vista-botao");

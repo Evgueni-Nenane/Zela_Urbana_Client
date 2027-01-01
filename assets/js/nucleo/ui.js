@@ -26,9 +26,59 @@
     }, 3600);
   }
 
+  function adicionarAcaoEstado($acoes, acao) {
+    if (!acao || !acao.rotulo) return;
+    var $elemento = acao.href ? $("<a>") : $("<button>").attr("type", "button");
+    if (acao.href) $elemento.attr("href", acao.href);
+    $elemento.addClass(acao.classe || "btn btn--secundario").text(acao.rotulo);
+    $.each(acao.atributos || {}, function (nome, valor) {
+      $elemento.attr(nome, valor);
+    });
+    $acoes.append($elemento);
+  }
+
+  function criarEstado(opcoes) {
+    opcoes = opcoes || {};
+    var tipo = opcoes.tipo || "vazio";
+    var icone = opcoes.icone || (tipo === "erro" ? "triangle-exclamation" :
+      (tipo === "carregando" ? "clock" : "circle-info"));
+    var $estado = $("<div>")
+      .addClass("estado-leitura estado-leitura--" + tipo)
+      .attr({
+        "data-estado-leitura": tipo,
+        role: tipo === "erro" ? "alert" : "status"
+      });
+    if (tipo === "carregando") $estado.attr("aria-busy", "true");
+    if (opcoes.compacto) $estado.addClass("estado-leitura--compacto");
+    else $estado.addClass("vazio");
+
+    if (tipo === "carregando") {
+      $estado.append('<span class="estado-leitura__spinner" aria-hidden="true"></span>');
+    } else {
+      $estado.append('<svg class="icone" aria-hidden="true"><use href="' +
+        util.sprite() + "fa-" + icone + '"></use></svg>');
+    }
+    if (opcoes.titulo) $estado.append($("<h2>").text(opcoes.titulo));
+    if (opcoes.texto) $estado.append($("<p>").text(opcoes.texto));
+
+    var acoes = [];
+    if (opcoes.recarregar) {
+      acoes.push({ rotulo: "Tentar novamente", atributos: { "data-recarregar": "" } });
+    }
+    if (opcoes.acao) acoes.push(opcoes.acao);
+    if (opcoes.acoes) acoes = acoes.concat(opcoes.acoes);
+    if (acoes.length) {
+      var $acoes = $("<div>").addClass("estado-leitura__acoes");
+      $.each(acoes, function (_, acao) { adicionarAcaoEstado($acoes, acao); });
+      $estado.append($acoes);
+    }
+    return $estado;
+  }
+
   ZELA.ui = {
     selo: selo,
-    toast: toast
+    toast: toast,
+    criarEstado: criarEstado
   };
 
   $(document).on("click", "[data-acao-aviso]", function () {

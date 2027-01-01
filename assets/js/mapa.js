@@ -94,6 +94,16 @@
     return mapa;
   }
 
+  function destruirMapa(mapa) {
+    if (!mapa) return;
+    /* Impede o callback diferido da transição de zoom de correr depois de o
+       mapa sair do DOM (o Leaflet 1.9 mantém o temporizador de 250 ms). */
+    mapa._animatingZoom = false;
+    if (typeof mapa._stop === "function") mapa._stop();
+    mapa.off();
+    mapa.remove();
+  }
+
   function cartoDisponivel() {
     if (promessaCarto) return promessaCarto;
     promessaCarto = new Promise(function (resolver) {
@@ -341,7 +351,67 @@
     });
   }
 
+  function resultadoListaPublica() {
+    if (!window.ZELA || window.ZELA.app !== "publico") return null;
+    if (!window.ZELA.dadosOcorrencias ||
+        typeof window.ZELA.dadosOcorrencias.estadoListaPublica !== "function") {
+      return null;
+    }
+    return window.ZELA.dadosOcorrencias.estadoListaPublica();
+  }
+
+  function mostrarFalhaMapaPublico($elemento, resultado) {
+    destruirMapaDoElemento($elemento[0]);
+    $elemento.removeClass("mapa--estado").empty();
+    var erro = resultado && resultado.erro ? resultado.erro : {};
+    var titulo = erro.classificacao === "tempo" ?
+      "O pedido demorou demasiado" : "Não foi possível carregar o mapa";
+    var texto = erro.mensagem || "Não foi possível obter as ocorrências públicas. Tente novamente.";
+    var ui = window.ZELA && window.ZELA.ui;
+    if (ui && typeof ui.criarEstado === "function") {
+      $elemento.addClass("mapa--estado").append(ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: titulo,
+        texto: texto,
+        recarregar: true
+      }).attr("data-classificacao", erro.classificacao || "http"));
+      return;
+    }
+    $elemento.addClass("mapa--estado").append($("<p>").text(texto));
+  }
+
+  function prepararEstadoMapaPublico($elemento) {
+    if (!window.ZELA || window.ZELA.app !== "publico") return true;
+    var estadoLista = resultadoListaPublica();
+    if (!estadoLista) {
+      var ui = window.ZELA.ui;
+      $elemento.removeClass("mapa--estado").empty().addClass("mapa--estado");
+      if (ui && typeof ui.criarEstado === "function") {
+        $elemento.append(ui.criarEstado({
+          tipo: "carregando",
+          compacto: true,
+          titulo: "A carregar mapa",
+          texto: "Aguarde enquanto obtemos as ocorrências públicas."
+        }));
+      } else {
+        $elemento.append($("<p>").text("A carregar mapa…"));
+      }
+      return false;
+    }
+    if (estadoLista.situacao === "cancelado") return false;
+    if (estadoLista.situacao === "falha") {
+      mostrarFalhaMapaPublico($elemento, estadoLista);
+      return false;
+    }
+    if ($elemento.hasClass("mapa--estado")) {
+      $elemento.removeClass("mapa--estado").empty();
+    }
+    return true;
+  }
+
   function iniciarHero($elemento) {
+    if (!prepararEstadoMapaPublico($elemento)) return;
     var mapa = criarMapa($elemento[0], { zoom: 13, dragging: true });
     mosaicos(mapa);
     mapa.zoomControl.remove();
@@ -370,6 +440,7 @@
   }
 
   function iniciarPublico($elemento) {
+    if (!prepararEstadoMapaPublico($elemento)) return;
     var mapa = criarMapa($elemento[0], { zoom: 13 });
     mosaicos(mapa);
     var registo = registos[registos.length - 1];
@@ -388,6 +459,7 @@
 
       $(this).find("[data-ocorrencia]").on("click", function () {
         window.setTimeout(function () {
+          if (!$.contains(document.documentElement, $elemento[0])) return;
           mapa.invalidateSize();
           mapa.flyTo([item.lat, item.lng], 16);
           if (marcador) marcador.openPopup();
@@ -403,6 +475,7 @@
   }
 
   function iniciarCidade($elemento) {
+    if (!prepararEstadoMapaPublico($elemento)) return;
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
     var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
@@ -623,10 +696,7 @@
   function destruirMapaDoElemento(elemento) {
     registos = $.grep(registos, function (registo) {
       if (registo.elemento !== elemento) return true;
-      if (registo.mapa) {
-        registo.mapa.off();
-        registo.mapa.remove();
-      }
+      destruirMapa(registo.mapa);
       return false;
     });
   }
@@ -914,10 +984,7 @@
 
     // Remove qualquer mapa antigo que já não pertença ao diálogo.
     $.each(registos.slice(0, mapaAnterior), function (_, registo) {
-      if (registo.mapa) {
-        registo.mapa.off();
-        registo.mapa.remove();
-      }
+      destruirMapa(registo.mapa);
     });
     registos = registos.slice(mapaAnterior);
 
@@ -925,11 +992,12 @@
   }
 
   function limpar() {
+    if (temporizadorMapas) {
+      window.clearTimeout(temporizadorMapas);
+      temporizadorMapas = null;
+    }
     $.each(registos, function (_, registo) {
-      if (registo.mapa) {
-        registo.mapa.off();
-        registo.mapa.remove();
-      }
+      destruirMapa(registo.mapa);
     });
     registos = [];
   }
@@ -973,6 +1041,7 @@
     }, 40);
   }
 
+  $(document).on("app:antes-pagina", limpar);
   $(document).on("app:pagina", refrescarMapas);
 
   /* Se a página já foi carregada por app.js antes deste ficheiro executar,
