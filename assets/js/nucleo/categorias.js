@@ -1,15 +1,34 @@
 /* Zela Urbana · categorias
    Catálogo de categorias vindo da API e preenchimento dos selects/filtros
-   usados em mapas, filas, reporte e edição de ocorrências. */
+   usados em mapas, filas, reporte e edição de ocorrências. As leituras usam
+   o contrato normalizado de pedidos e ficam em cache durante a sessão. */
 (function (window, $) {
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
   var util = ZELA.util;
-  var categoriasApi = null;
+  var CHAVE_CATEGORIAS = "catalogo:categorias";
+  var categoriasApi = [];
+  var carregado = false;
 
   function chaveCategoria(categoria) {
     return util.chaveCategoria(categoria);
+  }
+
+  function resultadoSucesso(dados) {
+    return {
+      situacao: "sucesso",
+      dados: dados,
+      erro: null,
+      origem: CHAVE_CATEGORIAS,
+      geracao: 0
+    };
+  }
+
+  function resolvido(resultado) {
+    var $pronto = $.Deferred();
+    $pronto.resolve(resultado);
+    return $pronto.promise();
   }
 
   function chaveContextoFiltroCategoria($select) {
@@ -19,8 +38,8 @@
   }
 
   function preencherFiltrosCategoria() {
-    if (!categoriasApi) return;
-    $("[data-filtro-categoria], [data-filtro-fila='categoria']").each(function () {
+    if (!carregado) return;
+    $("[data-filtro-categoria]:not([data-filtro-distribuicao]), [data-filtro-fila='categoria']").each(function () {
       var $select = $(this);
       var guardado = ZELA.contexto && typeof ZELA.contexto.valorCampo === "function"
         ? ZELA.contexto.valorCampo(chaveContextoFiltroCategoria($select))
@@ -44,7 +63,7 @@
   }
 
   function preencherSelectsCategoria() {
-    if (!categoriasApi) return;
+    if (!carregado) return;
     $("[data-select-categoria]").each(function () {
       var $select = $(this);
       var actual = $select.val();
@@ -63,8 +82,19 @@
     preencherFiltrosCategoria();
   }
 
+  function notificarCategorias() {
+    if (ZELA.filtrosMapa && typeof ZELA.filtrosMapa.aplicar === "function") {
+      ZELA.filtrosMapa.aplicar();
+    }
+    if (ZELA.fila && typeof ZELA.fila.aplicarFiltro === "function") {
+      ZELA.fila.aplicarFiltro();
+    }
+    $(document).trigger("zela:categorias", [categoriasApi.slice()]);
+  }
+
   function aplicarCategoriasApi(dados) {
-    categoriasApi = dados || [];
+    categoriasApi = $.isArray(dados) ? dados.slice() : [];
+    carregado = true;
     if (!window.ZELA) window.ZELA = { ocorrencias: {}, estados: {}, categorias: {} };
     if (!window.ZELA.categorias) window.ZELA.categorias = {};
     var icones = ZELA.ICONES_CATEGORIA || {};
@@ -74,35 +104,89 @@
       window.ZELA.categorias[chave] = { nome: categoria.name || chave, icone: icone };
     });
     preencherSelectsCategoria();
+    notificarCategorias();
   }
 
-  function garantirCategoriasApi() {
+  function fabricanteCategorias() {
+    if (!window.ZelaAPI || typeof window.ZelaAPI.categorias !== "function") {
+      throw new Error("ZelaAPI.categorias não está disponível.");
+    }
+    return window.ZelaAPI.categorias();
+  }
+
+  function carregarCategoriasApi(opcoes) {
+    opcoes = opcoes || {};
+    if (carregado && !opcoes.forcar) {
+      return resolvido(resultadoSucesso(categoriasApi.slice()));
+    }
     var $pronto = $.Deferred();
-    if (categoriasApi && categoriasApi.length) {
-      return $pronto.resolve().promise();
+    if (!ZELA.pedidos || typeof ZELA.pedidos.ler !== "function") {
+      throw new Error("ZELA.pedidos.ler não está disponível.");
     }
-    if (!ZELA.sessao.activa() || !window.ZelaAPI || typeof window.ZelaAPI.categorias !== "function") {
-      return $pronto.reject().promise();
+    if (opcoes.forcar && typeof ZELA.pedidos.invalidar === "function") {
+      carregado = false;
+      ZELA.pedidos.invalidar(CHAVE_CATEGORIAS);
     }
-    window.ZelaAPI.categorias()
-      .done(function (dados) {
-        aplicarCategoriasApi(dados);
-        if (categoriasApi && categoriasApi.length) {
-          $pronto.resolve();
-        } else {
-          $pronto.reject();
-        }
-      })
-      .fail(function () {
-        $pronto.reject();
+    ZELA.pedidos.ler(CHAVE_CATEGORIAS, fabricanteCategorias, {
+      origem: CHAVE_CATEGORIAS
+    }).done(function (resultado) {
+      if (!resultado) {
+        $pronto.resolve(resultadoSucesso(categoriasApi.slice()));
+        return;
+      }
+      if (resultado.situacao === "cancelado") {
+        $pronto.resolve(resultado);
+        return;
+      }
+      if (resultado.situacao !== "sucesso") {
+        $pronto.resolve(resultado);
+        return;
+      }
+      var dados = $.isArray(resultado.dados) ? resultado.dados : [];
+      aplicarCategoriasApi(dados);
+      $pronto.resolve({
+        situacao: "sucesso",
+        dados: dados,
+        erro: null,
+        origem: resultado.origem || CHAVE_CATEGORIAS,
+        geracao: resultado.geracao || 0
       });
+    });
     return $pronto.promise();
   }
 
-  function carregarCategoriasApi() {
-    if ((categoriasApi && categoriasApi.length) || !ZELA.sessao.activa() ||
-        !window.ZelaAPI || !window.ZelaAPI.categorias) return;
-    garantirCategoriasApi();
+  function carregarCategorias(opcoes) {
+    try {
+      return carregarCategoriasApi(opcoes);
+    } catch (erro) {
+      /* Sem o contrato de pedidos ou a API, o catálogo fica indisponível e
+         os módulos mostram os seus próprios estados de erro. */
+      if (window.console && typeof window.console.error === "function") {
+        window.console.error(erro);
+      }
+      return resolvido({
+        situacao: "falha",
+        dados: null,
+        erro: {
+          mensagem: "Não foi possível carregar as categorias.",
+          classificacao: "programacao",
+          status: 0
+        },
+        origem: CHAVE_CATEGORIAS,
+        geracao: 0
+      });
+    }
+  }
+
+  function garantirCategoriasApi() {
+    if (carregado) return resolvido(resultadoSucesso(categoriasApi.slice()));
+    return carregarCategorias();
+  }
+
+  function estadoCategorias() {
+    if (carregado) return resultadoSucesso(categoriasApi.slice());
+    return ZELA.pedidos && typeof ZELA.pedidos.ultimo === "function" ?
+      ZELA.pedidos.ultimo(CHAVE_CATEGORIAS) : null;
   }
 
   function idCategoriaSeleccionada($select) {
@@ -125,7 +209,8 @@
   ZELA.categoriasApi = {
     aplicar: aplicarCategoriasApi,
     garantir: garantirCategoriasApi,
-    carregar: carregarCategoriasApi,
+    carregar: carregarCategorias,
+    estado: estadoCategorias,
     preencherSelects: preencherSelectsCategoria,
     preencherFiltros: preencherFiltrosCategoria,
     idSelecionada: idCategoriaSeleccionada,

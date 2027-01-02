@@ -35,13 +35,25 @@
       <p class="rotulo">Mapa pessoal</p>
       <h2 class="cartao__titulo" id="cidadao-mapa-titulo">As suas ocorrências no mapa</h2>
     </div>
-    <span class="cidadao-mapa__contagem" data-cidadao-contagem-mapa aria-live="polite">0 ocorrências activas</span>
+    <span class="cidadao-mapa__contagem" data-cidadao-contagem-mapa aria-live="polite">A carregar…</span>
   </div>
 
   <div class="cidadao-mapa__grade">
-    <div class="mapa mapa--cidadao" data-mapa-cidadao role="application" aria-label="Mapa das ocorrências do cidadão"></div>
+    <div class="mapa mapa--cidadao mapa--estado" data-mapa-cidadao data-estado-mapa="carregando" role="application" aria-label="Mapa das ocorrências do cidadão" aria-busy="true">
+      <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+        <span class="estado-leitura__spinner" aria-hidden="true"></span>
+        <span>A carregar ocorrências…</span>
+      </div>
+    </div>
 
     <aside class="cidadao-painel" data-painel-cidadao data-contexto-scroll="cidadao-painel" aria-label="Detalhe da ocorrência seleccionada" aria-live="polite">
+      <div class="cidadao-painel__leitura" data-painel-leitura>
+        <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+          <span class="estado-leitura__spinner" aria-hidden="true"></span>
+          <h2>A carregar ocorrências</h2>
+          <p>Aguarde enquanto obtemos as ocorrências registadas na sua conta.</p>
+        </div>
+      </div>
       <div data-painel-conteudo hidden>
         <div class="cidadao-painel__topo">
           <span class="mono" data-painel-protocolo>—</span>
@@ -82,7 +94,7 @@
         </div>
       </div>
 
-      <div class="cidadao-painel__vazio" data-painel-vazio>
+      <div class="cidadao-painel__vazio" data-painel-vazio hidden>
         <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-map-location-dot"></use></svg>
         <h3>Sem ocorrências no mapa</h3>
         <p>As ocorrências que registar aparecerão aqui e no mapa.</p>
@@ -98,11 +110,10 @@
   <a class="btn btn--texto" href="#/cidadao/mapa">Ver mapa público</a>
 </div>
 
-<div class="ocorrencias-cidadao">
-  <div class="vazio">
-    <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-    <h2>Ainda não registou ocorrências</h2>
-    <p>As ocorrências que registar aparecerão aqui e no mapa pessoal.</p>
-    <a class="btn" href="#/cidadao/inicio" data-abrir="dialogo-reportar">Reportar problema</a>
+<div class="ocorrencias-cidadao" data-estado-lista="carregando" aria-busy="true">
+  <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+    <span class="estado-leitura__spinner" aria-hidden="true"></span>
+    <h2>A carregar as suas ocorrências</h2>
+    <p>Aguarde enquanto obtemos as ocorrências registadas na sua conta.</p>
   </div>
 </div>

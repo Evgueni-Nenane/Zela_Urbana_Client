@@ -384,6 +384,14 @@
   color: var(--tinta-2);
 }
 
+.entidade-estado {
+  display: grid;
+}
+
+.distribuicao-acoes [data-estado-elegiveis] {
+  margin-top: var(--e-3);
+}
+
 .distribuicao-ficha {
   display: grid;
   gap: var(--e-3);

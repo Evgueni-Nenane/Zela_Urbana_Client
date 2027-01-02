@@ -15,7 +15,7 @@
     <div class="distribuicao-lista__topo">
       <div class="flex flex--entre">
         <h2 class="cartao__titulo">Pendentes</h2>
-        <span class="contagem" data-contagem-distribuicao>0</span>
+        <span class="contagem" data-contagem-distribuicao>A carregar…</span>
       </div>
       <label class="campo">
         <span class="campo__rotulo">Pesquisar</span>
@@ -29,8 +29,12 @@
         </select>
       </label>
     </div>
-    <div class="distribuicao-lista__itens" data-distribuicao-lista data-contexto-scroll="distribuicao-lista">
-      <p class="texto-suave texto-pequeno">A carregar ocorrências…</p>
+    <div class="distribuicao-lista__itens" data-distribuicao-lista data-contexto-scroll="distribuicao-lista" data-estado-lista="carregando" aria-busy="true">
+      <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+        <span class="estado-leitura__spinner" aria-hidden="true"></span>
+        <h2>A carregar ocorrências</h2>
+        <p>Aguarde enquanto obtemos as ocorrências pendentes de distribuição.</p>
+      </div>
     </div>
   </aside>
 
@@ -78,6 +82,8 @@
   <aside class="distribuicao-acoes">
     <div class="cartao" data-cartao-distribuicao hidden>
       <h2 class="cartao__titulo">Atribuir entidade</h2>
+
+      <div data-estado-elegiveis hidden></div>
 
       <form class="formulario margem-topo" data-form-escolher-entidade>
         <label class="campo">

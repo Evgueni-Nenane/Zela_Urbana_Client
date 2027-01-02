@@ -1,6 +1,6 @@
 /* Zela Urbana · detalhe da ocorrência
-   Preenchimento da ficha de detalhe, histórico real, estado vazio e acções
-   de edição/remoção reservadas a quem pode gerir ocorrências. */
+   Preenchimento da ficha de detalhe, histórico real, estados de leitura e
+   acções de edição/remoção reservadas a quem pode gerir ocorrências. */
 (function (window, $) {
   "use strict";
 
@@ -29,6 +29,10 @@
       ZELA.encaminhamento.podeReencaminhar(o));
   }
 
+  function externoPorApp() {
+    return ZELA.app === "publico" || ZELA.app === "cidadao";
+  }
+
   function valorCampo(o, chave) {
     if (chave === "entidade") return o.entidade || "—";
     if (chave === "derivacao") return o.derivacao || "—";
@@ -46,49 +50,128 @@
     return valor === undefined || valor === null || valor === "" ? "—" : valor;
   }
 
+  function estadoDetalhePara(id) {
+    if (!id || !dados) return null;
+    var externo = externoPorApp();
+    if (externo && typeof dados.estadoDetalhePublico === "function") {
+      return dados.estadoDetalhePublico(id);
+    }
+    if (typeof dados.estadoDetalhe === "function") {
+      return dados.estadoDetalhe(id, externo);
+    }
+    return null;
+  }
+
+  function estadoHistoricoPara(id) {
+    if (!id || !dados) return null;
+    var externo = externoPorApp();
+    if (externo && typeof dados.estadoHistoricoPublico === "function") {
+      return dados.estadoHistoricoPublico(id);
+    }
+    if (typeof dados.estadoHistorico === "function") {
+      return dados.estadoHistorico(id, externo);
+    }
+    return null;
+  }
+
+  function acaoVoltarDetalhe() {
+    if (ZELA.app === "entidade") {
+      return {
+        rotulo: "Voltar à fila",
+        href: util.hrefRota("fila"),
+        classe: "btn btn--texto"
+      };
+    }
+    if (ZELA.app === "cidadao") {
+      return {
+        rotulo: "Voltar às minhas ocorrências",
+        href: util.hrefRota("inicio"),
+        classe: "btn btn--texto"
+      };
+    }
+    return {
+      rotulo: "Voltar ao mapa",
+      href: util.hrefRota("mapa"),
+      classe: "btn btn--texto"
+    };
+  }
+
+  function estadoFalhaDetalhe(resultado, prefixo) {
+    var erro = (resultado && resultado.erro) || {};
+    var acoes = [{ rotulo: "Tentar novamente", atributos: { "data-recarregar": "" } }];
+    acoes.push(acaoVoltarDetalhe());
+    if (erro.classificacao === "nao-encontrado" || erro.status === 404) {
+      return {
+        tipo: "nao-encontrado",
+        titulo: "Ocorrência não encontrada",
+        texto: "O protocolo indicado não existe ou não está acessível à sua conta pública.",
+        atributos: { "data-classificacao": "nao-encontrado" },
+        acoes: [acaoVoltarDetalhe()]
+      };
+    }
+    if (erro.classificacao === "tempo") {
+      return {
+        tipo: "erro",
+        titulo: "O pedido demorou demasiado",
+        texto: "Não foi possível carregar a ocorrência a tempo. Tente novamente.",
+        atributos: { "data-classificacao": "tempo" },
+        acoes: acoes
+      };
+    }
+    return {
+      tipo: "erro",
+      titulo: prefixo || "Não foi possível carregar a ocorrência",
+      texto: erro.mensagem || "Ocorreu uma falha ao consultar a ocorrência. Tente novamente.",
+      atributos: { "data-classificacao": erro.classificacao || "http" },
+      acoes: acoes
+    };
+  }
+
   function desenharHistorico($historico, o) {
-    if (!$historico.length) return;
-    var publico = ZELA.app === "publico";
-    var estadoHistorico = publico && dados && typeof dados.estadoHistoricoPublico === "function" ?
-      dados.estadoHistoricoPublico(o.id) : null;
-    if (publico) {
-      if (estadoHistorico && estadoHistorico.situacao === "cancelado") return;
-      if (!estadoHistorico || estadoHistorico.situacao === "falha") {
-        $historico.empty();
-        if (!estadoHistorico) {
-          $historico.append(ui.criarEstado({
-            tipo: "carregando",
-            compacto: true,
-            titulo: "A carregar histórico",
-            texto: "Aguarde enquanto obtemos o histórico público."
-          }));
-        } else {
-          var erroHistorico = estadoHistorico.erro || {};
-          var tituloHistorico = erroHistorico.classificacao === "tempo" ?
-            "O pedido demorou demasiado" : "Não foi possível carregar o histórico";
-          $historico.append(ui.criarEstado({
-            tipo: "erro",
-            compacto: true,
-            titulo: tituloHistorico,
-            texto: erroHistorico.mensagem || "Tente novamente dentro de momentos.",
-            recarregar: true
-          }).attr("data-classificacao", erroHistorico.classificacao || "http"));
-        }
-        return;
-      }
-    }
-    var interno = ZELA.app === "entidade" || ZELA.app === "admin";
-    if (!o.historicoCarregado) {
-      $historico.html('<p class="texto-suave texto-pequeno">A carregar histórico…</p>');
+    if (!$historico.length || !o || !o.id) return;
+    var externo = externoPorApp();
+    var estadoHistorico = estadoHistoricoPara(o.id);
+    if (estadoHistorico && estadoHistorico.situacao === "cancelado") return;
+    $historico.empty();
+    if (!estadoHistorico) {
+      $historico.append(ui.criarEstado({
+        tipo: "carregando",
+        compacto: true,
+        titulo: "A carregar histórico",
+        texto: "Aguarde enquanto obtemos o histórico da ocorrência."
+      }));
       return;
     }
-    if (!o.historico || !o.historico.length) {
-      $historico.html('<p class="texto-suave texto-pequeno">Sem alterações de estado registadas.</p>');
+    if (estadoHistorico.situacao === "falha") {
+      var erroHistorico = estadoHistorico.erro || {};
+      var tituloHistorico = erroHistorico.classificacao === "tempo" ?
+        "O pedido demorou demasiado" : "Não foi possível carregar o histórico";
+      $historico.append(ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: tituloHistorico,
+        texto: erroHistorico.mensagem || "Tente novamente dentro de momentos.",
+        recarregar: true
+      }).attr("data-classificacao", erroHistorico.classificacao || "http"));
       return;
     }
-    var html = $.map(o.historico, function (passo, indice) {
+    if (estadoHistorico.situacao !== "sucesso") return;
+
+    var historico = $.isArray(o.historico) ? o.historico : [];
+    if (!historico.length) {
+      $historico.append(ui.criarEstado({
+        tipo: "vazio",
+        compacto: true,
+        titulo: "Sem alterações de estado registadas",
+        texto: "O histórico aparece quando a ocorrência muda de estado.",
+        atributos: { "data-classificacao": "vazio" }
+      }));
+      return;
+    }
+    var interno = !externo;
+    var html = $.map(historico, function (passo, indice) {
       var e = ZELA.estados[passo.estado] || ZELA.estados.reportada;
-      var classe = indice === o.historico.length - 1 ? " timeline__item--atual" : "";
+      var classe = indice === historico.length - 1 ? " timeline__item--atual" : "";
       var partes = [];
       if (interno && passo.nota) partes.push("<p>" + $("<div>").text(passo.nota).html() + "</p>");
       var referencia = passo.data + (interno && passo.autor ? " · " + passo.autor : "");
@@ -97,7 +180,42 @@
         partes.join("") +
         '<span class="timeline__data">' + $("<div>").text(referencia).html() + "</span></div>";
     }).join("");
-    $historico.html(html);
+    $historico.html(html).attr("data-classificacao", "sucesso");
+  }
+
+  function ehDistribuicao($detalhe) {
+    return $detalhe.attr("data-pagina-distribuicao") !== undefined ||
+      $detalhe.is("[data-pagina-distribuicao]");
+  }
+
+  function mostrarEstadoDetalhe(opcoes) {
+    var $detalhe = $("#app [data-detalhe]");
+    if (!$detalhe.length) return;
+    $("[data-vazio-detalhe]").remove();
+    var $estado = ui.criarEstado(opcoes);
+    $estado.attr("data-vazio-detalhe", "");
+    $.each(opcoes.atributos || {}, function (nome, valor) {
+      $estado.attr(nome, valor);
+    });
+    if (ehDistribuicao($detalhe)) {
+      $estado.addClass("distribuicao-vazio");
+      $detalhe.find(".distribuicao-ficha, .distribuicao-acoes").prop("hidden", true);
+      var $ficha = $detalhe.find(".distribuicao-ficha").first();
+      if ($ficha.length) $ficha.before($estado);
+      else $detalhe.prepend($estado);
+      return;
+    }
+    $estado.addClass("detalhe-vazio");
+    $detalhe.prop("hidden", true);
+    $detalhe.before($estado);
+  }
+
+  function mostrarCarregamentoDetalhe(titulo, texto) {
+    mostrarEstadoDetalhe({
+      tipo: "carregando",
+      titulo: titulo || "A carregar ocorrência",
+      texto: texto || "Aguarde enquanto obtemos os dados da ocorrência."
+    });
   }
 
   function preencherDetalhe(rota, params) {
@@ -105,22 +223,30 @@
     if (!$detalhe.length) return;
 
     var id = (params && params.id) || $detalhe.attr("data-detalhe-id") || "";
-    var o = id ? (ZELA.ocorrencias || {})[id] : null;
-    if (ZELA.app === "publico" && rota === "ocorrencia" && id) {
-      var estadoDetalhe = dados && typeof dados.estadoDetalhePublico === "function" ?
-        dados.estadoDetalhePublico(id) : null;
-      if (!estadoDetalhe) {
-        /* Não mostrar dados antigos enquanto o detalhe público está a carregar. */
-        mostrarEstadoDetalhe({
-          tipo: "carregando",
-          titulo: "A carregar ocorrência",
-          texto: "Aguarde enquanto obtemos os dados da ocorrência."
-        });
-        return;
-      }
-      if (estadoDetalhe.situacao !== "sucesso") return;
+    if (!id) return;
+    var estadoDetalhe = estadoDetalhePara(id);
+    if (!estadoDetalhe) {
+      mostrarCarregamentoDetalhe();
+      return;
     }
-    if (!o) return;
+    if (estadoDetalhe.situacao === "cancelado") return;
+    if (estadoDetalhe.situacao === "falha") {
+      mostrarEstadoDetalhe(estadoFalhaDetalhe(estadoDetalhe, "Não foi possível carregar a ocorrência"));
+      return;
+    }
+    if (estadoDetalhe.situacao !== "sucesso") return;
+
+    var o = (ZELA.ocorrencias || {})[id];
+    if (!o) {
+      mostrarEstadoDetalhe({
+        tipo: "vazio",
+        titulo: "Ocorrência sem dados disponíveis",
+        texto: "O serviço respondeu sem dados para este protocolo. Tente novamente mais tarde.",
+        atributos: { "data-classificacao": "resposta-vazia" },
+        acoes: [acaoVoltarDetalhe()]
+      });
+      return;
+    }
     $detalhe.attr("data-detalhe-id", o.id || id);
     $detalhe.prop("hidden", false);
     $detalhe.find(".distribuicao-ficha, .distribuicao-acoes").prop("hidden", false);
@@ -266,19 +392,6 @@
     });
   }
 
-  function mostrarEstadoDetalhe(opcoes) {
-    var $detalhe = $("#app [data-detalhe]");
-    if (!$detalhe.length) return;
-    $("[data-vazio-detalhe]").remove();
-    var $estado = ui.criarEstado(opcoes);
-    $estado.addClass("detalhe-vazio").attr("data-vazio-detalhe", "");
-    $.each(opcoes.atributos || {}, function (nome, valor) {
-      $estado.attr(nome, valor);
-    });
-    $detalhe.prop("hidden", true);
-    $detalhe.before($estado);
-  }
-
   function mostrarDetalhePublicoVazio(rota, params) {
     var id = params && params.id;
     if (!id) {
@@ -294,48 +407,11 @@
       dados.estadoDetalhePublico(id) : null;
     if (resultado && resultado.situacao === "cancelado") return;
     if (!resultado) {
-      mostrarEstadoDetalhe({
-        tipo: "carregando",
-        titulo: "A carregar ocorrência",
-        texto: "Aguarde enquanto obtemos os dados da ocorrência."
-      });
+      mostrarCarregamentoDetalhe();
       return;
     }
     if (resultado.situacao === "falha") {
-      var erro = resultado.erro || {};
-      var acoes = [{ rotulo: "Tentar novamente", atributos: { "data-recarregar": "" } }];
-      acoes.push({
-        rotulo: "Voltar ao mapa",
-        href: util.hrefRota("mapa"),
-        classe: "btn btn--texto"
-      });
-      if (erro.classificacao === "nao-encontrado" || erro.status === 404) {
-        mostrarEstadoDetalhe({
-          tipo: "nao-encontrado",
-          titulo: "Ocorrência não encontrada",
-          texto: "O protocolo indicado não existe ou não está acessível publicamente.",
-          atributos: { "data-classificacao": "nao-encontrado" },
-          acoes: [{ rotulo: "Voltar ao mapa", href: util.hrefRota("mapa") }]
-        });
-        return;
-      }
-      if (erro.classificacao === "tempo") {
-        mostrarEstadoDetalhe({
-          tipo: "erro",
-          titulo: "O pedido demorou demasiado",
-          texto: "Não foi possível carregar a ocorrência a tempo. Tente novamente.",
-          atributos: { "data-classificacao": "tempo" },
-          acoes: acoes
-        });
-        return;
-      }
-      mostrarEstadoDetalhe({
-        tipo: "erro",
-        titulo: "Não foi possível carregar a ocorrência",
-        texto: erro.mensagem || "Ocorreu uma falha ao consultar a ocorrência. Tente novamente.",
-        atributos: { "data-classificacao": erro.classificacao || "http" },
-        acoes: acoes
-      });
+      mostrarEstadoDetalhe(estadoFalhaDetalhe(resultado, "Não foi possível carregar a ocorrência"));
       return;
     }
     if (resultado.situacao === "sucesso") {
@@ -360,58 +436,78 @@
       return;
     }
     var id = params && params.id;
-    var o = id ? (ZELA.ocorrencias || {})[id] : null;
-    if (o) return;
+    if (id) return;
 
-    $("[data-vazio-detalhe]").remove();
-    var semId = !id;
+    var resultadoLista = dados && typeof dados.estadoLista === "function" ?
+      dados.estadoLista(rota) : null;
+    if (resultadoLista && resultadoLista.situacao === "cancelado") return;
+    if (!resultadoLista) {
+      mostrarCarregamentoDetalhe("A carregar ocorrência", "Aguarde enquanto obtemos as ocorrências.");
+      return;
+    }
+    if (resultadoLista.situacao === "falha") {
+      mostrarEstadoDetalhe(estadoFalhaDetalhe(resultadoLista, "Não foi possível carregar as ocorrências"));
+      return;
+    }
+
+    var escopoVazio = Boolean(dados && typeof dados.vazioPorEscopo === "function" &&
+      dados.vazioPorEscopo());
     var titulo = "Ocorrência não encontrada";
     var texto = "O protocolo indicado não existe ou não está acessível à sua conta.";
     var href = util.hrefRota(ZELA.app === "entidade" ? "fila" : (ZELA.app === "cidadao" ? "inicio" : "mapa"));
     var acao = ZELA.app === "entidade" ? "Voltar à fila" : (ZELA.app === "cidadao" ? "Voltar às minhas ocorrências" : "Voltar ao mapa");
 
-    if (rota === "acompanhar" && semId) {
+    if (escopoVazio) {
+      titulo = "Sem ocorrências neste âmbito";
+      texto = "Não existem ocorrências visíveis para a derivação seleccionada.";
+    } else if (rota === "acompanhar" && !id) {
       titulo = "Ainda não há ocorrências para acompanhar";
       texto = "Registe um problema para consultar aqui o estado e o histórico.";
       acao = "Ver as minhas ocorrências";
-    } else if (rota === "distribuicao" && semId) {
+    } else if (rota === "distribuicao" && !id) {
       titulo = "Seleccione uma ocorrência";
       texto = "Escolha uma ocorrência pendente na lista para atribuir ou redistribuir.";
       href = "";
       acao = "";
-    } else if (rota === "detalhe" && semId) {
+    } else if (rota === "detalhe" && !id) {
       titulo = "Sem ocorrências na fila";
       texto = "Quando existirem ocorrências visíveis para a conta, a ficha da ocorrência aparecerá aqui.";
       acao = "Voltar à fila";
-    } else if (rota === "ocorrencia" && semId) {
+    } else if (rota === "ocorrencia" && !id) {
       titulo = "Sem ocorrências públicas";
       texto = "As ocorrências registadas aparecerão aqui e no mapa público.";
       acao = "Voltar ao mapa";
     }
 
-    var $vazio = $("<div>").addClass("vazio detalhe-vazio").attr("data-vazio-detalhe", "");
-    $vazio.append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>');
-    $vazio.append($("<h2>").text(titulo));
-    $vazio.append($("<p>").text(texto));
-    if (acao) $vazio.append($("<a>").addClass("btn btn--secundario").attr("href", href).text(acao));
-
-    if (rota === "distribuicao") {
-      var $ficha = $detalhe.find(".distribuicao-ficha");
-      $detalhe.find(".distribuicao-acoes").prop("hidden", true);
-      $ficha.prop("hidden", true);
-      $ficha.before($vazio.addClass("distribuicao-vazio"));
-      return;
+    var acoes = [];
+    if (escopoVazio) {
+      acoes.push({
+        rotulo: "Limpar âmbito",
+        classe: "btn btn--secundario",
+        atributos: { "data-limpar-escopo": "" }
+      });
     }
-
-    $detalhe.prop("hidden", true);
-    $detalhe.before($vazio);
+    if (acao) {
+      acoes.push({
+        rotulo: acao,
+        href: href,
+        classe: escopoVazio ? "btn btn--texto" : "btn btn--secundario"
+      });
+    }
+    mostrarEstadoDetalhe({
+      tipo: "vazio",
+      titulo: titulo,
+      texto: texto,
+      acoes: acoes
+    });
   }
 
   function injetarAcoesDetalhe() {
     if (!ZELA.sessao.activa() || !podeGerir()) return;
     if (ZELA.app !== "entidade" && ZELA.app !== "admin") return;
     var $detalhe = $("#app [data-detalhe]");
-    if (!$detalhe.length) return;
+    if (!$detalhe.length || $detalhe.prop("hidden")) return;
+    if ($("[data-vazio-detalhe]").length) return;
     var id = $detalhe.attr("data-detalhe-id") || "";
     if (!id) return;
     $detalhe.find("[data-editar-ocorrencia], [data-remover-ocorrencia], [data-acoes-ocorrencia]").remove();
@@ -441,19 +537,26 @@
       .append($editar).append($remover).appendTo($principal);
   }
 
-  function actualizarHistoricoPublico(id, resultado) {
-    if (ZELA.app !== "publico" || !id) return;
+  function actualizarHistorico(id, resultado, externo) {
+    if (!id) return;
     if (resultado && resultado.situacao === "cancelado") return;
+    var actualExterno = externoPorApp();
+    if (externo !== undefined && Boolean(externo) !== actualExterno) return;
     var $detalhe = $("#app [data-detalhe]");
     if (!$detalhe.length || $detalhe.prop("hidden")) return;
+    if ($("[data-vazio-detalhe]").length) return;
     if (String($detalhe.attr("data-detalhe-id") || "") !== String(id)) return;
     var o = (ZELA.ocorrencias || {})[id];
     if (!o) return;
     desenharHistorico($detalhe.find("[data-historico]"), o);
   }
 
+  $(document).on("zela:historico", function (_, id, resultado, externo) {
+    actualizarHistorico(id, resultado, externo);
+  });
+
   $(document).on("zela:historico-publico", function (_, id, resultado) {
-    actualizarHistoricoPublico(id, resultado);
+    actualizarHistorico(id, resultado, true);
   });
 
   ZELA.detalhe = {

@@ -231,6 +231,31 @@
     return { $dialogo: encontrado.$dialogo, $sucesso: $sucesso };
   }
 
+  function sincronizarPaginasAposCriacao() {
+    if (ZELA.listaOcorrencias && typeof ZELA.listaOcorrencias.sincronizarPagina === "function") {
+      ZELA.listaOcorrencias.sincronizarPagina();
+    }
+  }
+
+  function actualizarDadosAposCriacao(protocolo) {
+    var dados = ZELA.dadosOcorrencias;
+    if (!dados) {
+      sincronizarPaginasAposCriacao();
+      return;
+    }
+    if (typeof dados.invalidarDadosAfectados === "function") {
+      dados.invalidarDadosAfectados(protocolo);
+    }
+    var $recarga = typeof dados.recarregarListaActual === "function" ?
+      dados.recarregarListaActual() : null;
+    sincronizarPaginasAposCriacao();
+    if ($recarga && typeof $recarga.always === "function") {
+      $recarga.always(function () {
+        sincronizarPaginasAposCriacao();
+      });
+    }
+  }
+
   function concluirSucessoTotal($form, op, protocolo) {
     op.concluir({ limparFeedback: true });
     $form.removeData("reporteRegisto");
@@ -250,9 +275,7 @@
       guardarProtocolo(protocolo);
       window.location.hash = util.hrefRota("confirmacao");
     }
-    if (ZELA.listaOcorrencias && typeof ZELA.listaOcorrencias.sincronizarPagina === "function") {
-      ZELA.listaOcorrencias.sincronizarPagina();
-    }
+    actualizarDadosAposCriacao(protocolo);
   }
 
   function mensagemResultado(resultado, fallback) {
@@ -358,9 +381,7 @@
       mostrarFotosIncerto($form, $fotosArea, protocolo, fotografias, estado);
     }
 
-    if (ZELA.listaOcorrencias && typeof ZELA.listaOcorrencias.sincronizarPagina === "function") {
-      ZELA.listaOcorrencias.sincronizarPagina();
-    }
+    actualizarDadosAposCriacao(protocolo);
   }
 
   function enviarFotosOperacao($form, op, protocolo, fotografias) {
@@ -470,19 +491,19 @@
 
   function assegurarCategorias() {
     var $pronto = $.Deferred();
-    var lista = ZELA.categoriasApi && typeof ZELA.categoriasApi.lista === "function" ?
-      ZELA.categoriasApi.lista() : null;
+    var api = ZELA.categoriasApi;
+    var lista = api && typeof api.lista === "function" ? api.lista() : null;
     if ($.isArray(lista) && lista.length) {
       $pronto.resolve({
         situacao: "sucesso",
         dados: lista,
         erro: null,
-        origem: "reporte:categorias",
+        origem: "catalogo:categorias",
         geracao: 0
       });
       return $pronto.promise();
     }
-    if (!window.ZelaAPI || typeof window.ZelaAPI.categorias !== "function") {
+    if (!api || typeof api.garantir !== "function") {
       $pronto.resolve({
         situacao: "falha",
         dados: null,
@@ -491,16 +512,56 @@
           classificacao: "programacao",
           status: 0
         },
-        origem: "reporte:categorias",
+        origem: "catalogo:categorias",
         geracao: 0
       });
       return $pronto.promise();
     }
-    ZELA.pedidos.ler("reporte:categorias", function () {
-      return window.ZelaAPI.categorias();
-    }, {
-      origem: "reporte:categorias"
-    }).done(function (resultado) {
+    var promessa;
+    try {
+      promessa = api.garantir();
+    } catch (erro) {
+      if (window.console && typeof window.console.error === "function") {
+        window.console.error(erro);
+      }
+      $pronto.resolve({
+        situacao: "falha",
+        dados: null,
+        erro: {
+          mensagem: "Não foi possível carregar as categorias. Tente novamente.",
+          classificacao: "programacao",
+          status: 0
+        },
+        origem: "catalogo:categorias",
+        geracao: 0
+      });
+      return $pronto.promise();
+    }
+    if (!promessa || typeof promessa.done !== "function") {
+      $pronto.resolve({
+        situacao: "falha",
+        dados: null,
+        erro: {
+          mensagem: "Não foi possível carregar as categorias. Tente novamente.",
+          classificacao: "programacao",
+          status: 0
+        },
+        origem: "catalogo:categorias",
+        geracao: 0
+      });
+      return $pronto.promise();
+    }
+    promessa.done(function (resultado) {
+      if (!resultado || resultado.situacao === "cancelado") {
+        $pronto.resolve(resultado || {
+          situacao: "cancelado",
+          dados: null,
+          erro: null,
+          origem: "catalogo:categorias",
+          geracao: 0
+        });
+        return;
+      }
       if (resultado.situacao !== "sucesso") {
         $pronto.resolve(resultado);
         return;
@@ -515,18 +576,17 @@
             classificacao: "vazio",
             status: 0
           },
-          origem: resultado.origem,
-          geracao: resultado.geracao
+          origem: resultado.origem || "catalogo:categorias",
+          geracao: resultado.geracao || 0
         });
         return;
       }
-      ZELA.categoriasApi.aplicar(dados);
       $pronto.resolve({
         situacao: "sucesso",
         dados: dados,
         erro: null,
-        origem: resultado.origem,
-        geracao: resultado.geracao
+        origem: resultado.origem || "catalogo:categorias",
+        geracao: resultado.geracao || 0
       });
     });
     return $pronto.promise();
@@ -728,6 +788,11 @@
   });
 
   $(document).on("app:pagina", registarFormulariosReporte);
+
+  $(document).on("zela:abrir-dialogo", function (_, dialogo) {
+    if (!dialogo || dialogo.id !== "dialogo-reportar") return;
+    assegurarCategorias();
+  });
 
   registarFormulariosReporte();
 

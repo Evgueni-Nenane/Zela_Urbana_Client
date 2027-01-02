@@ -375,6 +375,13 @@
   background: var(--superficie-2);
 }
 
+.cidadao-painel__leitura {
+  display: grid;
+  gap: var(--e-2);
+  align-content: start;
+  min-height: 100%;
+}
+
 .cidadao-painel__descricao {
   display: -webkit-box;
   overflow: hidden;

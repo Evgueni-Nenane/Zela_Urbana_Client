@@ -351,67 +351,138 @@
     });
   }
 
-  function resultadoListaPublica() {
-    if (!window.ZELA || window.ZELA.app !== "publico") return null;
-    if (!window.ZELA.dadosOcorrencias ||
-        typeof window.ZELA.dadosOcorrencias.estadoListaPublica !== "function") {
-      return null;
+  function resultadoListaDeMapa($elemento) {
+    if (!window.ZELA || !window.ZELA.dadosOcorrencias) return null;
+    var dados = window.ZELA.dadosOcorrencias;
+    if (ZELA.app === "publico") {
+      return typeof dados.estadoListaPublica === "function" ? dados.estadoListaPublica() : null;
     }
-    return window.ZELA.dadosOcorrencias.estadoListaPublica();
+    if (ZELA.app === "cidadao" && $elemento && $elemento.is("[data-mapa-cidadao]")) {
+      if (typeof dados.estadoListaMinhas === "function") return dados.estadoListaMinhas();
+      return typeof dados.estadoLista === "function" ? dados.estadoLista("inicio") : null;
+    }
+    return typeof dados.estadoLista === "function" ? dados.estadoLista("mapa") : null;
   }
 
-  function mostrarFalhaMapaPublico($elemento, resultado) {
+  function vazioPorEscopoDeMapa() {
+    return Boolean(window.ZELA && window.ZELA.dadosOcorrencias &&
+      typeof window.ZELA.dadosOcorrencias.vazioPorEscopo === "function" &&
+      window.ZELA.dadosOcorrencias.vazioPorEscopo());
+  }
+
+  function ocorrenciasDoMapa() {
+    var mapa = (window.ZELA && window.ZELA.ocorrencias) || {};
+    var lista = [];
+    $.each(mapa, function (_, o) {
+      if (!o) return;
+      if (window.ZELA.app === "publico" && !o.publico) return;
+      lista.push(o);
+    });
+    return lista;
+  }
+
+  function limparEstadoMapa($elemento) {
     destruirMapaDoElemento($elemento[0]);
     $elemento.removeClass("mapa--estado").empty();
-    var erro = resultado && resultado.erro ? resultado.erro : {};
-    var titulo = erro.classificacao === "tempo" ?
-      "O pedido demorou demasiado" : "Não foi possível carregar o mapa";
-    var texto = erro.mensagem || "Não foi possível obter as ocorrências públicas. Tente novamente.";
-    var ui = window.ZELA && window.ZELA.ui;
-    if (ui && typeof ui.criarEstado === "function") {
-      $elemento.addClass("mapa--estado").append(ui.criarEstado({
-        tipo: "erro",
-        compacto: true,
-        titulo: titulo,
-        texto: texto,
-        recarregar: true
-      }).attr("data-classificacao", erro.classificacao || "http"));
-      return;
-    }
-    $elemento.addClass("mapa--estado").append($("<p>").text(texto));
+    $elemento.removeAttr("aria-busy").attr("data-estado-mapa", "sucesso");
   }
 
-  function prepararEstadoMapaPublico($elemento) {
-    if (!window.ZELA || window.ZELA.app !== "publico") return true;
-    var estadoLista = resultadoListaPublica();
-    if (!estadoLista) {
-      var ui = window.ZELA.ui;
-      $elemento.removeClass("mapa--estado").empty().addClass("mapa--estado");
-      if (ui && typeof ui.criarEstado === "function") {
-        $elemento.append(ui.criarEstado({
-          tipo: "carregando",
-          compacto: true,
-          titulo: "A carregar mapa",
-          texto: "Aguarde enquanto obtemos as ocorrências públicas."
-        }));
-      } else {
-        $elemento.append($("<p>").text("A carregar mapa…"));
+  function mostrarEstadoMapa($elemento, opcoes) {
+    opcoes = opcoes || {};
+    destruirMapaDoElemento($elemento[0]);
+    $elemento.addClass("mapa--estado").empty();
+    $elemento.attr("data-estado-mapa", opcoes.estado || opcoes.tipo || "vazio");
+    if (opcoes.tipo === "carregando") {
+      $elemento.attr("aria-busy", "true");
+    } else {
+      $elemento.removeAttr("aria-busy");
+    }
+    var ui = window.ZELA && window.ZELA.ui;
+    if (ui && typeof ui.criarEstado === "function") {
+      var $estado = ui.criarEstado($.extend({ compacto: true }, opcoes));
+      if (opcoes.classificacao) {
+        $estado.attr("data-classificacao", opcoes.classificacao);
       }
+      $elemento.append($estado);
+      return $estado;
+    }
+    var $texto = $("<p>").text(opcoes.texto || "");
+    $elemento.append($texto);
+    return $texto;
+  }
+
+  function mostrarCarregandoMapa($elemento, texto) {
+    mostrarEstadoMapa($elemento, {
+      tipo: "carregando",
+      estado: "carregando",
+      titulo: "A carregar ocorrências",
+      texto: texto || "Aguarde enquanto obtemos as ocorrências."
+    });
+  }
+
+  function mostrarFalhaMapa($elemento, resultado) {
+    var erro = resultado && resultado.erro ? resultado.erro : {};
+    mostrarEstadoMapa($elemento, {
+      tipo: "erro",
+      estado: "erro",
+      titulo: erro.classificacao === "tempo" ?
+        "O pedido demorou demasiado" : "Não foi possível carregar o mapa",
+      texto: erro.mensagem || "Não foi possível obter as ocorrências. Tente novamente.",
+      recarregar: true,
+      classificacao: erro.classificacao || "http"
+    });
+  }
+
+  function mostrarVazioMapa($elemento, escopoVazio) {
+    if (escopoVazio) {
+      mostrarEstadoMapa($elemento, {
+        tipo: "vazio",
+        estado: "vazio-escopo",
+        titulo: "Sem ocorrências neste âmbito",
+        texto: "Não existem ocorrências visíveis para a derivação seleccionada.",
+        acoes: [{
+          rotulo: "Limpar âmbito",
+          classe: "btn btn--secundario",
+          atributos: { "data-limpar-escopo": "" }
+        }]
+      });
+      return;
+    }
+    mostrarEstadoMapa($elemento, {
+      tipo: "vazio",
+      estado: "vazio",
+      titulo: "Sem ocorrências para mostrar",
+      texto: "As ocorrências registadas aparecerão aqui e no mapa."
+    });
+  }
+
+  function prepararEstadoMapa($elemento, opcoes) {
+    opcoes = opcoes || {};
+    if (!window.ZELA) return false;
+    var resultado = Object.prototype.hasOwnProperty.call(opcoes, "resultado") ?
+      opcoes.resultado : resultadoListaDeMapa($elemento);
+    if (!resultado) {
+      mostrarCarregandoMapa($elemento, opcoes.textoCarregando);
       return false;
     }
-    if (estadoLista.situacao === "cancelado") return false;
-    if (estadoLista.situacao === "falha") {
-      mostrarFalhaMapaPublico($elemento, estadoLista);
+    if (resultado.situacao === "cancelado") return false;
+    if (resultado.situacao === "falha") {
+      mostrarFalhaMapa($elemento, resultado);
       return false;
     }
-    if ($elemento.hasClass("mapa--estado")) {
-      $elemento.removeClass("mapa--estado").empty();
+    if (resultado.situacao !== "sucesso") return false;
+    if (!ocorrenciasDoMapa().length) {
+      mostrarVazioMapa($elemento, vazioPorEscopoDeMapa());
+      return false;
     }
+    limparEstadoMapa($elemento);
     return true;
   }
 
   function iniciarHero($elemento) {
-    if (!prepararEstadoMapaPublico($elemento)) return;
+    if (!prepararEstadoMapa($elemento, {
+      textoCarregando: "Aguarde enquanto obtemos as ocorrências públicas."
+    })) return;
     var mapa = criarMapa($elemento[0], { zoom: 13, dragging: true });
     mosaicos(mapa);
     mapa.zoomControl.remove();
@@ -440,7 +511,9 @@
   }
 
   function iniciarPublico($elemento) {
-    if (!prepararEstadoMapaPublico($elemento)) return;
+    if (!prepararEstadoMapa($elemento, {
+      textoCarregando: "Aguarde enquanto obtemos as ocorrências."
+    })) return;
     var mapa = criarMapa($elemento[0], { zoom: 13 });
     mosaicos(mapa);
     var registo = registos[registos.length - 1];
@@ -475,7 +548,9 @@
   }
 
   function iniciarCidade($elemento) {
-    if (!prepararEstadoMapaPublico($elemento)) return;
+    if (!prepararEstadoMapa($elemento, {
+      textoCarregando: "Aguarde enquanto obtemos as ocorrências públicas."
+    })) return;
     if (!window.ZELA || !window.ZELA.ocorrencias) return;
     var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
@@ -522,6 +597,72 @@
   function iniciarCidadao($elemento) {
     var $painel = $("[data-painel-cidadao]").first();
     if (!$painel.length) return;
+    var $leitura = $painel.find("[data-painel-leitura]").first();
+    var $conteudo = $painel.find("[data-painel-conteudo]").first();
+    var $vazio = $painel.find("[data-painel-vazio]").first();
+    var ui = window.ZELA && window.ZELA.ui;
+
+    function mostrarLeitura(opcoes) {
+      $conteudo.prop("hidden", true);
+      $vazio.prop("hidden", true);
+      if (!$leitura.length || !ui || typeof ui.criarEstado !== "function") return;
+      $leitura.prop("hidden", false).empty().append(ui.criarEstado(
+        $.extend({ compacto: true }, opcoes)
+      ));
+    }
+
+    function esconderLeitura() {
+      if (!$leitura.length) return;
+      $leitura.prop("hidden", true).empty();
+    }
+
+    function mostrarVazio() {
+      esconderLeitura();
+      $conteudo.prop("hidden", true);
+      $vazio.prop("hidden", false);
+    }
+
+    function estadoCidadao() {
+      var resultado = resultadoListaDeMapa($elemento);
+      if (!resultado) {
+        mostrarCarregandoMapa($elemento, "Aguarde enquanto obtemos as suas ocorrências.");
+        $("[data-cidadao-contagem-mapa]").text("A carregar…");
+        mostrarLeitura({
+          tipo: "carregando",
+          titulo: "A carregar ocorrências",
+          texto: "Aguarde enquanto obtemos as ocorrências registadas na sua conta."
+        });
+        return null;
+      }
+      if (resultado.situacao === "cancelado") return null;
+      if (resultado.situacao === "falha") {
+        var erro = resultado.erro || {};
+        mostrarFalhaMapa($elemento, resultado);
+        $("[data-cidadao-contagem-mapa]").text("Indisponível");
+        mostrarLeitura({
+          tipo: "erro",
+          titulo: erro.classificacao === "tempo" ?
+            "O pedido demorou demasiado" : "Não foi possível carregar as suas ocorrências",
+          texto: erro.mensagem || "Tente novamente dentro de momentos.",
+          recarregar: true,
+          classificacao: erro.classificacao || "http"
+        });
+        return null;
+      }
+      if (resultado.situacao !== "sucesso") return null;
+      if (!ocorrenciasDoMapa().length) {
+        mostrarVazioMapa($elemento, vazioPorEscopoDeMapa());
+        $("[data-cidadao-contagem-mapa]").text("0 ocorrências activas");
+        mostrarVazio();
+        return null;
+      }
+      limparEstadoMapa($elemento);
+      esconderLeitura();
+      return resultado;
+    }
+
+    var resultado = estadoCidadao();
+    if (!resultado) return;
 
     var mapa = criarMapa($elemento[0], { center: [-25.958, 32.58], zoom: 13 });
     mosaicos(mapa);
@@ -539,14 +680,10 @@
         e.nome + "</span>";
     }
 
-    function mostrarVazio() {
-      $painel.find("[data-painel-conteudo]").prop("hidden", true);
-      $painel.find("[data-painel-vazio]").prop("hidden", false);
-    }
-
     function actualizarPainel(item) {
-      $painel.find("[data-painel-conteudo]").prop("hidden", false);
-      $painel.find("[data-painel-vazio]").prop("hidden", true);
+      esconderLeitura();
+      $conteudo.prop("hidden", false);
+      $vazio.prop("hidden", true);
       $painel.find("[data-painel-protocolo]").text(item.id);
       $painel.find("[data-painel-estado]").html(selo(item.estado));
       $painel.find("[data-painel-titulo]").text(item.titulo);
@@ -621,7 +758,7 @@
         keyboard: true
       }).addTo(grupo);
 
-      $item.on("click", function (evento) {
+      $item.off("click.zelaCidadao").on("click.zelaCidadao", function (evento) {
         if ($(evento.target).closest("a, button").length) return;
         selecionar(item.id, true);
       });
@@ -643,7 +780,7 @@
       mapa.fitBounds(pontos, { padding: [36, 36], maxZoom: 14 });
     }
 
-    $painel.on("click", "[data-painel-manter]", function () {
+    $painel.off("click.zelaCidadaoManter").on("click.zelaCidadaoManter", "[data-painel-manter]", function () {
       if (!ativo) return;
       $(document).trigger("zela:aviso", [
         "A manter o acompanhamento de " + ativo.item.id + ". Vai ser avisado quando o estado mudar.",
@@ -958,7 +1095,22 @@
   }
 
   function iniciarEntidade($elemento) {
-    if (!window.ZELA || !window.ZELA.ocorrencias) return;
+    if (!window.ZELA) return;
+    var $contagem = $("[data-mapa-entidade-contagem]");
+    var resultado = resultadoListaDeMapa($elemento);
+    if (!prepararEstadoMapa($elemento, {
+      resultado: resultado,
+      textoCarregando: "Aguarde enquanto obtemos as ocorrências da entidade."
+    })) {
+      if (!resultado) {
+        if ($contagem.length) $contagem.text("A carregar…");
+      } else if (resultado.situacao === "falha") {
+        if ($contagem.length) $contagem.text("Indisponível");
+      } else if (resultado.situacao === "sucesso") {
+        if ($contagem.length) $contagem.text("0 ocorrências visíveis no mapa");
+      }
+      return;
+    }
     var mapa = criarMapa($elemento[0], { zoom: 12 });
     mosaicos(mapa);
     var grupo = grupoDeMarcadores(mapa);
@@ -979,7 +1131,6 @@
       mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 14 });
     }
 
-    var $contagem = $("[data-mapa-entidade-contagem]");
     if ($contagem.length) {
       $contagem.text(pontos.length + (pontos.length === 1 ?
         " ocorrência visível no mapa" : " ocorrências visíveis no mapa"));
@@ -1028,6 +1179,35 @@
     registos = registos.slice(mapaAnterior);
 
     invalidar([{ mapa: mapa, elemento: $elemento[0] }]);
+  }
+
+  function mostrarCarregamentoPainelCidadao() {
+    var $painel = $("[data-painel-cidadao]").first();
+    if (!$painel.length) return;
+    $painel.find("[data-painel-conteudo], [data-painel-vazio]").prop("hidden", true);
+    var $leitura = $painel.find("[data-painel-leitura]").first();
+    var ui = window.ZELA && window.ZELA.ui;
+    if ($leitura.length && ui && typeof ui.criarEstado === "function") {
+      $leitura.prop("hidden", false).empty().append(ui.criarEstado({
+        tipo: "carregando",
+        compacto: true,
+        titulo: "A carregar ocorrências",
+        texto: "Aguarde enquanto obtemos as ocorrências registadas na sua conta."
+      }));
+    }
+  }
+
+  function mostrarCarregamento() {
+    if (!window.ZELA) return;
+    $("[data-mapa-hero], [data-mapa-cidade], [data-mapa-publico], [data-mapa-cidadao], [data-mapa-entidade]").each(function () {
+      var $mapa = $(this);
+      mostrarCarregandoMapa($mapa, $mapa.is("[data-mapa-cidadao]") ?
+        "Aguarde enquanto obtemos as suas ocorrências." :
+        "Aguarde enquanto obtemos as ocorrências.");
+    });
+    $("[data-cidadao-contagem-mapa]").text("A carregar…");
+    $("[data-mapa-entidade-contagem]").text("A carregar…");
+    mostrarCarregamentoPainelCidadao();
   }
 
   function limpar() {
@@ -1123,6 +1303,7 @@
 
   window.ZELA = window.ZELA || {};
   window.ZELA.mapas = window.ZELA.mapas || {};
+  window.ZELA.mapas.mostrarCarregamento = mostrarCarregamento;
   window.ZELA.mapas.iniciarMarcadorFormulario = function ($elemento, opcoes) {
     if (!disponivel() || !$elemento || !$elemento.length) return;
     iniciarMarcadorFormulario($elemento, opcoes);

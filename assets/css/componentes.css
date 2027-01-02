@@ -1910,6 +1910,11 @@ button.chip {
   margin: var(--e-4);
 }
 
+.tabela td > .estado-leitura {
+  margin: var(--e-2) 0;
+  text-align: left;
+}
+
 /* Feedback de operações de formulário */
 .operacao-feedback {
   display: grid;

@@ -28,7 +28,7 @@
           <option value="cancelada">Recusada</option>
         </select>
       </label>
-      <p class="contagem" data-contagem-mapa aria-live="polite">0 ocorrências</p>
+      <p class="contagem" data-contagem-mapa aria-live="polite">A carregar…</p>
     </div>
 
     <a class="btn btn--pequeno btn--secundario mapa-cabecalho__acao" href="#/entidade/painel">
@@ -50,20 +50,24 @@
 
   <div class="mapa-pagina margem-topo" data-mapa-pagina data-vista="mapa">
     <div class="mapa-pagina__mapa">
-      <div class="mapa" data-mapa-publico data-rota="detalhe" role="application" aria-label="Mapa interactivo das ocorrências públicas"></div>
+      <div class="mapa mapa--estado" data-mapa-publico data-rota="detalhe" data-estado-mapa="carregando" role="application" aria-label="Mapa interactivo das ocorrências públicas" aria-busy="true">
+        <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+          <span class="estado-leitura__spinner" aria-hidden="true"></span>
+          <span>A carregar ocorrências…</span>
+        </div>
+      </div>
     </div>
     <aside class="mapa-pagina__painel" aria-label="Lista de ocorrências">
       <div class="mapa-pagina__topo">
         <h2>Ocorrências recentes</h2>
       </div>
 
-      <div class="mapa-pagina__lista" data-contexto-scroll="mapa-lista">
-        <div class="vazio">
-          <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-circle-info"></use></svg>
-          <h2>Sem ocorrências para mostrar</h2>
-          <p>As ocorrências registadas aparecerão aqui e no mapa.</p>
+      <div class="mapa-pagina__lista" data-contexto-scroll="mapa-lista" aria-busy="true">
+        <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+          <span class="estado-leitura__spinner" aria-hidden="true"></span>
+          <h2>A carregar ocorrências</h2>
+          <p>Aguarde enquanto obtemos as ocorrências.</p>
         </div>
-
       </div>
 
       <div class="mapa-pagina__rodape">

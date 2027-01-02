@@ -12,7 +12,15 @@
     <select data-escopo-select aria-label="Escolher derivação">
       <option value="">Todas as derivações</option>
     </select>
-    <span class="escopo__nota">0 ocorrências</span>
+    <span class="escopo__nota">A carregar…</span>
+  </div>
+</div>
+
+<div class="entidade-estado margem-topo" data-estado-entidade data-estado="carregando">
+  <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+    <span class="estado-leitura__spinner" aria-hidden="true"></span>
+    <h2>A carregar indicadores</h2>
+    <p>Aguarde enquanto obtemos as ocorrências da entidade.</p>
   </div>
 </div>
 
@@ -23,9 +31,14 @@
     </div>
     <a class="btn btn--pequeno btn--secundario" href="#/entidade/fila">Abrir fila</a>
   </div>
-  <div class="mapa" data-mapa-entidade role="application" aria-label="Mapa das ocorrências da derivação"></div>
+  <div class="mapa mapa--estado" data-mapa-entidade data-estado-mapa="carregando" role="application" aria-label="Mapa das ocorrências da derivação" aria-busy="true">
+    <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+      <span class="estado-leitura__spinner" aria-hidden="true"></span>
+      <span>A carregar ocorrências…</span>
+    </div>
+  </div>
   <div class="entidade-mapa__nota">
-    <span data-mapa-entidade-contagem>0 ocorrências visíveis no mapa</span>
+    <span data-mapa-entidade-contagem>A carregar…</span>
     <span class="flex">
       <a href="#/entidade/mapa">Abrir mapa em página inteira</a>
     </span>
@@ -39,7 +52,7 @@
       <svg class="icone" aria-hidden="true"><use href="../assets/fa/icones.svg#fa-clipboard-list"></use></svg>
     </div>
     <strong class="kpi__valor" data-kpi-aberto>—</strong>
-    <span class="kpi__meta" data-kpi-aberto-meta>Recebidas e em acompanhamento</span>
+    <span class="kpi__meta" data-kpi-aberto-meta>A carregar…</span>
   </article>
 
   <article class="kpi kpi--azul">
@@ -133,8 +146,16 @@
           <th></th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td colspan="6" class="texto-suave">Sem ocorrências para mostrar.</td></tr>
+      <tbody aria-busy="true" data-estado-lista="carregando">
+        <tr>
+          <td colspan="6">
+            <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+              <span class="estado-leitura__spinner" aria-hidden="true"></span>
+              <h2>A carregar ocorrências</h2>
+              <p>Aguarde enquanto obtemos as ocorrências recentes.</p>
+            </div>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

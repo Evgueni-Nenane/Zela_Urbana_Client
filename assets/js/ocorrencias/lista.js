@@ -1,6 +1,7 @@
 /* Zela Urbana · listas de ocorrências
    Renderização das listas no mapa público, na área do cidadão e na fila da
-   entidade, mais a sincronização geral da página de ocorrências. */
+   entidade, mais a sincronização geral da página de ocorrências. Cada lista
+   distingue carregamento, falha, vazio real e vazio por âmbito. */
 (function (window, $) {
   "use strict";
 
@@ -85,68 +86,128 @@
     return total + (total === 1 ? " ocorrência" : " ocorrências");
   }
 
-  function renderizarListaMapa() {
+  function estadoLista(rota) {
+    if (!dados || typeof dados.estadoLista !== "function") return null;
+    return dados.estadoLista(rota);
+  }
+
+  function vazioPorEscopo() {
+    return Boolean(dados && typeof dados.vazioPorEscopo === "function" && dados.vazioPorEscopo());
+  }
+
+  function estadoCarregamento(titulo, texto) {
+    return ui.criarEstado({
+      tipo: "carregando",
+      compacto: true,
+      titulo: titulo,
+      texto: texto
+    });
+  }
+
+  function estadoErro(resultado, titulo) {
+    var erro = (resultado && resultado.erro) || {};
+    var tituloErro = erro.classificacao === "tempo" ?
+      "O pedido demorou demasiado" : titulo;
+    return ui.criarEstado({
+      tipo: "erro",
+      compacto: true,
+      titulo: tituloErro,
+      texto: erro.mensagem || "Não foi possível obter as ocorrências. Tente novamente.",
+      recarregar: true
+    }).attr("data-classificacao", erro.classificacao || "http");
+  }
+
+  function estadoVazioEscopo(titulo, texto) {
+    return ui.criarEstado({
+      tipo: "vazio",
+      compacto: true,
+      titulo: titulo,
+      texto: texto,
+      acoes: [{
+        rotulo: "Limpar âmbito",
+        classe: "btn btn--secundario",
+        atributos: { "data-limpar-escopo": "" }
+      }]
+    });
+  }
+
+  function renderizarListaMapa(rota) {
     var $lista = $(".mapa-pagina__lista");
     if (!$lista.length) return;
-    var publico = ZELA.app === "publico";
-    var resultado = publico && typeof dados.estadoListaPublica === "function" ?
-      dados.estadoListaPublica() : null;
-    if (publico && resultado && resultado.situacao === "cancelado") return;
+    var resultado = estadoLista(rota);
+    if (resultado && resultado.situacao === "cancelado") return;
 
     $lista.empty().removeAttr("aria-busy");
-    if (publico && (!resultado || resultado.situacao === "falha")) {
-      if (!resultado) {
-        $lista.attr("aria-busy", "true").append(ui.criarEstado({
-          tipo: "carregando",
-          compacto: true,
-          titulo: "A carregar ocorrências",
-          texto: "Aguarde enquanto obtemos as ocorrências públicas."
-        }));
-        $("[data-contagem-mapa]").text("A carregar…");
-        return;
-      }
-      var erro = resultado.erro || {};
-      var tituloErro = erro.classificacao === "tempo" ?
-        "O pedido demorou demasiado" : "Não foi possível carregar as ocorrências";
-      $lista.append(ui.criarEstado({
-        tipo: "erro",
-        compacto: true,
-        titulo: tituloErro,
-        texto: erro.mensagem || "Não foi possível obter as ocorrências públicas. Tente novamente.",
-        recarregar: true
-      }));
+    if (!resultado) {
+      $lista.attr({ "aria-busy": "true", "data-estado-lista": "carregando" });
+      $lista.append(estadoCarregamento(
+        "A carregar ocorrências",
+        "Aguarde enquanto obtemos as ocorrências."
+      ));
+      $("[data-contagem-mapa]").text("A carregar…");
+      return;
+    }
+    if (resultado.situacao === "falha") {
+      $lista.attr("data-estado-lista", "erro");
+      $lista.append(estadoErro(resultado, "Não foi possível carregar as ocorrências"));
       $("[data-contagem-mapa]").text("Indisponível");
       return;
     }
 
     var lista = dados.ordenadas();
-    var rota = ZELA.app === "cidadao" ? "acompanhar" : (ZELA.app === "entidade" ? "detalhe" : "ocorrencia");
     if (!lista.length) {
-      if (publico) {
-        $lista.append(ui.criarEstado({
-          tipo: "vazio",
-          titulo: "Sem ocorrências para mostrar",
-          texto: "As ocorrências registadas aparecerão aqui e no mapa."
-        }));
-      } else {
-        $lista.append($("<div>").addClass("vazio")
-          .append('<svg class="icone" aria-hidden="true"><use href="' + util.sprite() + 'fa-circle-info"></use></svg>')
-          .append($("<h2>").text("Sem ocorrências para mostrar"))
-          .append($("<p>").text("As ocorrências registadas aparecerão aqui e no mapa.")));
+      if (vazioPorEscopo()) {
+        $lista.attr("data-estado-lista", "vazio-escopo");
+        $lista.append(estadoVazioEscopo(
+          "Sem ocorrências neste âmbito",
+          "Não existem ocorrências visíveis para a derivação seleccionada."
+        ));
+        $("[data-contagem-mapa]").text(textoContagem(0));
+        return;
       }
+      $lista.attr("data-estado-lista", "vazio");
+      $lista.append(ui.criarEstado({
+        tipo: "vazio",
+        compacto: true,
+        titulo: "Sem ocorrências para mostrar",
+        texto: "As ocorrências registadas aparecerão aqui e no mapa."
+      }));
       $("[data-contagem-mapa]").text(textoContagem(0));
       return;
     }
-    $.each(lista, function (_, o) { $lista.append(criarItemMapaOcorrencia(o, rota)); });
+    $lista.attr("data-estado-lista", "sucesso");
+    $.each(lista, function (_, o) { $lista.append(criarItemMapaOcorrencia(o)); });
     $("[data-contagem-mapa]").text(textoContagem(lista.length));
     if (ZELA.filtrosMapa && typeof ZELA.filtrosMapa.aplicar === "function") {
       ZELA.filtrosMapa.aplicar();
     }
   }
 
-  function renderizarMinhasOcorrencias() {
+  function renderizarMinhasOcorrencias(rota) {
     var $lista = $(".ocorrencias-cidadao");
     if (!$lista.length) return;
+    var resultado = estadoLista(rota);
+    if (resultado && resultado.situacao === "cancelado") return;
+    var $resumo = $(".cidadao-resumo > div strong");
+
+    if (!resultado) {
+      $resumo.text("—");
+      $lista.empty().attr({ "aria-busy": "true", "data-estado-lista": "carregando" });
+      $lista.append(estadoCarregamento(
+        "A carregar as suas ocorrências",
+        "Aguarde enquanto obtemos as ocorrências registadas na sua conta."
+      ));
+      $("[data-cidadao-contagem-mapa]").text("A carregar…");
+      return;
+    }
+    if (resultado.situacao === "falha") {
+      $resumo.text("—");
+      $lista.empty().removeAttr("aria-busy").attr("data-estado-lista", "erro");
+      $lista.append(estadoErro(resultado, "Não foi possível carregar as suas ocorrências"));
+      $("[data-cidadao-contagem-mapa]").text("Indisponível");
+      return;
+    }
+
     var lista = dados.ordenadas();
     var total = lista.length;
     var acompanhamento = 0;
@@ -157,14 +218,14 @@
       else if (o.estado === "reportada") recebidas += 1;
       else if (o.estado === "resolucao") acompanhamento += 1;
     });
-    var $resumo = $(".cidadao-resumo > div strong");
     $resumo.eq(0).text(total);
     $resumo.eq(1).text(acompanhamento);
     $resumo.eq(2).text(resolvidas);
     $resumo.eq(3).text(recebidas);
 
-    $lista.empty();
+    $lista.empty().removeAttr("aria-busy");
     if (!lista.length) {
+      $lista.attr("data-estado-lista", "vazio");
       $lista.append(estadoVazioOcorrencias(
         "Ainda não registou ocorrências",
         "As ocorrências que registar aparecerão aqui e no mapa pessoal.",
@@ -172,6 +233,7 @@
       ));
       return;
     }
+    $lista.attr("data-estado-lista", "sucesso");
 
     var passos = ["Registada", "Recebida", "Em acompanhamento", "Encerrada"];
     var indiceActual = { reportada: 1, resolucao: 2, resolvida: 3, cancelada: 3 };
@@ -229,9 +291,45 @@
     });
   }
 
+  function criarLinhaEstado($tbody, $conteudo) {
+    var $tr = $("<tr>").attr("data-linha-estado", "");
+    $tbody.append($tr.append($("<td>").attr("colspan", 6).append($conteudo)));
+  }
+
+  function textoAvisoContagem(valor, unidade) {
+    return valor + " " + unidade;
+  }
+
   function renderizarFilaEntidade(rota) {
     var $corpos = $(".fila-cartao tbody");
     if (!$corpos.length) return;
+    var resultado = estadoLista(rota);
+    if (resultado && resultado.situacao === "cancelado") return;
+
+    if (!resultado) {
+      $("[data-contagem-fila]").text("A carregar…");
+      $(".escopo__nota").text("A carregar…");
+      $corpos.each(function () {
+        var $tbody = $(this);
+        $tbody.empty().attr({ "aria-busy": "true", "data-estado-lista": "carregando" });
+        criarLinhaEstado($tbody, estadoCarregamento(
+          "A carregar ocorrências",
+          "Aguarde enquanto obtemos as ocorrências da fila."
+        ));
+      });
+      return;
+    }
+    if (resultado.situacao === "falha") {
+      $("[data-contagem-fila]").text("Indisponível");
+      $(".escopo__nota").text("Indisponível");
+      $corpos.each(function () {
+        var $tbody = $(this);
+        $tbody.empty().removeAttr("aria-busy").attr("data-estado-lista", "erro");
+        criarLinhaEstado($tbody, estadoErro(resultado, "Não foi possível carregar a fila"));
+      });
+      return;
+    }
+
     var todas = dados.ordenadas();
     var ordenadasFila = todas.slice().sort(function (a, b) {
       var diasA = Number(a.diasAberto);
@@ -241,19 +339,33 @@
       if (diasB !== diasA) return diasB - diasA;
       return String(a.id).localeCompare(String(b.id));
     });
-    $("[data-contagem-fila]").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
-    $(".escopo__nota").text(ordenadasFila.length + (ordenadasFila.length === 1 ? " ocorrência" : " ocorrências"));
+    var contagem = textoAvisoContagem(ordenadasFila.length,
+      ordenadasFila.length === 1 ? "ocorrência" : "ocorrências");
+    $("[data-contagem-fila]").text(contagem);
+    $(".escopo__nota").text(contagem);
     var podeDistribuir = ZELA.sessao && ZELA.sessao.temAlgumaPermissao &&
       ZELA.sessao.temAlgumaPermissao(["MANAGE_OCCURRENCES", "DISTRIBUTE_OCCURRENCE"]);
     $corpos.each(function () {
       var $tbody = $(this);
       var lista = rota === "fila" ? ordenadasFila : ordenadasFila.slice(0, 5);
-      $tbody.empty();
+      $tbody.empty().removeAttr("aria-busy");
       if (!lista.length) {
-        $tbody.append($("<tr>").append($("<td>").attr("colspan", 6).addClass("texto-suave")
-          .text("Sem ocorrências para mostrar.")));
+        $tbody.attr("data-estado-lista", vazioPorEscopo() ? "vazio-escopo" : "vazio");
+        var $vazio = vazioPorEscopo() ?
+          estadoVazioEscopo(
+            "Sem ocorrências neste âmbito",
+            "Não existem ocorrências visíveis para a derivação seleccionada."
+          ) :
+          ui.criarEstado({
+            tipo: "vazio",
+            compacto: true,
+            titulo: "Sem ocorrências para mostrar",
+            texto: "Quando existirem ocorrências visíveis para a conta, aparecerão nesta lista."
+          });
+        criarLinhaEstado($tbody, $vazio);
         return;
       }
+      $tbody.attr("data-estado-lista", "sucesso");
       $.each(lista, function (_, o) {
         var $linha = $("<tr>").attr({
           "data-linha-fila": "",
@@ -296,22 +408,26 @@
         $tbody.append($linha);
       });
     });
+    if (ZELA.fila && typeof ZELA.fila.aplicarFiltro === "function") {
+      ZELA.fila.aplicarFiltro();
+    }
   }
 
   function renderizarPaginaOcorrencias(rota, params) {
-    renderizarListaMapa();
-    renderizarMinhasOcorrencias();
+    renderizarListaMapa(rota);
+    renderizarMinhasOcorrencias(rota);
     renderizarFilaEntidade(rota);
     if (ZELA.app === "publico" && rota === "inicio") {
       var resultadoLista = typeof dados.estadoListaPublica === "function" ?
         dados.estadoListaPublica() : null;
-      if (!resultadoLista || resultadoLista.situacao === "cancelado") {
-        /* mantém o estado actual enquanto não há um resultado novo */
+      var $hero = $(".hero__rodape-mapa span").first();
+      if (!resultadoLista) {
+        $hero.text("A carregar ocorrências…");
       } else if (resultadoLista.situacao === "falha") {
-        $(".hero__rodape-mapa span").first().text("Não foi possível carregar as ocorrências");
-      } else {
+        $hero.text("Não foi possível carregar as ocorrências");
+      } else if (resultadoLista.situacao === "sucesso") {
         var total = dados.ordenadas().length;
-        $(".hero__rodape-mapa span").first().text(
+        $hero.text(
           total + (total === 1 ? " ocorrência visível no mapa" : " ocorrências visíveis no mapa")
         );
       }
@@ -324,6 +440,13 @@
     if (ZELA.detalhe && ZELA.detalhe.injetarAcoes) ZELA.detalhe.injetarAcoes();
   }
 
+  function renderizarCarregamentoOcorrencias(rota, params) {
+    renderizarPaginaOcorrencias(rota, params);
+    if (ZELA.mapas && typeof ZELA.mapas.mostrarCarregamento === "function") {
+      ZELA.mapas.mostrarCarregamento();
+    }
+  }
+
   function sincronizarPaginaOcorrencias() {
     var actual = util.parametros();
     renderizarPaginaOcorrencias(actual.rota, actual.params);
@@ -332,6 +455,7 @@
 
   ZELA.listaOcorrencias = {
     renderizarPagina: renderizarPaginaOcorrencias,
+    renderizarCarregamento: renderizarCarregamentoOcorrencias,
     sincronizarPagina: sincronizarPaginaOcorrencias,
     renderizarListaMapa: renderizarListaMapa,
     renderizarMinhas: renderizarMinhasOcorrencias,

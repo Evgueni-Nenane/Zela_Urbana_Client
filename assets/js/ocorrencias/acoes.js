@@ -24,6 +24,12 @@
     }
   }
 
+  function invalidarAfectados(id) {
+    var dados = ZELA.dadosOcorrencias;
+    if (!dados || typeof dados.invalidarDadosAfectados !== "function") return;
+    dados.invalidarDadosAfectados(id);
+  }
+
   function mensagemResultado(resultado, fallback) {
     return resultado && resultado.erro && resultado.erro.mensagem ?
       resultado.erro.mensagem : fallback;
@@ -154,6 +160,7 @@
         return;
       }
       ZELA.dadosOcorrencias.guardar(resultado.dados);
+      invalidarAfectados(id);
       var actual = ZELA.dadosOcorrencias.mapear(resultado.dados || {});
       var aplicadas = alteracoesAplicadas(actual, dados);
       if (aplicadas) {
@@ -434,6 +441,7 @@
     window.ZelaAPI.atualizarEstadoOcorrencia(id, status, motivo || undefined)
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta);
+        invalidarAfectados(id);
         var e = ZELA.estados[novo] || ZELA.estados.reportada;
         ui.toast("Estado actualizado para " + e.nome + ".");
         recarregarDetalhe();
@@ -525,6 +533,7 @@
       }
       op.concluir({ limparFeedback: true });
       ZELA.dadosOcorrencias.guardar(resultado.dados);
+      invalidarAfectados(id);
       if (ZELA.formularios && typeof ZELA.formularios.marcarLimpo === "function") {
         ZELA.formularios.marcarLimpo($form);
       }
@@ -554,6 +563,7 @@
     window.ZelaAPI.responderEntidade(id, dados)
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta);
+        invalidarAfectados(id);
         ui.toast(dados.accepted ?
           "Atribuição aceite. A ocorrência passa a estar em acompanhamento." :
           "Recusa registada. A ocorrência regressa à distribuição.");
@@ -612,6 +622,31 @@
     $select.val(actual);
   }
 
+  function aplicarRespostaEntidade(id, resultado) {
+    var $form = $("#app [data-form-resposta]");
+    if (!$form.length || !$form.closest("body").length) return;
+    if (idDaOcorrenciaActual() !== String(id)) return;
+    if (!resultado || resultado.situacao === "cancelado") return;
+    if (resultado.situacao !== "sucesso") {
+      $form.prop("hidden", true);
+      return;
+    }
+    var user = ZELA.sessao && typeof ZELA.sessao.utilizador === "function" ?
+      (ZELA.sessao.utilizador() || {}) : {};
+    var lista = $.isArray(resultado.dados) ? resultado.dados : [];
+    var pendente = null;
+    $.each(lista, function (_, item) {
+      if (String(item.status || "").toUpperCase() === "PENDING" &&
+          item.responsibleEntityId === user.responsibleId) {
+        pendente = item;
+      }
+    });
+    $form.prop("hidden", !pendente);
+    if (pendente) {
+      $form.find("[data-form-resposta-entidade]").text(pendente.responsibleEntityName || "");
+    }
+  }
+
   function prepararRespostaEntidade(id) {
     var $form = $("#app [data-form-resposta]");
     if (!$form.length) return;
@@ -621,30 +656,34 @@
       return;
     }
     preencherMotivosRecusa($form.find("[name='motivo-recusa']"));
-    var user = ZELA.sessao.utilizador() || {};
-    if (!window.ZelaAPI || typeof window.ZelaAPI.atribuicoes !== "function") {
+    var dados = ZELA.dadosOcorrencias;
+    if (!dados || typeof dados.carregarAtribuicoes !== "function") {
       $form.prop("hidden", true);
       return;
     }
-    window.ZelaAPI.atribuicoes(id)
-      .done(function (lista) {
-        if (!$form.closest("body").length || idDaOcorrenciaActual() !== id) return;
-        var pendente = null;
-        $.each(lista || [], function (_, item) {
-          if (String(item.status || "").toUpperCase() === "PENDING" &&
-              item.responsibleEntityId === user.responsibleId) {
-            pendente = item;
-          }
-        });
-        $form.prop("hidden", !pendente);
-        if (pendente) {
-          $form.find("[data-form-resposta-entidade]").text(pendente.responsibleEntityName || "");
-        }
-      })
-      .fail(function () {
-        $form.prop("hidden", true);
+    var cache = typeof dados.estadoAtribuicoes === "function" ?
+      dados.estadoAtribuicoes(id) : null;
+    if (cache) {
+      aplicarRespostaEntidade(id, cache);
+      return;
+    }
+    $form.prop("hidden", true);
+    try {
+      dados.carregarAtribuicoes(id, {
+        activo: function () { return idDaOcorrenciaActual() === String(id); }
       });
+    } catch (erro) {
+      if (window.console && typeof window.console.error === "function") {
+        window.console.error(erro);
+      }
+      $form.prop("hidden", true);
+    }
   }
+
+  $(document).on("zela:atribuicoes", function (_, id, resultado) {
+    if (!id) return;
+    aplicarRespostaEntidade(id, resultado);
+  });
 
   $(document).on("app:pagina", function (_, contexto) {
     if (ZELA.app !== "entidade" || !contexto || contexto.rota !== "detalhe") return;
@@ -667,6 +706,8 @@
     window.ZelaAPI.removerOcorrencia(id)
       .done(function () {
         if (ZELA.ocorrencias) delete ZELA.ocorrencias[id];
+        if (ZELA.ocorrenciasTodas) delete ZELA.ocorrenciasTodas[id];
+        invalidarAfectados(id);
         $dialogo[0].close();
         ui.toast("Ocorrência removida.");
         var rotaActual = util.parametros().rota;

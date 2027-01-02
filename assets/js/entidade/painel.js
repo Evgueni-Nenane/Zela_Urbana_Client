@@ -1,15 +1,28 @@
 /* Zela Urbana · painel da entidade
    Indicadores, gráficos e contagens calculados a partir das ocorrências
-   reais visíveis para a sessão. */
+   reais visíveis para a sessão, com estados próprios de carregamento, falha
+   e vazio real ou por âmbito. */
 (function (window, $) {
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
+  var ui = ZELA.ui;
 
   var ORDEM_ESTADOS = ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"];
+  var ATRIBUTOS_GRAFICO = [
+    "data-labels", "data-valores", "data-recebidas", "data-encerradas",
+    "data-registadas", "data-resolvidas"
+  ];
 
   function lista() {
     return ZELA.dadosOcorrencias ? ZELA.dadosOcorrencias.ordenadas() : [];
+  }
+
+  function limparAtributosGrafico($el) {
+    if (!$el || !$el.length) return;
+    $.each(ATRIBUTOS_GRAFICO, function (_, atributo) {
+      $el.removeAttr(atributo);
+    });
   }
 
   function paresContagem(mapa, limite) {
@@ -23,7 +36,7 @@
     if (!$el.length) return;
     var pares = paresContagem(mapa, limite);
     if (!pares.length) {
-      $el.removeAttr("data-labels").removeAttr("data-valores");
+      limparAtributosGrafico($el);
       return;
     }
     $el.attr("data-labels", JSON.stringify($.map(pares, function (p) { return p.nome; })))
@@ -87,10 +100,151 @@
       .attr("data-encerradas", JSON.stringify(encerradas));
   }
 
+  function limparKpis() {
+    $("[data-kpi-aberto], [data-kpi-resolucao], [data-kpi-resolvidas], [data-kpi-canceladas], [data-kpi-total]")
+      .text("—");
+    $("[data-kpi-aberto-meta]").text("—");
+  }
+
+  function mostrarEstadoEntidade(opcoes) {
+    var $container = $("[data-estado-entidade]");
+    if (!$container.length) return;
+    if (!opcoes) {
+      $container.prop("hidden", true).empty().removeAttr("data-estado");
+      return;
+    }
+    $container.empty().attr("data-estado", opcoes.tipo || "vazio");
+    var $estado = ui.criarEstado($.extend({ compacto: true }, opcoes));
+    $.each(opcoes.atributos || {}, function (nome, valor) {
+      $estado.attr(nome, valor);
+    });
+    $container.prop("hidden", false).append($estado);
+  }
+
+  function mostrarEstadoGrafico($grafico, tipo, resultado, escopoVazio) {
+    if (!$grafico || !$grafico.length) return;
+    var $wrapper = $grafico.closest(".grafico");
+    if (!$wrapper.length) return;
+    $wrapper.find("[data-estado-grafico]").remove();
+    limparAtributosGrafico($grafico);
+    if (tipo === "sucesso") {
+      $grafico.prop("hidden", false).removeAttr("aria-hidden");
+      return;
+    }
+    $grafico.prop("hidden", true).attr("aria-hidden", "true");
+    var opcoes;
+    var erro = (resultado && resultado.erro) || {};
+    if (tipo === "carregando") {
+      opcoes = {
+        tipo: "carregando",
+        compacto: true,
+        titulo: "A carregar gráfico",
+        texto: "Aguarde enquanto obtemos os indicadores."
+      };
+    } else if (tipo === "erro") {
+      opcoes = {
+        tipo: "erro",
+        compacto: true,
+        titulo: erro.classificacao === "tempo" ?
+          "O pedido demorou demasiado" : "Não foi possível carregar o gráfico",
+        texto: erro.mensagem || "Tente novamente dentro de momentos.",
+        recarregar: true
+      };
+    } else {
+      opcoes = {
+        tipo: "vazio",
+        compacto: true,
+        titulo: escopoVazio ? "Sem ocorrências no âmbito" : "Sem dados para mostrar",
+        texto: escopoVazio ?
+          "Não existem ocorrências visíveis para a derivação seleccionada." :
+          "Os dados aparecerão aqui quando existirem ocorrências registadas.",
+        acoes: escopoVazio ? [{
+          rotulo: "Limpar âmbito",
+          classe: "btn btn--secundario",
+          atributos: { "data-limpar-escopo": "" }
+        }] : []
+      };
+    }
+    var $estado = ui.criarEstado(opcoes).attr("data-estado-grafico", "");
+    if (tipo === "erro") {
+      $estado.attr("data-classificacao", erro.classificacao || "http");
+    }
+    $wrapper.append($estado);
+  }
+
+  function mostrarEstadoGraficos(tipo, resultado, escopoVazio) {
+    $("[data-grafico]").each(function () {
+      mostrarEstadoGrafico($(this), tipo, resultado, escopoVazio);
+    });
+  }
+
   function preparar(rota) {
     if (ZELA.app !== "entidade") return;
     if (rota !== "painel" && rota !== "painel-todas") return;
+    var resultado = ZELA.dadosOcorrencias && typeof ZELA.dadosOcorrencias.estadoLista === "function" ?
+      ZELA.dadosOcorrencias.estadoLista(rota) : null;
+    if (resultado && resultado.situacao === "cancelado") return;
+
+    if (!resultado) {
+      limparKpis();
+      $("[data-kpi-aberto-meta]").text("A carregar…");
+      $("[data-fita-derivacoes]").text("A carregar…");
+      $("[data-contagem-entidade]").text("A carregar…");
+      mostrarEstadoEntidade({
+        tipo: "carregando",
+        titulo: "A carregar indicadores",
+        texto: "Aguarde enquanto obtemos as ocorrências da entidade."
+      });
+      mostrarEstadoGraficos("carregando");
+      return;
+    }
+
+    if (resultado.situacao === "falha") {
+      var erro = resultado.erro || {};
+      limparKpis();
+      $("[data-kpi-aberto-meta]").text("Indisponível");
+      $("[data-fita-derivacoes]").text("Indisponível");
+      $("[data-contagem-entidade]").text("Indisponível");
+      mostrarEstadoEntidade({
+        tipo: "erro",
+        titulo: erro.classificacao === "tempo" ?
+          "O pedido demorou demasiado" : "Não foi possível carregar os indicadores",
+        texto: erro.mensagem || "Tente novamente dentro de momentos.",
+        recarregar: true,
+        atributos: { "data-classificacao": erro.classificacao || "http" }
+      });
+      mostrarEstadoGraficos("erro", resultado);
+      return;
+    }
+
     var dados = lista();
+    if (!dados.length) {
+      var escopoVazio = Boolean(ZELA.dadosOcorrencias &&
+        typeof ZELA.dadosOcorrencias.vazioPorEscopo === "function" &&
+        ZELA.dadosOcorrencias.vazioPorEscopo());
+      limparKpis();
+      $("[data-kpi-aberto-meta]").text(escopoVazio ? "Sem ocorrências no âmbito" : "Sem ocorrências registadas");
+      $("[data-fita-derivacoes]").text("0 derivações · 0 ocorrências");
+      $("[data-contagem-entidade]").text("0");
+      mostrarEstadoEntidade({
+        tipo: "vazio",
+        titulo: escopoVazio ? "Sem ocorrências neste âmbito" : "Ainda não existem ocorrências",
+        texto: escopoVazio ?
+          "Não existem ocorrências visíveis para a derivação seleccionada." :
+          "Quando existirem ocorrências visíveis para a conta, os indicadores aparecerão aqui.",
+        acoes: escopoVazio ? [{
+          rotulo: "Limpar âmbito",
+          classe: "btn btn--secundario",
+          atributos: { "data-limpar-escopo": "" }
+        }] : []
+      });
+      mostrarEstadoGraficos("vazio", resultado, escopoVazio);
+      return;
+    }
+
+    mostrarEstadoEntidade(null);
+    mostrarEstadoGraficos("sucesso");
+
     var contagens = { PENDING: 0, IN_PROGRESS: 0, RESOLVED: 0, REJECTED: 0 };
     $.each(dados, function (_, o) {
       if (contagens[o.status] === undefined) contagens[o.status] = 0;

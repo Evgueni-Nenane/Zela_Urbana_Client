@@ -1,6 +1,8 @@
 /* Zela Urbana · mesa de distribuição
    Lista de ocorrências pendentes, ficha da ocorrência actual, atribuição
-   com avanço para a próxima e redistribuição automática. */
+   com avanço para a próxima e redistribuição automática. As leituras usam o
+   contrato normalizado de pedidos e cada bloco distingue carregamento,
+   falha, vazio real, vazio por filtros e vazio por âmbito. */
 (function (window, $) {
   "use strict";
 
@@ -32,6 +34,49 @@
   function rolarListaTopo() {
     var $lista = $("[data-distribuicao-lista]");
     if ($lista.length) $lista.scrollTop(0);
+  }
+
+  function dadosOcorrencias() {
+    return ZELA.dadosOcorrencias || null;
+  }
+
+  function contextoActivoPara(id) {
+    return {
+      activo: function () { return String(idDaPagina()) === String(id); }
+    };
+  }
+
+  function estadoListaDistribuicao() {
+    var dados = dadosOcorrencias();
+    if (!dados || typeof dados.estadoLista !== "function") return null;
+    return dados.estadoLista("distribuicao");
+  }
+
+  function vazioPorEscopo() {
+    var dados = dadosOcorrencias();
+    return Boolean(dados && typeof dados.vazioPorEscopo === "function" && dados.vazioPorEscopo());
+  }
+
+  function estadoCarregando(titulo, texto) {
+    return ui.criarEstado({
+      tipo: "carregando",
+      compacto: true,
+      titulo: titulo,
+      texto: texto
+    });
+  }
+
+  function estadoErro(resultado, titulo, fallback) {
+    var erro = (resultado && resultado.erro) || {};
+    var tituloErro = erro.classificacao === "tempo" ?
+      "O pedido demorou demasiado" : titulo;
+    return ui.criarEstado({
+      tipo: "erro",
+      compacto: true,
+      titulo: tituloErro,
+      texto: erro.mensagem || fallback || "Tente novamente dentro de momentos.",
+      recarregar: true
+    }).attr("data-classificacao", erro.classificacao || "http");
   }
 
   function listarHtml($alvo, itens, vazio, formatar) {
@@ -68,17 +113,86 @@
     });
   }
 
-  function carregarAtribuicoes(id) {
-    if (!id || !window.ZelaAPI || typeof window.ZelaAPI.atribuicoes !== "function") return;
-    window.ZelaAPI.atribuicoes(id)
-      .done(function (lista) {
-        if (idDaPagina() !== id) return;
-        renderizarAtribuicoes(lista || []);
-      })
-      .fail(function () {
-        if (idDaPagina() !== id) return;
-        renderizarAtribuicoes([]);
+  function acrescentarEstadoDl($alvo, $estado) {
+    $alvo.append($("<div>").addClass("detalhe-linha detalhe-linha--estado").append($estado));
+  }
+
+  function aplicarResultadoAtribuicoes(id, resultado) {
+    if (String(idDaPagina()) !== String(id)) return;
+    var $alvo = $("[data-distribuicao-atribuicoes]");
+    if (!$alvo.length) return;
+    if (!resultado) {
+      $alvo.empty().attr({ "aria-busy": "true", "data-estado": "carregando" });
+      acrescentarEstadoDl($alvo, estadoCarregando(
+        "A carregar atribuições",
+        "Aguarde enquanto obtemos o histórico de atribuições."
+      ));
+      return;
+    }
+    if (resultado.situacao === "cancelado") return;
+    if (resultado.situacao === "falha") {
+      $alvo.empty().removeAttr("aria-busy").attr("data-estado", "erro");
+      var $erro = estadoErro(
+        resultado,
+        "Não foi possível carregar as atribuições",
+        "Tente novamente dentro de momentos."
+      );
+      $erro.find("[data-recarregar]").removeAttr("data-recarregar")
+        .attr("data-recarregar-atribuicoes", String(id));
+      acrescentarEstadoDl($alvo, $erro);
+      return;
+    }
+    if (resultado.situacao !== "sucesso") return;
+    var lista = $.isArray(resultado.dados) ? resultado.dados : [];
+    $alvo.removeAttr("aria-busy");
+    if (!lista.length) {
+      $alvo.empty().attr("data-estado", "vazio");
+      acrescentarEstadoDl($alvo, ui.criarEstado({
+        tipo: "vazio",
+        compacto: true,
+        titulo: "Sem atribuições registadas",
+        texto: "As atribuições e respostas das entidades aparecerão aqui."
+      }));
+      return;
+    }
+    $alvo.attr("data-estado", "sucesso");
+    renderizarAtribuicoes(lista);
+  }
+
+  function carregarAtribuicoes(id, forcar) {
+    if (!id) return;
+    var dados = dadosOcorrencias();
+    var cache = !forcar && dados && typeof dados.estadoAtribuicoes === "function" ?
+      dados.estadoAtribuicoes(id) : null;
+    if (cache) {
+      aplicarResultadoAtribuicoes(id, cache);
+      return;
+    }
+    if (!dados || typeof dados.carregarAtribuicoes !== "function") {
+      aplicarResultadoAtribuicoes(id, {
+        situacao: "falha",
+        erro: {
+          classificacao: "programacao",
+          mensagem: "Não foi possível carregar as atribuições."
+        }
       });
+      return;
+    }
+    aplicarResultadoAtribuicoes(id, null);
+    try {
+      dados.carregarAtribuicoes(id, contextoActivoPara(id), Boolean(forcar));
+    } catch (erro) {
+      if (window.console && typeof window.console.error === "function") {
+        window.console.error(erro);
+      }
+      aplicarResultadoAtribuicoes(id, {
+        situacao: "falha",
+        erro: {
+          classificacao: "programacao",
+          mensagem: "Não foi possível carregar as atribuições."
+        }
+      });
+    }
   }
 
   function idDaPagina() {
@@ -100,7 +214,7 @@
   }
 
   function todasOcorrencias() {
-    return ZELA.ocorrenciasTodas || ZELA.ocorrencias || {};
+    return ZELA.ocorrencias || ZELA.ocorrenciasTodas || {};
   }
 
   function listarPendentes() {
@@ -141,22 +255,37 @@
     if (ZELA.categoriasApi && typeof ZELA.categoriasApi.lista === "function") {
       lista = ZELA.categoriasApi.lista();
     }
+    var existentes = {};
     if (lista && lista.length) {
       $.each(lista, function (_, categoria) {
+        var chave = util.chaveCategoria(categoria);
+        existentes[chave] = true;
         $select.append($("<option>")
-          .val(util.chaveCategoria(categoria))
+          .val(chave)
           .text(categoria.name || ("Categoria " + categoria.id)));
       });
     } else {
       $.each(ZELA.categorias || {}, function (chave, categoria) {
+        existentes[chave] = true;
         $select.append($("<option>").val(chave).text(categoria.nome || chave));
       });
     }
-    var existe = $select.find("option").filter(function () {
-      return $(this).val() === String(actual);
-    }).length;
-    estado.filtroCategoria = existe ? actual : "todas";
-    $select.val(estado.filtroCategoria);
+    /* A categoria guardada no contexto mantém-se mesmo antes de o catálogo
+       chegar, para não perder a selecção ao recarregar a página. */
+    if (actual !== "todas" && !existentes[actual]) {
+      var nome = "";
+      $.each(todasOcorrencias(), function (_, o) {
+        if (o.categoria === actual) {
+          nome = o.categoriaNome || "";
+          return false;
+        }
+      });
+      if (!nome && ZELA.categorias && ZELA.categorias[actual]) {
+        nome = ZELA.categorias[actual].nome || "";
+      }
+      $select.append($("<option>").val(actual).text(nome || "Categoria seleccionada"));
+    }
+    $select.val(actual);
   }
 
   function criarItemLista(o, idActual) {
@@ -190,25 +319,102 @@
   function renderizarLista() {
     var $lista = $("[data-distribuicao-lista]");
     if (!$lista.length) return;
+    var $contagem = $("[data-contagem-distribuicao]");
+    var resultado = estadoListaDistribuicao();
+    if (resultado && resultado.situacao === "cancelado") return;
+
+    if (!resultado) {
+      estado.idsFiltrados = [];
+      $contagem.text("A carregar…");
+      $lista.empty().attr({ "aria-busy": "true", "data-estado-lista": "carregando" });
+      $lista.append(estadoCarregando(
+        "A carregar ocorrências",
+        "Aguarde enquanto obtemos as ocorrências pendentes de distribuição."
+      ));
+      return;
+    }
+    if (resultado.situacao === "falha") {
+      estado.idsFiltrados = [];
+      $contagem.text("Indisponível");
+      $lista.empty().removeAttr("aria-busy").attr("data-estado-lista", "erro");
+      $lista.append(estadoErro(
+        resultado,
+        "Não foi possível carregar as ocorrências",
+        "Não foi possível obter as ocorrências pendentes. Tente novamente."
+      ));
+      return;
+    }
+    if (resultado.situacao !== "sucesso") return;
+
     var idActual = idDaPagina();
     var todas = listarPendentes();
     var filtradas = filtrar(todas);
     estado.idsFiltrados = $.map(filtradas, function (o) { return o.id; });
-    $("[data-contagem-distribuicao]").text(
+    $contagem.text(
       filtradas.length + (filtradas.length === 1 ? " pendente" : " pendentes")
     );
-    $lista.empty();
+    $lista.empty().removeAttr("aria-busy");
     if (!filtradas.length) {
-      $lista.append($("<p>").addClass("texto-suave texto-pequeno").text(
-        todas.length
-          ? "Sem ocorrências pendentes com estes filtros."
-          : "Sem ocorrências pendentes de distribuição."
-      ));
+      if (todas.length) {
+        $lista.attr("data-estado-lista", "vazio-filtros");
+        var $vazioFiltros = ui.criarEstado({
+          tipo: "vazio",
+          compacto: true,
+          titulo: "Sem ocorrências com estes filtros",
+          texto: "Nenhuma ocorrência pendente corresponde aos filtros seleccionados.",
+          acoes: [{
+            rotulo: "Limpar filtros",
+            classe: "btn btn--pequeno btn--secundario",
+            atributos: { "data-limpar-filtros": "distribuicao" }
+          }]
+        }).attr("data-vazio-filtros", "");
+        $lista.append($vazioFiltros);
+        return;
+      }
+      if (vazioPorEscopo()) {
+        $lista.attr("data-estado-lista", "vazio-escopo");
+        $lista.append(ui.criarEstado({
+          tipo: "vazio",
+          compacto: true,
+          titulo: "Sem ocorrências neste âmbito",
+          texto: "Não existem ocorrências pendentes visíveis para a derivação seleccionada.",
+          acoes: [{
+            rotulo: "Limpar âmbito",
+            classe: "btn btn--pequeno btn--secundario",
+            atributos: { "data-limpar-escopo": "" }
+          }]
+        }));
+        return;
+      }
+      $lista.attr("data-estado-lista", "vazio");
+      $lista.append(ui.criarEstado({
+        tipo: "vazio",
+        compacto: true,
+        titulo: "Sem ocorrências pendentes de distribuição",
+        texto: "Quando existirem ocorrências recebidas por atribuir, aparecerão nesta lista."
+      }));
       return;
     }
+    $lista.attr("data-estado-lista", "sucesso");
     $.each(filtradas, function (_, o) {
       $lista.append(criarItemLista(o, idActual));
     });
+  }
+
+  function limparFiltrosDistribuicao() {
+    estado.filtroTexto = "";
+    estado.filtroCategoria = "todas";
+    var $pagina = $("[data-pagina-distribuicao]");
+    $pagina.find("[data-filtro-distribuicao='texto']").val("");
+    var $categoria = $pagina.find("[data-filtro-distribuicao='categoria']");
+    if ($categoria.length) {
+      preencherCategorias($categoria);
+      $categoria.val("todas");
+    }
+    rolarListaTopo();
+    renderizarLista();
+    guardarContexto();
+    $pagina.find("[data-filtro-distribuicao='texto']").trigger("focus");
   }
 
   function salvarScrollLista() {
@@ -243,7 +449,7 @@
       ZELA.sessao.temPermissao("DISTRIBUTE_OCCURRENCE"));
   }
 
-  function limparSelectEntidades() {
+  function mostrarSelectCarregando() {
     var $form = $("[data-form-escolher-entidade]");
     if (!$form.length) return;
     $form.find("select[name='responsibleEntityId']")
@@ -251,6 +457,10 @@
     $form.find("button[type='submit']").prop("disabled", true);
     $("[data-ajuda-entidades]").text("A carregar entidades elegíveis…");
     $("[data-recusas-distribuicao]").prop("hidden", true).empty();
+  }
+
+  function limparSelectEntidades() {
+    mostrarSelectCarregando();
     estado.elegiveisId = null;
     estado.elegiveisCarregando = false;
   }
@@ -277,8 +487,39 @@
     $box.prop("hidden", false);
   }
 
+  function mostrarEstadoElegiveis(opcoes, id) {
+    var $container = $("[data-estado-elegiveis]");
+    if (!$container.length) return;
+    $container.empty();
+    if (!opcoes) {
+      $container.prop("hidden", true).removeAttr("data-estado");
+      return;
+    }
+    var $estado;
+    if (opcoes.tipo === "carregando") {
+      $estado = ui.criarEstado($.extend({ compacto: true }, opcoes));
+    } else if (opcoes.tipo === "erro") {
+      var erro = opcoes.erro || {};
+      var $erro = ui.criarEstado({
+        tipo: "erro",
+        compacto: true,
+        titulo: erro.classificacao === "tempo" ?
+          "O pedido demorou demasiado" : "Não foi possível carregar as entidades elegíveis",
+        texto: erro.mensagem || "Tente novamente dentro de momentos.",
+        acoes: [{
+          rotulo: "Tentar novamente",
+          atributos: { "data-recarregar-elegiveis": String(id || "") }
+        }]
+      }).attr("data-classificacao", erro.classificacao || "http");
+      $estado = $erro;
+    } else {
+      $estado = ui.criarEstado($.extend({ compacto: true }, opcoes));
+    }
+    $container.attr("data-estado", opcoes.tipo || "vazio").prop("hidden", false).append($estado);
+  }
+
   function preencherElegiveis(id, lista) {
-    if (idDaPagina() !== id) return;
+    if (String(idDaPagina()) !== String(id)) return;
     var $form = $("[data-form-escolher-entidade]");
     if (!$form.length) return;
     var $select = $form.find("select[name='responsibleEntityId']");
@@ -291,8 +532,14 @@
       $botao.prop("disabled", true);
       $ajuda.text("Não existem entidades elegíveis para esta ocorrência.");
       renderizarRecusas([]);
+      mostrarEstadoElegiveis({
+        tipo: "vazio",
+        titulo: "Sem entidades elegíveis",
+        texto: "Não existem entidades elegíveis para esta ocorrência."
+      }, id);
       return;
     }
+    mostrarEstadoElegiveis(null, id);
     $select.append($("<option>").val("").text("Escolher entidade"));
     var disponiveis = 0;
     var recusadas = [];
@@ -319,37 +566,76 @@
     renderizarRecusas(recusadas);
   }
 
-  function carregarElegiveis(id) {
-    if (estado.elegiveisId === id || estado.elegiveisCarregando) return;
-    if (!window.ZelaAPI || typeof window.ZelaAPI.entidadesElegiveis !== "function") {
-      preencherElegiveis(id, []);
+  function mostrarErroElegiveis(id, erro) {
+    if (String(idDaPagina()) !== String(id)) return;
+    var $form = $("[data-form-escolher-entidade]");
+    if ($form.length) {
+      $form.find("select[name='responsibleEntityId']")
+        .empty().append($("<option>").val("").text("Entidades indisponíveis")).prop("disabled", true);
+      $form.find("button[type='submit']").prop("disabled", true);
+    }
+    $("[data-ajuda-entidades]").text(
+      erro.mensagem || "Não foi possível carregar as entidades elegíveis."
+    );
+    renderizarRecusas([]);
+    mostrarEstadoElegiveis({ tipo: "erro", erro: erro }, id);
+  }
+
+  function aplicarResultadoElegiveis(id, resultado) {
+    if (String(idDaPagina()) !== String(id)) return;
+    if (!resultado || resultado.situacao === "cancelado") return;
+    estado.elegiveisCarregando = false;
+    if (resultado.situacao === "falha") {
+      mostrarErroElegiveis(id, resultado.erro || {});
+      return;
+    }
+    if (resultado.situacao === "sucesso") {
+      var entidades = $.isArray(resultado.dados) ? resultado.dados : [];
+      preencherElegiveis(id, entidades);
+    }
+  }
+
+  function carregarElegiveis(id, forcar) {
+    if (!id) return;
+    var dados = dadosOcorrencias();
+    var cache = !forcar && dados && typeof dados.estadoElegiveis === "function" ?
+      dados.estadoElegiveis(id) : null;
+    if (cache) {
+      estado.elegiveisId = id;
+      estado.elegiveisCarregando = false;
+      aplicarResultadoElegiveis(id, cache);
+      return;
+    }
+    if (!dados || typeof dados.carregarElegiveis !== "function") {
+      mostrarErroElegiveis(id, {
+        classificacao: "programacao",
+        mensagem: "Não foi possível carregar as entidades elegíveis."
+      });
       return;
     }
     estado.elegiveisId = id;
     estado.elegiveisCarregando = true;
-    var $form = $("[data-form-escolher-entidade]");
-    $form.find("select[name='responsibleEntityId']")
-      .empty().append($("<option>").val("").text("A carregar entidades…")).prop("disabled", true);
-    $form.find("button[type='submit']").prop("disabled", true);
-    $("[data-ajuda-entidades]").text("A carregar entidades elegíveis…");
-    window.ZelaAPI.entidadesElegiveis(id)
-      .done(function (lista) {
-        if (estado.elegiveisId !== id) return;
-        preencherElegiveis(id, lista || []);
-      })
-      .fail(function (xhr) {
-        if (estado.elegiveisId !== id) return;
-        var mensagem = window.ZelaAPI.mensagemErro ?
-          window.ZelaAPI.mensagemErro(xhr) : "Não foi possível carregar as entidades elegíveis.";
-        $form.find("select[name='responsibleEntityId']")
-          .empty().append($("<option>").val("").text("Entidades indisponíveis")).prop("disabled", true);
-        $form.find("button[type='submit']").prop("disabled", true);
-        $("[data-ajuda-entidades]").text(mensagem);
-        renderizarRecusas([]);
-      })
-      .always(function () {
-        if (estado.elegiveisId === id) estado.elegiveisCarregando = false;
+    mostrarSelectCarregando();
+    mostrarEstadoElegiveis({
+      tipo: "carregando",
+      titulo: "A carregar entidades",
+      texto: "Aguarde enquanto obtemos as entidades elegíveis."
+    }, id);
+    try {
+      dados.carregarElegiveis(id, contextoActivoPara(id), Boolean(forcar))
+        .always(function () {
+          if (estado.elegiveisId === id) estado.elegiveisCarregando = false;
+        });
+    } catch (erro) {
+      if (window.console && typeof window.console.error === "function") {
+        window.console.error(erro);
+      }
+      estado.elegiveisCarregando = false;
+      mostrarErroElegiveis(id, {
+        classificacao: "programacao",
+        mensagem: "Não foi possível carregar as entidades elegíveis."
       });
+    }
   }
 
   function prepararAcoes(id) {
@@ -389,7 +675,7 @@
       estado.elegiveisId = null;
       estado.elegiveisCarregando = false;
       limparSelectEntidades();
-      carregarElegiveis(id);
+      carregarElegiveis(id, false);
     }
   }
 
@@ -403,7 +689,19 @@
     var $texto = $pagina.find("[data-filtro-distribuicao='texto']");
     var $categoria = $pagina.find("[data-filtro-distribuicao='categoria']");
     if ($texto.length) $texto.val(estado.filtroTexto || "");
-    if ($categoria.length) preencherCategorias($categoria);
+    if ($categoria.length) {
+      preencherCategorias($categoria);
+      if (ZELA.categoriasApi && typeof ZELA.categoriasApi.garantir === "function" &&
+          !(typeof ZELA.categoriasApi.lista === "function" && ZELA.categoriasApi.lista().length)) {
+        try {
+          ZELA.categoriasApi.garantir();
+        } catch (erro) {
+          if (window.console && typeof window.console.error === "function") {
+            window.console.error(erro);
+          }
+        }
+      }
+    }
     renderizarLista();
     var id = idDaPagina();
     prepararAcoes(id);
@@ -448,6 +746,12 @@
     return 0;
   }
 
+  function invalidarAfectados(id) {
+    if (ZELA.dadosOcorrencias && typeof ZELA.dadosOcorrencias.invalidarDadosAfectados === "function") {
+      ZELA.dadosOcorrencias.invalidarDadosAfectados(id);
+    }
+  }
+
   $(document).on("input", "[data-filtro-distribuicao='texto']", function () {
     estado.filtroTexto = $(this).val() || "";
     rolarListaTopo();
@@ -462,10 +766,48 @@
     guardarContexto();
   });
 
+  $(document).on("click", '[data-limpar-filtros="distribuicao"]', function (evento) {
+    evento.preventDefault();
+    limparFiltrosDistribuicao();
+  });
+
   $(document).on("click", "[data-distribuicao-item]", function () {
     var id = $(this).attr("data-distribuicao-item");
     if (!id || id === idDaPagina()) return;
     abrirOcorrencia(id);
+  });
+
+  $(document).on("click", "[data-recarregar-elegiveis]", function (evento) {
+    evento.preventDefault();
+    var id = $(this).attr("data-recarregar-elegiveis") || idDaPagina();
+    if (id) carregarElegiveis(id, true);
+  });
+
+  $(document).on("click", "[data-recarregar-atribuicoes]", function (evento) {
+    evento.preventDefault();
+    var id = $(this).attr("data-recarregar-atribuicoes") || idDaPagina();
+    if (id) carregarAtribuicoes(id, true);
+  });
+
+  $(document).on("zela:atribuicoes", function (_, id, resultado) {
+    if (!id || String(id) !== String(idDaPagina())) return;
+    if (!resultado || resultado.situacao === "cancelado") return;
+    aplicarResultadoAtribuicoes(id, resultado);
+  });
+
+  $(document).on("zela:elegiveis", function (_, id, resultado) {
+    if (!id || String(id) !== String(idDaPagina())) return;
+    if (!resultado || resultado.situacao === "cancelado") return;
+    estado.elegiveisId = id;
+    estado.elegiveisCarregando = false;
+    aplicarResultadoElegiveis(id, resultado);
+  });
+
+  $(document).on("zela:categorias", function () {
+    var $categoria = $("[data-pagina-distribuicao] [data-filtro-distribuicao='categoria']");
+    if (!$categoria.length) return;
+    preencherCategorias($categoria);
+    renderizarLista();
   });
 
   $(document).on("submit", "[data-form-escolher-entidade]", function (evento) {
@@ -488,6 +830,7 @@
     window.ZelaAPI.selecionarEntidade(id, Number(entidadeId))
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta, { publico: false });
+        invalidarAfectados(id);
         ui.toast("Ocorrência atribuída à entidade seleccionada.");
         irParaProxima(id, posicao);
       })
@@ -512,6 +855,7 @@
     window.ZelaAPI.redistribuir(id)
       .done(function (resposta) {
         if (resposta) ZELA.dadosOcorrencias.guardar(resposta, { publico: false });
+        invalidarAfectados(id);
         if (resposta && resposta.responsibleEntityId != null) {
           ui.toast("Distribuição automática executada.");
           irParaProxima(id, posicao);

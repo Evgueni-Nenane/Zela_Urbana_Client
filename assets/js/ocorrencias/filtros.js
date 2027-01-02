@@ -1,18 +1,35 @@
 /* Zela Urbana · filtros do mapa
    Filtragem local dos cartões de ocorrência por categoria, estado e vista
-   escolhida no mapa público/da entidade. */
+   escolhida no mapa público/do cidadão/da entidade. Os filtros só actuam
+   quando a lista da rota actual terminou com sucesso. */
 (function (window, $) {
   "use strict";
 
   var ZELA = window.ZELA = window.ZELA || {};
 
-  function estadoPublicoIndisponivel() {
-    if (!window.ZELA || ZELA.app !== "publico" || !ZELA.dadosOcorrencias ||
-        typeof ZELA.dadosOcorrencias.estadoListaPublica !== "function") {
-      return false;
+  function resultadoListaMapa() {
+    if (!window.ZELA || !ZELA.dadosOcorrencias) return null;
+    if (ZELA.app === "publico" &&
+        typeof ZELA.dadosOcorrencias.estadoListaPublica === "function") {
+      return ZELA.dadosOcorrencias.estadoListaPublica();
     }
-    var resultado = ZELA.dadosOcorrencias.estadoListaPublica();
-    return Boolean(resultado && resultado.situacao !== "sucesso");
+    if (typeof ZELA.dadosOcorrencias.estadoLista === "function") {
+      return ZELA.dadosOcorrencias.estadoLista("mapa");
+    }
+    return null;
+  }
+
+  function listaIndisponivel() {
+    var resultado = resultadoListaMapa();
+    return !resultado || resultado.situacao !== "sucesso";
+  }
+
+  function seletorCategoriaMapa() {
+    return $("[data-filtro-categoria]").not("[data-filtro-distribuicao]").first();
+  }
+
+  function seletorEstadoMapa() {
+    return $("[data-filtro-estado]").not("[data-filtro-distribuicao]").first();
   }
 
   function mostrarVazioFiltros($lista) {
@@ -31,22 +48,21 @@
       .append($("<button>").attr({
         type: "button",
         class: "btn btn--secundario",
-        "data-limpar-filtros": ""
+        "data-limpar-filtros": "mapa"
       }).text("Limpar filtros")));
     $lista.append($vazio);
   }
 
   function aplicarFiltroMapa() {
-    var publico = Boolean(window.ZELA && ZELA.app === "publico");
     var $itens = $("[data-ocorrencia-item]");
     var $lista = $(".mapa-pagina__lista").first();
-    if (publico) {
-      if (estadoPublicoIndisponivel()) return;
-      if (!$itens.length && !$lista.find("[data-vazio-filtros]").length) return;
-    }
+    if (listaIndisponivel()) return;
+    if (!$itens.length && !$lista.find("[data-vazio-filtros]").length) return;
 
-    var categoria = $("[data-filtro-categoria]").val() || "todas";
-    var estado = $("[data-filtro-estado]").val() || "todos";
+    var $categoria = seletorCategoriaMapa();
+    var $estado = seletorEstadoMapa();
+    var categoria = $categoria.length ? ($categoria.val() || "todas") : "todas";
+    var estado = $estado.length ? ($estado.val() || "todos") : "todos";
     var visiveis = 0;
     $itens.each(function () {
       var $item = $(this);
@@ -57,7 +73,7 @@
     });
     $("[data-contagem-mapa]").text(visiveis + (visiveis === 1 ? " ocorrência" : " ocorrências"));
 
-    if (publico && $lista.length) {
+    if ($lista.length) {
       var $vazioFiltros = $lista.find("[data-vazio-filtros]");
       if ($itens.length > 0 && visiveis === 0) {
         if (!$vazioFiltros.length) mostrarVazioFiltros($lista);
@@ -69,21 +85,28 @@
   }
 
   function limparFiltros() {
-    $("[data-filtro-categoria]").val("todas");
-    $("[data-filtro-estado]").val("todos");
+    var $categoria = seletorCategoriaMapa();
+    var $estado = seletorEstadoMapa();
+    if ($categoria.length) $categoria.val("todas");
+    if ($estado.length) $estado.val("todos");
     aplicarFiltroMapa();
     if (window.ZELA && ZELA.contexto && typeof ZELA.contexto.capturar === "function") {
       ZELA.contexto.capturar({ persistir: true });
     }
-    $("[data-filtro-categoria]").trigger("focus");
+    if ($categoria.length) $categoria.trigger("focus");
   }
 
   ZELA.filtrosMapa = {
-    aplicar: aplicarFiltroMapa
+    aplicar: aplicarFiltroMapa,
+    limpar: limparFiltros
   };
 
-  $(document).on("change", "[data-filtro-categoria], [data-filtro-estado]", aplicarFiltroMapa);
-  $(document).on("click", "[data-limpar-filtros]", function (evento) {
+  $(document).on("change",
+    "[data-filtro-categoria]:not([data-filtro-distribuicao]), " +
+    "[data-filtro-estado]:not([data-filtro-distribuicao])",
+    aplicarFiltroMapa);
+
+  $(document).on("click", '[data-limpar-filtros="mapa"]', function (evento) {
     evento.preventDefault();
     limparFiltros();
   });

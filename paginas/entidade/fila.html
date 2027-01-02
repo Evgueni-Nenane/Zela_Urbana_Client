@@ -12,7 +12,7 @@
     <select data-escopo-select aria-label="Escolher derivação">
       <option value="">Todas as derivações</option>
     </select>
-    <span class="escopo__nota">0 ocorrências</span>
+    <span class="escopo__nota">A carregar…</span>
   </div>
 </div>
 
@@ -33,7 +33,7 @@
       <option value="cancelada">Recusada</option>
     </select>
   </label>
-  <p class="contagem" data-contagem-fila aria-live="polite">0 ocorrências</p>
+  <p class="contagem" data-contagem-fila aria-live="polite">A carregar…</p>
 </div>
 
 <article class="cartao fila-cartao">
@@ -56,8 +56,16 @@
           <th></th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td colspan="6" class="texto-suave">Sem ocorrências para mostrar.</td></tr>
+      <tbody aria-busy="true" data-estado-lista="carregando">
+        <tr>
+          <td colspan="6">
+            <div class="estado-leitura estado-leitura--carregando estado-leitura--compacto" role="status" aria-busy="true">
+              <span class="estado-leitura__spinner" aria-hidden="true"></span>
+              <h2>A carregar ocorrências</h2>
+              <p>Aguarde enquanto obtemos as ocorrências da fila.</p>
+            </div>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

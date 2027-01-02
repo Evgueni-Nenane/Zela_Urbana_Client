@@ -249,6 +249,10 @@
       if (ZELA.contexto && typeof ZELA.contexto.iniciarPagina === "function") {
         ZELA.contexto.iniciarPagina(rota, params);
       }
+      if (ZELA.listaOcorrencias &&
+          typeof ZELA.listaOcorrencias.renderizarCarregamento === "function") {
+        ZELA.listaOcorrencias.renderizarCarregamento(rota, params);
+      }
 
       var contexto = {
         activo: function () { return carga === cargaActual; }
